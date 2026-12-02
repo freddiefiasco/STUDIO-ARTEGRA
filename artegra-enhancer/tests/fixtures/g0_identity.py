@@ -5,13 +5,14 @@ be checked against it.
   sha256 is recorded here so the copy cannot drift.
 - G0b: the sha256 of every pass graph that the classic builders make for a grid of 5.0.1 plans (sizes x factors x memory
   caps, wherever 5.0.1 accepts), across the product's option sets, before and after the memory profiles.
-- G0c: the sha256 of the classic engine's files (graph builders, Bolt recipe, node pack and its manifest).
+- G0c: the sha256 of the classic engine's files (graph builders, Bolt recipe, node pack and its manifest), and of each Python
+  file's code tokens (code_tokens_sha256).
 
 Run against a source tree to write the record (the 5.0.1 fixture was made from the 5.0.1 tree, read-only):
     python -B tests/fixtures/g0_identity.py --root <artegra-enhancer folder> --out tests/fixtures/g0_identity_5_0_1.json
 The test (tests/test_engine_identity.py) calls compute() on this tree and compares. Sizes only; no image is read.
 
-5.0.2's one registered exception to the graph record (Max, 20 Nov 2026: "Fold into 5.0.2"): a protect-on stage whose padded
+5.0.2's one registered exception to the graph record: a protect-on stage whose padded
 input is above engine/planner.SAM_STOCK_MAX_MP takes ClaudeSAM3DetectLean in place of SAM3_Detect (same inputs, same node
 ids). compute() also returns each graph's hash with that class read back as SAM3_Detect ('graphs_stock_view'), which must be
 5.0.1's record everywhere, and sam_exception() lists the graphs and plans the exception changes; this tree's record of it is
@@ -40,6 +41,31 @@ def _sha(obj):
 
 def _file_sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def code_tokens_sha256(data):
+    """sha256 of a Python file's code: its tokens (type, text) without comments, blank-line breaks and docstrings, line ends
+    read as LF. Two files with the same value differ only in comment and docstring text."""
+    import ast
+    import io
+    import tokenize
+    text = data.decode('utf8').replace('\r\n', '\n')
+    docs = {(n.body[0].lineno, n.body[0].col_offset) for n in ast.walk(ast.parse(text))
+            if isinstance(n, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and n.body
+            and isinstance(n.body[0], ast.Expr) and isinstance(n.body[0].value, ast.Constant)
+            and isinstance(n.body[0].value.value, str)}
+    out, doc = [], False
+    for t in tokenize.generate_tokens(io.StringIO(text).readline):
+        if t.type in (tokenize.COMMENT, tokenize.NL):
+            continue
+        if t.type == tokenize.STRING and (doc or t.start in docs):
+            doc = True
+            continue
+        if doc and t.type == tokenize.NEWLINE:
+            doc = False
+            continue
+        out.append([t.type, t.string])
+    return _sha(out)
 
 
 def _planner_501(root):
@@ -165,7 +191,7 @@ def sam_exception(root):
     plain_other = chain_and_preview_records(view=lambda g: False)
     pack = root / 'node_pack' / 'claude_creative'
     return {
-        'about': ('5.0.2 registered exception to the identity rule (Max, 20 Nov 2026: "Fold into 5.0.2"): a protect-on stage '
+        'about': ('5.0.2 registered exception to the identity rule: a protect-on stage '
                   'whose padded input is above engine/planner.SAM_STOCK_MAX_MP takes ClaudeSAM3DetectLean in place of '
                   'SAM3_Detect, with the same inputs and node ids. "graphs" and "plans" are the ones of the identity grid it '
                   'changes; every other graph is byte for byte as 5.0.1 built it. Written by tests/fixtures/g0_identity.py '
@@ -214,6 +240,7 @@ def compute(root):
         'planner_sha256': _file_sha(root / 'tests' / 'fixtures' / 'planner_5_0_1.py')
         if (root / 'tests' / 'fixtures' / 'planner_5_0_1.py').is_file() else _file_sha(root / 'engine' / 'planner.py'),
         'frozen': {rel: _file_sha(root / rel) for rel in FROZEN},
+        'frozen_code_tokens': {rel: code_tokens_sha256((root / rel).read_bytes()) for rel in FROZEN if rel.endswith('.py')},
         'plans': {f'{w}x{h}/f{f}/cap{cap}': _sha(p.to_dict()) for (w, h, f, cap), p in plans},
         'graphs': graphs,
         'other_graphs': chain_and_preview_records(),

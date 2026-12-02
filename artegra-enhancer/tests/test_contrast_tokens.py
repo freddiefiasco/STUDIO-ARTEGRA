@@ -1,4 +1,3 @@
-"""Slider rulers and progress tracks meet WCAG 2.2 SC 1.4.11 (3:1 against their ground): audit items AUD-13 and AUD-17."""
 import re
 from pathlib import Path
 

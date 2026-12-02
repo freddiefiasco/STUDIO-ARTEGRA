@@ -1,4 +1,4 @@
-"""The banded exact finish (BXF) of the Large-image engine: its numeric machinery (engine design ENGINE-DESIGN.md sections 2.4
+"""The banded exact finish (BXF) of the Large-image engine: its numeric machinery (engine design sections 2.4
 and 2.5). Pure numpy at import; scipy and torch are imported inside the functions that need them, so importing this package
 changes no global state (G0d).
 

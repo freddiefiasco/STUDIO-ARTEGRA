@@ -34,6 +34,7 @@ LIVE_GRID = 3
 LIVE_GROUP = 2
 
 
+SAMPLER_CLASSES = ('KSampler', 'SamplerCustom')     # the nodes that sample a pass (SamplerCustom: v6 Turbo's)
 NODE_SPECS = {
     'CheckpointLoaderSimple': (('ckpt_name',), ('MODEL', 'CLIP', 'VAE')),
     'PerturbedAttentionGuidance': (('model', 'scale'), ('MODEL',)),
@@ -55,6 +56,11 @@ NODE_SPECS = {
     'VAEEncodeTiled': (('pixels', 'vae', 'tile_size', 'overlap'), ('LATENT',)),
     'KSampler': (('model', 'positive', 'negative', 'latent_image', 'seed', 'steps', 'cfg', 'sampler_name', 'scheduler',
                   'denoise'), ('LATENT',)),
+    # v6 Turbo's sampling (engine/turbo_recipe.py: ComfyUI's own custom-sampling nodes)
+    'SamplerCustom': (('model', 'add_noise', 'noise_seed', 'cfg', 'positive', 'negative', 'sampler', 'sigmas',
+                       'latent_image'), ('LATENT', 'LATENT')),
+    'KSamplerSelect': (('sampler_name',), ('SAMPLER',)),
+    'BasicScheduler': (('model', 'scheduler', 'steps', 'denoise'), ('SIGMAS',)),
     'VAEDecodeTiled': (('samples', 'vae', 'tile_size', 'overlap'), ('IMAGE',)),
     'SAM3_Detect': (('model', 'image', 'conditioning', 'threshold'), ('MASK', 'BBOX', 'IMAGE')),
     'ClaudeSAM3DetectLean': (('model', 'image', 'conditioning', 'threshold'), ('MASK', 'BBOX', 'IMAGE')),     # 5.0.2
@@ -72,7 +78,8 @@ NODE_OPTIONAL = {
     'ClaudeSpotTiles': ('clamp_blend', 'window_split', 'balance', 'weights', 'batch_windows', 'pag_fuse', 'cn_reuse',
                         'noise_prefetch', 'fp16_acc_scoped', 'live_preview', 'seam_overlap', 'seam_dual', 'pag_end', 'cfg_end'),
     'ClaudeV4Finish': ('protect', 'quantize_8bit', 'keep_blacks', 'clamp', 'lf', 'glow', 'fin_b0_hi', 'release',
-                       'island_after_lf'),
+                       'island_after_lf', 'threads', 'dehalo', 'anchor', 'anchor_factor'),
+    'ClaudeUpscaleModelTiled': ('fast',),
     'ClaudeCannyTiled': ('tile',),
     'ClaudeProtectGate': ('release',),
     'ClaudeMaskUnion': tuple(f'mask_{i}' for i in range(1, 9)),
@@ -84,8 +91,8 @@ OUTPUT_CLASSES = ('SaveImage',) + _gb.OUTPUT_CLASSES
 MAX_RESOLUTION = 16384
 STAGE_RE = re.compile(r'_s(\d+)$')
 UUID_RE = re.compile(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
-FAULT_KINDS = ('fail', 'stall', 'crash', 'oom', 'reject', 'nofile', 'badsize', 'missingnode', 'nows', 'nostart', 'oldpack',
-               'missingbanded')
+FAULT_KINDS = ('fail', 'stall', 'crash', 'oom', 'ramoom', 'reject', 'nofile', 'badsize', 'missingnode', 'nows', 'nostart',
+               'oldpack', 'missingbanded')
 NOSTART_EXIT_CODE = 3
 _fired_memory = set()
 
@@ -222,6 +229,15 @@ def _size(graph, nid, cls, inp, sizes, input_dir):
         if not (isinstance(d, (int, float)) and 0 < d <= 1):
             raise GraphInvalid(f'node {nid}: denoise {d} out of range')
         return _src(sizes, inp['latent_image'])
+    if cls == 'BasicScheduler':
+        d, n = inp['denoise'], inp['steps']
+        if not (isinstance(d, (int, float)) and 0 < d <= 1) or not (isinstance(n, int) and n > 0):
+            raise GraphInvalid(f'node {nid}: scheduler steps {n} or denoise {d} out of range')
+        return None
+    if cls == 'SamplerCustom':
+        if not (isinstance(inp['cfg'], (int, float)) and inp['cfg'] > 0):
+            raise GraphInvalid(f'node {nid}: cfg {inp["cfg"]} out of range')
+        return _src(sizes, inp['latent_image'])
     if cls == 'VAEDecodeTiled':
         s = _src(sizes, inp['samples'])
         return (s[0] * 8, s[1] * 8)
@@ -249,6 +265,15 @@ def _size(graph, nid, cls, inp, sizes, input_dir):
             raise GraphInvalid(f'node {nid}: protect mask {_src(sizes, inp["protect"])} is not the source size {a["pre"]}')
         if 'release' in inp and _src(sizes, inp['release']) != a['pre']:
             raise GraphInvalid(f'node {nid}: release mask {_src(sizes, inp["release"])} is not the source size {a["pre"]}')
+        if inp.get('dehalo', 'off') not in ('off', 'edge3f'):          # v6 Halo Reduction (beta), as the node checks it
+            raise GraphInvalid(f'node {nid}: dehalo must be off or edge3f (got {inp["dehalo"]!r})')
+        if 'anchor' in inp:
+            if inp.get('dehalo', 'off') == 'off':
+                raise GraphInvalid(f'node {nid}: an anchor is given only with dehalo edge3f')
+            if _src(sizes, inp['anchor']) != a['pre']:
+                raise GraphInvalid(f'node {nid}: the anchor {_src(sizes, inp["anchor"])} is not the source size {a["pre"]}')
+            if not float(inp.get('anchor_factor') or 0) >= 1.0:
+                raise GraphInvalid(f'node {nid}: an anchor needs anchor_factor >= 1')
         return a['creative']
     if cls == 'SaveImage':
         return _src(sizes, inp['images'])
@@ -269,7 +294,7 @@ class _Live:
         self.counts = {}
         if not self.mode:
             return
-        ks = next(k for k, v in graph.items() if v['class_type'] == 'KSampler')
+        ks = next(k for k, v in graph.items() if v['class_type'] in SAMPLER_CLASSES)
         self.W, self.H = sizes[ks]
         load = _find_load_image(graph, ks)
         with Image.open(fake.root / 'input' / graph[load]['inputs']['image']) as im:
@@ -378,6 +403,9 @@ def _find_load_image(graph, nid, seen=None):
     return None
 
 
+CARD_TIMING_PREFIX = 'cu_cardtime'      # service/card_factor.CAL_PREFIX: the small-card timing prompt a 5.0.2 service sends first
+
+
 def parse_faults(spec):
     """'kind[@target],...' -> [(kind, target)]; target is an int stage, a prefix substring, or None (any prompt)."""
     out = []
@@ -477,6 +505,8 @@ class FakeComfy:
         for kind, at in self.faults:
             if kind not in kinds:
                 continue
+            if at is None and (prefix or '').startswith(CARD_TIMING_PREFIX):
+                continue          # v6: a fault for any prompt is an image's, never 5.0.2's card-timing prompt's
             if isinstance(at, int) and at != stage:
                 continue
             if isinstance(at, str) and at not in (prefix or ''):
@@ -545,14 +575,14 @@ class FakeComfy:
         prefix = str(graph[saves[0]]['inputs']['filename_prefix'])
         m = STAGE_RE.search(prefix)
         stage = int(m.group(1)) if m else None
-        fault = self._take_fault(('fail', 'stall', 'crash', 'oom', 'nofile', 'badsize'), stage, prefix)
+        fault = self._take_fault(('fail', 'stall', 'crash', 'oom', 'ramoom', 'nofile', 'badsize'), stage, prefix)
         send = lambda t, d: self._send(client_id, {'type': t, 'data': dict(d, prompt_id=pid)})
         msgs = [['execution_start', {'prompt_id': pid, 'timestamp': int(time.time() * 1000)}]]
         send('execution_start', {'timestamp': int(time.time() * 1000)})
         loaders = [n for n in order if graph[n]['class_type'] in ('CheckpointLoaderSimple', 'UpscaleModelLoader',
                                                                    'ControlNetLoader')]
         send('execution_cached', {'nodes': loaders[:1]})
-        heavy = [n for n in order if graph[n]['class_type'] == 'KSampler']
+        heavy = [n for n in order if graph[n]['class_type'] in SAMPLER_CLASSES]
         steps = 5
         per_step = self.stage_seconds / max(1, len(heavy) * steps + 2)
         live = _Live(self, graph, sizes, client_id, pid, steps) if heavy else None
@@ -568,7 +598,7 @@ class FakeComfy:
                     return
                 if self._interrupt.is_set():
                     raise Interrupted()
-                if graph[nid]['class_type'] == 'KSampler':
+                if graph[nid]['class_type'] in SAMPLER_CLASSES:
                     passes += 1
                     if live is not None and live.mode:
                         live.begin(nid, passes)
@@ -590,6 +620,9 @@ class FakeComfy:
                             raise RuntimeError('Fake engine failure requested by CU_FAKE_FAULT')
                         if fault == 'oom' and nid == heavy[0] and v == 2:
                             raise _FakeOOM('CUDA out of memory. Tried to allocate 2.00 GiB (CU_FAKE_FAULT oom)')
+                        if fault == 'ramoom' and nid == heavy[0] and v == 2:
+                            raise _FakeRamOOM('Unable to allocate 1.47 GiB for an array with shape (8000, 6600, 3) and data '
+                                              'type float32 (CU_FAKE_FAULT ramoom)')
                     if live is not None and live.mode:
                         live.end()
                     self._timing_record(graph, pid, passes, steps)
@@ -624,7 +657,8 @@ class FakeComfy:
             return
         except RuntimeError as e:
             err = {'prompt_id': pid, 'node_id': nid, 'node_type': graph[nid]['class_type'], 'exception_message': str(e),
-                   'exception_type': 'torch.OutOfMemoryError' if isinstance(e, _FakeOOM) else 'RuntimeError',
+                   'exception_type': 'torch.OutOfMemoryError' if isinstance(e, _FakeOOM) else (
+                       'MemoryError' if isinstance(e, _FakeRamOOM) else 'RuntimeError'),
                    'traceback': ['fake traceback'], 'current_inputs': {}, 'current_outputs': {}}
             msgs.append(['execution_error', err])
             send('execution_error', {k: v for k, v in err.items() if k != 'prompt_id'})
@@ -815,6 +849,10 @@ class FakeComfy:
 
 class _FakeOOM(RuntimeError):
     pass
+
+
+class _FakeRamOOM(RuntimeError):
+    """The engine process ran out of system memory (reported as MemoryError, as numpy and PyTorch's CPU allocator do)."""
 
 
 class _Server(ThreadingHTTPServer):

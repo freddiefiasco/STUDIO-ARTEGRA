@@ -1,7 +1,7 @@
-"""Halo Reduction (beta), the per-job option of the Large-image finish (node_pack/claude_banded/bxf/dehalo.py; HANDOVER-ENGINE-CORE.md
-13a), against round 2's own code: tests/fixtures/halo2_v4finish_08a5fc28.py is a frozen copy of halo2/fix 08a5fc28's
+"""Halo Reduction (beta), the per-job option of the Large-image finish (node_pack/claude_banded/bxf/dehalo.py),
+against the oracle: tests/fixtures/halo2_v4finish_08a5fc28.py is a frozen copy of 08a5fc28's
 node_pack/claude_creative/v4finish.py (sha256 pinned below), loaded by path, whose v4_finish(..., dehalo='edge3f') is the CPU
-replay round 2 measured (HALO-FIX.md section 6.1). Synthetic scenes and sizes only.
+replay. Synthetic scenes and sizes only.
 
 - the clamp in row bands (each read with its declared reach) equals the oracle's whole calls, value for value, at f 1.5, 2
   (a first pass) and 4, 6, 8 (a later pass with its anchor), on cards whose rims the clamp removes, with bands that hold no
@@ -27,7 +27,8 @@ import numpy as np
 HAVE = all(importlib.util.find_spec(m) is not None for m in ('torch', 'scipy'))
 ROOT = Path(__file__).resolve().parents[2]
 ORACLE = ROOT / 'tests' / 'fixtures' / 'halo2_v4finish_08a5fc28.py'
-ORACLE_SHA256 = '113fc161d0915f464eda251426dc28bfa962289f666d3d87c7fe2a3d55ee8115'
+ORACLE_SHA256 = '1e32aa7bc6b3c807e4b354cc9c1d9bfaec287f0208989e348eded7c8c575c96d'
+ORACLE_CODE_SHA256 = '951649ba3549c798019694778f3d989e9a070defa947ef405700499d10dc08be'   # g0_identity.code_tokens_sha256 of the file
 DEHALO = ROOT / 'node_pack' / 'claude_banded' / 'bxf' / 'dehalo.py'
 U8 = np.arange(256, dtype=np.float32) / 255.0
 _MODS = {}
@@ -138,8 +139,10 @@ def clamp_case(h0, w0, stage_f, later, seed=3, kind='card', heights=(288,), iner
 class TheOracle(unittest.TestCase):
     def test_the_oracle_is_round_2s_frozen_finish(self):
         self.assertEqual(hashlib.sha256(ORACLE.read_bytes()).hexdigest(), ORACLE_SHA256)
+        g0 = by_path('cu_test_halo_g0_identity', ROOT / 'tests' / 'fixtures' / 'g0_identity.py')
+        self.assertEqual(g0.code_tokens_sha256(ORACLE.read_bytes()), ORACLE_CODE_SHA256)    # 08a5fc28's code, unchanged
         self.assertIn('edge3f', oracle().v4_finish.__doc__)
-        self.assertEqual(port().PORTED_FROM, 'halo2/fix 08a5fc28 node_pack/claude_creative/v4finish.py')
+        self.assertEqual(port().PORTED_FROM, '08a5fc28 node_pack/claude_creative/v4finish.py')
 
     def test_the_ported_parameters_and_reach_are_round_2s(self):
         O, P = oracle(), port()
@@ -207,7 +210,7 @@ def scene(h, w, seed, later):
 
 
 def oracle_chain(pre, creative, structure, init, protect, release, opts, out_size, anchor=None, anchor_factor=None):
-    """Round 2's ClaudeV4Finish (dehalo 'edge3f') -> ClaudeShadowToe -> SaveImage on the same 8-bit inputs, then the crop."""
+    """The oracle's ClaudeV4Finish (dehalo 'edge3f') -> ClaudeShadowToe -> SaveImage on the same 8-bit inputs, then the crop."""
     G2, V = gate_g2(), oracle()
     toe = G2.classic_function('shadow_toe_u8')
     a = [V.quantize_8bit(U8[t][..., :3]) for t in (creative, structure, init, pre)]

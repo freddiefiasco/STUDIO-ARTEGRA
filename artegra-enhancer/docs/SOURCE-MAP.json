@@ -226,7 +226,8 @@
    "final_v5_sha256": "1b00761bd6f5cff2561462e5c9a0c7ca9dfea7b6ca018b291641dbdcd4382f37",
    "merge": "codex",
    "layers": [
-    "standalone"
+    "standalone",
+    "v6"
    ]
   },
   {
@@ -239,6 +240,18 @@
    "merge": "5.0.2 (new)",
    "layers": [
     "5.0.2"
+   ]
+  },
+  {
+   "path": "engine/executor.py",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
    ]
   },
   {
@@ -317,6 +330,18 @@
    ]
   },
   {
+   "path": "engine/proof_gates.py",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
    "path": "engine/run_order.py",
    "source_sha256": "1329b3aab00ffa698198ca348946f77e504cba0bc8d3ae4458dc323b8980bd8c",
    "public_sha256": "852a7fd7cf5c0d1be9c7eda452e3d73b2520e00556e53ae3818b244a4dd1bbf9",
@@ -338,6 +363,18 @@
    "merge": "codex",
    "layers": [
     "standalone"
+   ]
+  },
+  {
+   "path": "engine/turbo_recipe.py",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
    ]
   },
   {
@@ -549,6 +586,18 @@
    ]
   },
   {
+   "path": "node_pack/claude_creative/dat_fast.py",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
    "path": "node_pack/claude_creative/imageops.py",
    "source_sha256": "a45923f56529e5ab00b144c38132954ef2cb8b57c68d5aabc06fe63f1dd0cd19",
    "public_sha256": "85e92285d887f1f74f373dba650a54a162a64fbedb5b436f3501e09aa28234a9",
@@ -606,7 +655,8 @@
    "final_v5_sha256": "f01289a616fb547d8e23173c1e39ecdb024d769ca84093f6f2c04d6bfbe71859",
    "merge": "codex",
    "layers": [
-    "standalone"
+    "standalone",
+    "v6"
    ]
   },
   {
@@ -630,7 +680,32 @@
    "final_v5_sha256": "0fe9ea4bffa06c613ab0f3f44ff4d0815eb2489dc9823371d5b409c7e7bfc8b9",
    "merge": "codex",
    "layers": [
-    "standalone"
+    "standalone",
+    "v6"
+   ]
+  },
+  {
+   "path": "node_pack/claude_creative/v4finish_halo.py",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "node_pack/claude_creative/v4finish_par.py",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
    ]
   },
   {
@@ -657,7 +732,8 @@
     "standalone",
     "beta",
     "5.0.1",
-    "5.0.2"
+    "5.0.2",
+    "v6"
    ]
   },
   {
@@ -670,7 +746,8 @@
    "merge": "codex",
    "layers": [
     "standalone",
-    "beta"
+    "beta",
+    "v6"
    ]
   },
   {
@@ -809,7 +886,8 @@
    "final_v5_sha256": "6aebf6e0be9a365805c276d0a161867223b388c21a2ac8a7502e02d6282094eb",
    "merge": "codex",
    "layers": [
-    "standalone"
+    "standalone",
+    "v6"
    ]
   },
   {
@@ -821,7 +899,8 @@
    "final_v5_sha256": "6b10755b1eb3ea9411c57d1cbba6ef28a86fa365a2aaab645663b4fccb5499fd",
    "merge": "codex",
    "layers": [
-    "standalone"
+    "standalone",
+    "v6"
    ]
   },
   {
@@ -833,7 +912,8 @@
    "final_v5_sha256": "c4c224c2ad89bc047709aa90a96ea407480076fbaa3d123884f27a4a7742e402",
    "merge": "codex",
    "layers": [
-    "standalone"
+    "standalone",
+    "v6"
    ]
   },
   {
@@ -845,7 +925,8 @@
    "final_v5_sha256": "cb54e3876574b73db07695a6b5baa9dd1513e78d2b295846af37be7a693967f0",
    "merge": "codex",
    "layers": [
-    "standalone"
+    "standalone",
+    "v6"
    ]
   },
   {
@@ -963,7 +1044,8 @@
     "standalone",
     "beta",
     "5.0.1",
-    "5.0.2"
+    "5.0.2",
+    "v6"
    ]
   },
   {
@@ -988,7 +1070,20 @@
    "final_v5_sha256": "39d659a43bef14fafef850320699ac3282df7df60c4841588bf170d0d48d6c69",
    "merge": "final code, comments scrubbed",
    "layers": [
-    "standalone"
+    "standalone",
+    "v6"
+   ]
+  },
+  {
+   "path": "service/ui_facts.py",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
    ]
   },
   {
@@ -1067,7 +1162,8 @@
    "merge": "codex",
    "layers": [
     "standalone",
-    "beta"
+    "beta",
+    "v6"
    ]
   },
   {
@@ -1080,7 +1176,704 @@
    "merge": "codex",
    "layers": [
     "standalone",
-    "beta"
+    "beta",
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/Ae.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeActivityRow.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeActivityWindow.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeBrandmark.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeButton.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeCheckBox.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeChip.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeCommitBand.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeControl.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeCostBand.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeDialog.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeDisclosureRow.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeDropTarget.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeField.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeFloat.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeFocusRing.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeHeader.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeHoverEdge.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeIcon.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeIconButton.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeInputWatcher.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeKeycap.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeLines.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeMenu.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeMenuBar.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeMenuItem.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeMessageLine.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeModeMark.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeModeRow.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeNavigator.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeProgressBar.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeRadioRow.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeRecord.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeScrim.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeScrollBar.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeSeam.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeSectionTitle.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeSegmented.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeSelect.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeSetupCard.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeSetupStep.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeShadow.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeSlider.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeSplitButton.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeStatusCell.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeStatusRow.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeSwitch.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeSwitchRow.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeTable.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeTableHeaderCell.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeTableRow.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeText.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeToast.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeTooltip.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeViewerPane.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeWell.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/AeZoomControl.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/ae/qmldir",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
    ]
   },
   {
@@ -1509,7 +2302,8 @@
    "merge": "codex",
    "layers": [
     "standalone",
-    "beta"
+    "beta",
+    "v6"
    ]
   },
   {
@@ -2065,7 +2859,8 @@
    "merge": "three-way merged cleanly",
    "layers": [
     "standalone",
-    "beta"
+    "beta",
+    "v6"
    ]
   },
   {
@@ -2179,6 +2974,18 @@
    "layers": []
   },
   {
+   "path": "ui/qml/creative/fonts/InstrumentSans-SemiBold.ttf",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
    "path": "ui/qml/creative/fonts/OFL-InstrumentSans.txt",
    "source_sha256": "dad3de6bedc147cc6cbb9e13aa2dbb79fce4635319afc28511fb153469a5fb45",
    "public_sha256": "dad3de6bedc147cc6cbb9e13aa2dbb79fce4635319afc28511fb153469a5fb45",
@@ -2220,7 +3027,8 @@
    "final_v5_sha256": "8e81a291b78457ce372ca9d443267d1e5e0132a55c280089da852469784c2ac7",
    "merge": "codex",
    "layers": [
-    "standalone"
+    "standalone",
+    "v6"
    ]
   },
   {
@@ -2233,6 +3041,234 @@
    "merge": "codex",
    "layers": [
     "standalone"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/CanvasView.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/FileTable.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/ImportPage.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/MaskTint.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/MenuLayer.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/PageRow.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/Panel.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/PictureView.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/PreferencesDialog.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/Prefs.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/RepairCard.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/SaveCopiesDialog.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/ScreenDialog.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/Service.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/Session.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/SetupFlow.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/UpscaleDialog.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/Workspace.qml",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
+   ]
+  },
+  {
+   "path": "ui/qml/screens/logic.js",
+   "source_sha256": null,
+   "public_sha256": null,
+   "changed": true,
+   "license": "Studio Artegra source-available",
+   "final_v5_sha256": null,
+   "merge": "v6 (new)",
+   "layers": [
+    "v6"
    ]
   }
  ]

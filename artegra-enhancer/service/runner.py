@@ -3,6 +3,8 @@
 
 import copy
 import ctypes
+import errno
+import hashlib
 import json
 import math
 import os
@@ -20,12 +22,13 @@ import numpy as np
 
 from engine import controls, fast_recipe, graph_v5t, planner
 from service import API_CONTRACT, SERVICE, VERSION, config, engine_options, gpu_policy, images, mask_graph, memory_policy, naming
+from service import ui_facts
 from service import banded_runner, build_channel, bxf_probe, card_factor
-from engine import banded_plan, vram_model
+from engine import banded_plan, executor, vram_model
 from service.comfy import ComfyError, ComfyUnavailable, ProgressTracker, PromptRejected, rejection_text
 from service.errors import ApiError
 from service.live import LiveBoard
-from service.media import ram_refusal
+from service.media import make_plan, ram_refusal
 from service.notify import BatchWatch, Notifier
 from service.settings import SettingsError, env_float, probe_writable
 from service.store import ACTIVE, REQUEST_ID_RE, TERMINAL, WAITING, Conflict, NotFound, StateError
@@ -48,12 +51,20 @@ SILENT_NODES = {'ClaudeV4Finish': ('output', 15.0), 'ClaudeShadowToe': ('output'
                 'CUSam3DetectLean': ('input', 10.0), 'CUBlurPlane': ('render', 0.5), 'CUMaskUnionPlane': ('input', 1.0),
                 'CUPlaneInput': ('input', 1.0)}
 FINISH_S_PER_MP = 0.6
-# Halo Reduction (beta) (HANDOVER-ENGINE-CORE.md 13a): a job setting (engine/controls.py) that the Large-image engine's last
-# pass runs (engine/banded_plan.py, service/banded_runner.py). The Classic engine keeps 5.0.1's finish in 5.0.2 (its port is
-# v6's), so a Classic engine image that asked for it says so in its notes.
+# Halo Reduction (beta): a job setting (engine/controls.py) that the Large-image engine's last
+# pass runs (engine/banded_plan.py, service/banded_runner.py). The Classic engine kept 5.0.1's finish in 5.0.2, so a Classic
+# engine image that asked for it said so in its notes (HALO_CLASSIC_NOTE: kept for records 5.0.2 wrote, never made in v6).
+# v6 ports it to the Classic engine's last pass (engine/planner.with_halo, engine/graph_v5t.apply_halo_reduction): the image
+# says so only where the clamp does not fit this computer's memory and the image runs without it (HALO_MEMORY_NOTE).
 HALO_CLASSIC_NOTE = ('Halo Reduction (beta) runs on the Large-image engine only in this version. This image uses the Classic '
                      "engine, so its finish is 5.0.1's.")
-# Small cards (the product owner, 26 Nov 2026: "it needs to facilitate more and more nvidia cards, not less"). 5.0.1 refuses no plan for
+HALO_MEMORY_NOTE = ('Halo Reduction (beta) was not applied to this image: with it, the last pass needs about {gb:.0f} GB of '
+                    "memory, more than this computer's limit. The image is upscaled without it.")
+# v6 Turbo: the option on a Turbo image is its own proof row (PT3-H, engine_options.turbo_halo_on); until it passes the image
+# runs Turbo's finish without it and says so
+HALO_TURBO_NOTE = ('Halo Reduction (beta) was not applied to this image: it has not been tested with Turbo yet. Upscale it in '
+                   'Redux or Bolt to use it.')
+# Small cards. 5.0.1 refuses no plan for
 # graphics memory, so 5.0.2 refuses no Classic plan for it either: on a card of 24 GB or less the SAM step takes the lean
 # node wherever the stock step does not fit (engine/vram_model.card_sam_lean), and a plan that still needs more than the card
 # has is accepted as 5.0.1 accepts it, with this note. The window draws it on the caption of a waiting image (from its plan
@@ -85,12 +96,18 @@ def is_vram_note(note):
 
 
 def halo_notes(plan, params):
-    """The notes a job's Halo Reduction (beta) setting adds to an image: HALO_CLASSIC_NOTE for a Classic engine plan when the
-    setting is on, else none."""
+    """The notes a job's Halo Reduction (beta) setting adds to an image: none when its plan runs the clamp (a Large-image
+    plan, or v6's classic plan with halo_fix); HALO_MEMORY_NOTE for a classic plan whose last pass runs without it because
+    the clamp does not fit the memory cap (halo_withheld_gb)."""
     if not (params or {}).get('halo_reduction'):
         return []
-    eng = plan.get('engine', 'classic') if isinstance(plan, dict) else getattr(plan, 'engine', 'classic')
-    return [] if eng == 'banded' else [HALO_CLASSIC_NOTE]          
+    get = (lambda k: plan.get(k)) if isinstance(plan, dict) else (lambda k: getattr(plan, k, None))
+    if get('halo_turbo_withheld'):                       # v6 Turbo: the option is not proven with Turbo (PT3-H)
+        return [HALO_TURBO_NOTE]
+    if (get('engine') or 'classic') == 'banded' or get('halo_fix') is not None:
+        return []
+    gb = get('halo_withheld_gb')
+    return [HALO_MEMORY_NOTE.format(gb=float(gb))] if gb is not None else []          
 HEALTH_INTERVAL_S = 15.0
 
 
@@ -121,7 +138,126 @@ CONTROL_TEXT = [
 
 
 RELEASING_TEXT = 'This image is still releasing its graphics card. Try again in a moment.'
-# 5.0.2: graphics-memory admission of the Large-image engine (engine/vram_model.py; ENGINE-DESIGN 8.1)
+# Without Windows' long-path setting a file path stops at 259 characters. A job checks the longest
+# name it writes in the output folder before it is queued (the save's temp names are longer than the result's own), and a
+# save that still meets the limit fails plainly instead of waiting for the folder (it is not the folder's fault)
+MAX_PATH_CHARS = 259
+NAME_ROOM = 3                    # room for the "_2" to "_99" a taken result name adds
+NAME_TOO_LONG_ONE = ('{name} would be saved with a file path too long for Windows (over {limit} characters). Choose a '
+                     'shorter output folder, or rename the image.')
+NAME_TOO_LONG_MANY = ('{n} images would be saved with file paths too long for Windows (over {limit} characters): {names}. '
+                      'Choose a shorter output folder, or rename the images.')
+NAME_TOO_LONG_SAVE = ('The result could not be saved: its file path in {folder} is too long for Windows (over {limit} '
+                      'characters). Choose a shorter output folder, or rename the image, and upscale it again.')
+
+
+TURBO_MODE = 'turbo'
+SAMPLER_CLASSES = ('KSampler', 'SamplerCustom')      # Redux's and Bolt's, and Turbo's (engine/turbo_recipe.py)
+
+
+def timing_folds(graph):
+    """Whether a finished prompt's spot timing records may be folded into its card's time factor (service/card_factor.py):
+    not a Turbo prompt's (SamplerCustom at cfg 1, no PAG: each sampler window is cheaper than the product stack's that the
+    factor is measured on, so folding it would make a small card read faster than it is for every other image)."""
+    return not any((n or {}).get('class_type') == 'SamplerCustom' for n in (graph or {}).values())
+
+
+def mode_suffix(mode):
+    """A result's name after its scale: '_bolt' for Bolt, '_turbo' for Turbo, nothing for Redux (ui_facts.NAME_RULE, the
+    window's rule: _cu2x, _cu2x_bolt, _cu2x_turbo)."""
+    return ui_facts.NAME_RULE['mode_suffix'].get(mode or 'standard', '')
+
+
+def longest_output_path(out_dir, name, factor, fmt, mode=None):
+    """The length of the longest path an image's save writes in `out_dir` (service/images.py and the encode's temp name):
+    the encoded temp file .<stem>_cu<F>x.<8 hex>.partial<ext>, the result <stem>_cu<F>x<suffix>[_N]<ext> and its recipe
+    file's temp .<stem>_cu<F>x<suffix>[_N].json.<6 hex>.tmp, with NAME_ROOM characters for a taken name's _N."""
+    stem = images.safe_stem(name)
+    ext = images.OUTPUT_EXT[fmt]
+    base = f'{stem}_cu{factor}x' + mode_suffix(mode) + '_' + '9' * (NAME_ROOM - 1)
+    names = (f'.{stem}_cu{factor}x.{"0" * 8}.partial{ext}', base + ext, f'.{base}.json.{"0" * 6}.tmp')
+    return len(str(Path(out_dir))) + 1 + max(len(n) for n in names)
+
+
+def long_path_writable(folder, length):
+    """True when a file whose path is `length` characters long can be written in `folder` (Windows' long-path setting
+    is on, or the drive takes it); a probe file of that length is written and removed at once."""
+    folder = Path(folder)
+    head = f'.cu-write-test-{uuid.uuid4().hex[:8]}'
+    pad = length - len(str(folder)) - 1 - len(head)
+    if pad <= 0:
+        return True
+    p = folder / (head + 'x' * pad)
+    if len(p.name) > 255:            # longer than any one name a Windows drive takes
+        return False
+    try:
+        with open(p, 'wb') as f:
+            f.write(b'ok')
+    except OSError:
+        return False
+    try:
+        p.unlink()
+    except OSError:
+        pass
+    return True
+
+
+def _lanes(rows, n_cards, cap):
+    """(makespan, most images at once) of `rows` [(one-card minutes, planned peak GB)] started in order on `n_cards`
+    cards, as Runner._dispatch_lanes and _admit start them: the next image takes a free card only when the planned peaks
+    of the images running and its own fit `cap` (None: no memory limit); otherwise it waits for one to end, and the
+    images after it wait too (5.0.1 starts the queue in order). An image that does not fit even alone runs alone."""
+    free = [0.0] * max(1, n_cards)
+    running = []                       # (end, peak)
+    t = 0.0
+    end = 0.0
+    most = 0
+    for minutes, peak in rows:
+        while True:
+            lane = min(range(len(free)), key=lambda k: free[k])
+            t = max(t, free[lane])
+            on = [(e, p) for e, p in running if e > t]
+            if cap is None or not on or sum(p for _, p in on) + peak <= cap:
+                break
+            t = min(e for e, _ in on)
+        on.append((t + minutes, peak))
+        running = on
+        free[lane] = t + minutes
+        end = max(end, t + minutes)
+        most = max(most, len(on))
+    return end, most
+
+
+def memory_spread(rows, n_cards, cap):
+    """(minutes, most images at once) of a batch for /api/estimate. When the memory never holds an image back, the
+    one-card minutes spread over the cards (the estimate's figure since v6 E7); when the cap holds any image back, the
+    cards' schedule under the cap itself (_lanes), which is never shorter than the spread and, for images that never fit
+    together, is their sum. The planned peaks are what admission counts; the warm-engine charge is not counted."""
+    spread = sum(x for x, _ in rows) / max(1, n_cards)
+    if n_cards <= 1 or not rows:
+        return spread, min(1, len(rows))
+    free, _ = _lanes(rows, n_cards, None)
+    held, most = _lanes(rows, n_cards, cap)
+    return (held if held > free else spread), most
+
+
+def path_too_long(e, folder):
+    """True when the OSError `e` met Windows' path limit in `folder`: a path it names is over MAX_PATH_CHARS (or
+    Windows says the name is too long), while the folder itself is reachable and takes a short file. A folder that cannot
+    be used is not this (finishing waits for it as before)."""
+    names = [getattr(e, 'filename', None), getattr(e, 'filename2', None)]
+    too = (any(n is not None and len(str(n)) > MAX_PATH_CHARS for n in names)
+           or getattr(e, 'winerror', None) == 206 or getattr(e, 'errno', None) == errno.ENAMETOOLONG)
+    if not too:
+        return False
+    try:
+        probe_writable(folder, create=False)
+    except SettingsError:
+        return False
+    return True
+
+
+# 5.0.2: graphics-memory admission of the Large-image engine (engine/vram_model.py)
 # 5.0.2 wave 3 (copy reviews of wave 2): the smallest card the Large-image engine runs on, as KNOWN-ISSUES says: 12 GB while
 # the 8 GB class (8, 10 and 11 GB cards) is not measured (engine/vram_model.EIGHT_GB_PROVEN), then 8 GB
 BANDED_SMALL_CARD = 'The Large-image engine runs only on graphics cards with {gb} GB of memory or more.'
@@ -154,13 +290,23 @@ HALO_SETTING = 'halo_reduction'
 HALO_SETTING_ERROR = 'Halo Reduction (beta) is on or off: set halo_reduction to true or false.'
 
 
-def resolve_settings(req):
-    """controls.resolve of a job's settings (5.0.1's, frozen: G0c) with the job setting Halo Reduction (beta) taken out first
-    (HANDOVER-ENGINE-CORE.md 13a): true or false, absent is off. Off or absent gives exactly controls.resolve's params and
+def resolve_settings(req, halo=True):
+    """controls.resolve of a job's settings (5.0.1's, frozen: G0c) with the job setting Halo Reduction (beta) taken out first:
+    true or false, absent is off. Off or absent gives exactly controls.resolve's params and
     effective record; on adds 'halo_reduction': True to the params, to the effective record and to its 'engine' copy of
-    the params. The planner carries it to the Large-image engine's last pass (engine/banded_plan.py); 5.0.2's app shows no
-    control for it (controls.describe() has none)."""
-    if not isinstance(req, dict) or HALO_SETTING not in req:
+    the params. The planner carries it to the Large-image engine's last pass (engine/banded_plan.py). v6: halo is whether
+    the service lists the setting (ui_facts.halo_listed); while it is not listed, a request that carries it is refused as an
+    unknown setting, so the window never says On for a job that runs without it.
+
+    v6 Turbo: the mode 'turbo' (which the frozen controls do not know) resolves as Bolt's request does, the same params and
+    effective record (Turbo's graph is Bolt's transformed: engine/turbo_recipe.py), with its effective mode 'turbo'. Whether
+    Turbo may be asked for is the service's question, answered before this (Runner._refuse_turbo), so a stored Turbo image
+    still reads after its switch went off (it then fails plainly at its start)."""
+    if isinstance(req, dict) and req.get('mode') == TURBO_MODE:
+        params, eff = resolve_settings(dict(req, mode='fast'), halo)
+        eff['mode'] = TURBO_MODE
+        return params, eff
+    if not isinstance(req, dict) or HALO_SETTING not in req or not halo:
         return controls.resolve(req)
     rest = dict(req)
     halo = rest.pop(HALO_SETTING)
@@ -179,7 +325,7 @@ def plain_control_error(e):
     text = str(e)
     for prefix, plain in CONTROL_TEXT:
         if text.startswith(prefix):
-            return plain
+            return naming.choose_mode() if plain == naming.CHOOSE_MODE else plain
     m = re.match(r'(creativity|resemblance|restoration) (.*)$', text)
     if m:
         return f'{m.group(1).capitalize()} {m.group(2)}.'
@@ -187,9 +333,12 @@ def plain_control_error(e):
 
 
 class ItemFailure(Exception):
-    def __init__(self, text, event='item_failed', data=None, kill_worker=False, keep_work=False):
+    """A failed image: its sentence (`text`, what the window shows), its log event, and its kind (`code`, ui_facts
+    FAILURE_CODES: the window's cell word and recoveries; from the event unless given)."""
+    def __init__(self, text, event='item_failed', data=None, kill_worker=False, keep_work=False, code=None):
         super().__init__(text)
         self.text, self.event, self.data, self.kill_worker, self.keep_work = text, event, data or {}, kill_worker, keep_work
+        self.code = ui_facts.failure_code(event, code)
 
 
 class Cancelled(Exception):
@@ -198,6 +347,10 @@ class Cancelled(Exception):
 
 class Interrupted(Exception):
     pass
+
+
+class Paused(Exception):
+    """The batch is paused (v6, E5): this image stops after the pass it finished; its finished passes are kept."""
 
 
 class EngineNotReady(Exception):
@@ -224,11 +377,17 @@ class ItemContext:
         self.stop = False
         self.card_factor = 1.0          # 5.0.2: the time factor of the card(s) this image runs on (service/card_factor.py)
         self.large_engines = []         # 5.0.2 wave 4: the engines this image sent a Large-image prompt to (banded_runner)
-        self.restart_previous = None    # 5.0.2 wave 4 (check W4S-C1): the fallback's restart before its first prompt
+        self.restart_previous = None    # 5.0.2 wave 4: the fallback's restart before its first prompt
 
 
         self.superseded = False
         self.ending = False
+        self.pause_after_pass = False  # v6 E5: stop after the current pass (the batch is paused); finished passes kept
+        # The pause has recorded this image as stopped (_end_paused) while its thread still frees the
+        # card, so Resume or Queue again may take it over; carry_on: Resume came before that record, so the image goes
+        # back to the queue as soon as its card is free (_run_item_safe)
+        self.paused_end = False
+        self.carry_on = False
 
 
 def _test_fast_recipe():
@@ -259,7 +418,7 @@ def stage_left_s(elapsed, frac, expected_s, sampling_s=None, frac_at_sampling=No
 
     Until the sampler has reported a step, the weighted node fraction says nothing about time: the nodes before it (loaders,
     SAM, the DAT2 upscale, the VAE encode) finish in a second or two on a warm engine, faster than their weight, so the old
-    extrapolation `(1 - frac) / frac * elapsed` read about 17 s at 10 % of every image on the workstation, then grew with the
+    extrapolation `(1 - frac) / frac * elapsed` read about 17 s at 10 % of every image on the 128 GB PC, then grew with the
     wait for the sampler to about 1,090 s (showcase 9ebb555e, S4 2x on both cards: the pass took 690 s). So: before the
     sampler, the pass's expected time (`expected_s`: planned x the measured speed of the finished passes, else x the image's
     finish-time factor) minus the time so far, never under 5 % of it. Once the sampler reports steps, the rest is measured
@@ -342,6 +501,7 @@ class Runner:
         self._mask_waiting = 0
         self._views_inflight = {}
         self._held = {}                           
+        self.__dict__.setdefault('_warm_charge', {})       # v6: (job, item) -> GiB charged for an image started in a warm engine
         self._last_sweep = None                   
         self.lifecycle = None                     
         self._release_waiting = None              
@@ -353,10 +513,13 @@ class Runner:
         self._sleep_held = False
         self._decoder_ok = None                   
         self._front_seq = 0.0
+        self.paused = self._load_paused()         # v6 E5: {'since', 'images'} while the batch is paused, else None
         self.multi = {}                           
         self._topology = None
         self._fast_files_ok = None                
         self._fast_hashes = {}                    
+        self._turbo_files_ok = None               # v6 Turbo: its LoRA's check, in its own cache (_turbo_files_check)
+        self._turbo_hashes = {}
         self._split_said = {}                     
         self._held_vram = {}                      
         self.fake_vram_free = None                
@@ -381,6 +544,8 @@ class Runner:
         self.media.finish_fn = self.finish_info
         self.media.ram_cap_fn = self._media_ram_cap        # 5.0.2 wave 3: plan cards wait for the G1u table (bounded)
         self.media.vram_note_fn = self.plan_vram_notes      # 5.0.2: plan cards carry the small-card time warning
+        self.media.cards_fn = lambda: self.memory_info()['profiles']      # v6 early lane: scales[s] small-card warnings
+        self.media.probe_fn = self.scale_probe              # v6b:integrate-fix: a size only the processor check lifts
         self.settings.gpus_fn = self.available_gpus   
         self.node_pack = config.verify_node_pack(cfg.node_pack_dir, cfg.manifest_path)
         self.banded_pack = config.verify_banded_pack(cfg.node_pack_dir)      # 5.0.2: the Large-image engine's own pack
@@ -454,7 +619,6 @@ class Runner:
             self.log.info('recovery_done', f'{n} image(s) recovered after a restart')
         for jid, iid in getattr(self.store, 'recovered_done', []):
             threading.Thread(target=self._views_safe, args=(jid, iid), name=f'views-{jid}-{iid}', daemon=True).start()
-        # 5.0.2 wave 3 (G1u, check S2): the start re-plan runs once the restart's images are queued again. When the table
         # was assigned before this, the G1u thread's start call did nothing, so it runs here; otherwise that call runs it.
         self._recovered = True
         g = getattr(self, 'g1u', None)
@@ -547,7 +711,7 @@ class Runner:
             if not c.worker_released:
                 try:
                     rit = self.store.item(j, i)
-                    planned = peak = float(rit['plan'].get('peak_ram_gb') or 0.0)
+                    planned = peak = max(float(rit['plan'].get('peak_ram_gb') or 0.0), self._charges().get((j, i), 0.0))
                 except NotFound:
                     continue
                 if banded and self.mode == 'comfy':      # 5.0.2: a live engine's commit when it is above its plan
@@ -563,8 +727,21 @@ class Runner:
         cap = float(self.settings.get()['ram_cap_gb'])
         memory = memory_policy.system_memory() if self.mode == 'comfy' else None
         reusable = memory_policy.process_private_gb(worker.proc.pid) if worker is not None and worker.proc else 0.0
+        # v6: a warm engine's first pass peaks higher than any plan counts (engine_options.WARM_STAGE_PEAK_GB). The
+        # image is charged that when it fits the cap with the images running now; otherwise, or when the charge alone would
+        # hold an image 5.0.1 admits, its engine is started fresh for it. The rule only ever adds an engine start: an image
+        # 5.0.1 admits is admitted (the 5.0.1 answer, from the readings before the stop, stands when a reading lags it).
+        base_need, before = need, None
+        warm = self._warm_need(worker, plan, need)
+        if warm is not None:
+            if engine_options.warm_charge_fits(sum(running), cap, warm):       # the batch estimate's rule too
+                need = warm
+                self._charges()[(jid, iid)] = warm
+            else:
+                before = self._fresh_engine(worker, jid, iid, need, warm, running, cap, memory, reusable)
+                memory, reusable = (memory_policy.system_memory() if self.mode == 'comfy' else None), 0.0
         if self.mode == 'comfy':
-            running += self._kept_gb(worker)         # 5.0.2 wave 4 (check W4S-C1): a marked engine that could not be stopped
+            running += self._kept_gb(worker)         # 5.0.2 wave 4: a marked engine that could not be stopped
             # An idle engine on another card still holds memory in the shared Job (its models and last results), which no
             # plan counts. When it would push this image over the cap, stop it first: it starts again when it is needed.
             idle = self._idle_engines(worker)
@@ -572,21 +749,32 @@ class Runner:
             for w in stop:
                 w.stop('its memory is needed for an image on another card')
             reason = memory_policy.admission_problem(need, running, cap, memory, reusable)
+            if reason is not None and need > base_need and \
+                    memory_policy.admission_problem(base_need, running, cap, memory, reusable) is None:
+                self._charges().pop((jid, iid), None)         # the charge alone holds it: a fresh engine instead
+                need = base_need
+                before = self._fresh_engine(worker, jid, iid, need, warm, running, cap, memory, reusable)
+                memory, reusable = memory_policy.system_memory(), 0.0
+                reason = memory_policy.admission_problem(need, running, cap, memory, reusable)
+            if reason is not None and before is not None and \
+                    memory_policy.admission_problem(need, running, cap, before[0], before[1]) is None:
+                reason = None             # the stopped engine's memory was counted as reusable before its stop
         else:
             reason = None if sum(running) + need <= cap else 'Waiting for memory: another image is using the application memory budget.'
         planes = worst = None
         if reason is None and (banded or any(p > 0 for _, p in running_phys)):
-            # 5.0.2 (A5; ENGINE-DESIGN 2.3, 6): the physical memory a Large-image image's planes take in the file cache,
-            # beside commit, at each image's worst phase (check S1); a machine that runs Classic images only is admitted
+            # 5.0.2 (A5): the physical memory a Large-image image's planes take in the file cache,
             # as 5.0.1
             phys = memory if self.mode == 'comfy' else getattr(self, 'fake_memory', None)
             if phys is not None:
                 planes, worst = self._physical_gb(jid, self.store.item(jid, iid))
-                reason = banded_runner.physical_problem(plan, need, planes, running_phys, phys, worst)
+                reason = banded_runner.physical_problem(plan, base_need, planes, running_phys, phys, worst)   # v6: the plan's own
+                # need: a warm engine's charge is commit it already holds, resident and read as used
                 memory = phys
         if reason is None:
             self._held.pop((jid, iid), None)
             return True
+        self._charges().pop((jid, iid), None)
         if self._held.get((jid, iid)) != reason:
             self._held[(jid, iid)] = reason
             data = {'need_gb': need, 'running_gb': running, 'cap_gb': cap, 'memory': memory, 'reusable_commit_gb': reusable}
@@ -598,8 +786,35 @@ class Runner:
             self.store.update_item(jid, iid, message=reason, if_state={'queued'})
         return False
 
+    def _charges(self):
+        """v6: (job, item) -> GiB charged for an image started in a warm engine (_admit); kept on the runner
+        itself, so a runner built without __init__ (the admission tests' bare runners) has one too."""
+        return self.__dict__.setdefault('_warm_charge', {})
+
+    def _warm_need(self, worker, plan, need):
+        """v6: what a classic image needs when it starts in `worker` while that engine is warm (it has run a
+        classic image since it started, Worker.warm_classic): at least engine_options.WARM_STAGE_PEAK_GB. None when the rule
+        does not apply (no worker, a fresh engine, a Large-image plan, or a plan that already counts as much)."""
+        if worker is None or not getattr(worker, 'warm_classic', False) or banded_plan.is_banded(plan):
+            return None
+        if worker.proc is None and getattr(worker, 'fake', None) is None:
+            return None
+        warm = float(engine_options.WARM_STAGE_PEAK_GB)
+        return warm if warm > float(need) else None
+
+    def _fresh_engine(self, worker, jid, iid, need, warm, running, cap, memory=None, reusable=0.0):
+        """v6: stop a warm engine so this image starts in a fresh one (its time left counts the start: Worker.
+        stopped_for_memory, _start_eta). Called by _admit with self._lock held, as its idle-engine stops are. Returns the
+        readings made before the stop, (memory, reusable)."""
+        self.log.info('engine_fresh_for_memory', f'Starting a fresh engine on {worker.where()} for this image: a warm '
+                      'engine would need more memory than this computer allows', job=jid, item=iid,
+                      data={'need_gb': need, 'warm_gb': warm, 'running_gb': list(running), 'cap_gb': cap})
+        worker.stop(engine_options.FRESH_ENGINE_REASON)
+        worker.stopped_for_memory = True
+        return memory, reusable
+
     def _kept_gb(self, worker):
-        """5.0.2 wave 4 (check W4S-C1): the commit now of each engine other than `worker` that was sent a Large-image prompt
+        """5.0.2 wave 4: the commit now of each engine other than `worker` that was sent a Large-image prompt
         and could not be stopped after its image (Worker.banded_kept): its process may still hold that image's memory in
         the shared Job, which no plan counts. `worker`'s own is not counted here: its start closes it first or refuses
         (Worker._close_marked), and _admit counts it as reusable. Its own Job's commit (its process and every child), else
@@ -614,7 +829,7 @@ class Runner:
         return out
 
     def _kept_waiting(self, engines):
-        """5.0.2 wave 4 (check W4S-C1): True while one of `engines` is a marked engine that could not be stopped
+        """5.0.2 wave 4: True while one of `engines` is a marked engine that could not be stopped
         (Worker.banded_kept) and waits out its back-off: it is not stopped again meanwhile, and nothing starts on its cards
         beside it."""
         now = time.monotonic()
@@ -622,7 +837,7 @@ class Runner:
                    for w in engines)
 
     def _finishing_gb(self, include_classic=False):
-        """5.0.2 (ENGINE-DESIGN 2.10, 6.1): the service memory of the images that have released their engine and are still
+        """5.0.2: the service memory of the images that have released their engine and are still
         writing their result: a Large-image result's row buffers and, for JPEG, Pillow's whole-image encode (the 4 B/px
         transient, plane_io.jpeg_transient_bytes); a classic result's 13 B per output px, counted only when a Large-image
         image is admitted (a machine that runs classic images only is admitted as 5.0.1)."""
@@ -717,9 +932,11 @@ class Runner:
         warm = [tuple(getattr(w, 'gpus', (w.gpu,))) for w in list(self.workers.values()) + list(self.multi.values())
                 if w.state in ('ready', 'starting')]             
         topo = gpu_policy.plan_topology(cards, gpus, len(order), running, self._topology, split_enabled=shareable,
-                                        ram_cap_gb=float(self.settings.get()['ram_cap_gb']), waiting_mp=mp, warm=warm)
+                                        ram_cap_gb=float(self.settings.get()['ram_cap_gb']), waiting_mp=mp, warm=warm,
+                                        mode=mode)
         if not shareable and len(gpus) > 1 and topo.mode == 'lanes':      
-            topo.reason = 'the next image runs on one card: ' + ('Bolt' if mode == 'fast' else 'it matches earlier results')
+            topo.reason = 'the next image runs on one card: ' + ('Bolt' if mode == 'fast' else 'Turbo' if mode == TURBO_MODE
+                                                                 else 'it matches earlier results')
         if first is not None and topo.under_floor and topo.mode == 'lanes':
             self._say_split_skipped(order[0], first['name'], topo.under_floor)
         if topo is not self._topology and (self._topology is None or topo.workers != self._topology.workers):
@@ -728,7 +945,7 @@ class Runner:
         self._topology = topo
         if topo.mode != 'split' or not order:
             if topo.mode != 'split' and order:
-                if self._kept_waiting(self.multi.values()):        # 5.0.2 wave 4 (check W4S-C1): never beside it
+                if self._kept_waiting(self.multi.values()):        # 5.0.2 wave 4: never beside it
                     return True
 
 
@@ -746,7 +963,7 @@ class Runner:
         if mw is not None and mw.busy:
             return True
         if self._kept_waiting([self.workers[g] for g in group if g in self.workers] + ([mw] if mw is not None else [])):
-            return True                  # 5.0.2 wave 4 (check W4S-C1): a kept engine of these cards waits out its back-off
+            return True                  # 5.0.2 wave 4: a kept engine of these cards waits out its back-off
         for g in group:                                          
             w = self.workers.get(g)
             if w is not None and (w.proc is not None or w.fake is not None or w.state in ('ready', 'starting')):
@@ -778,6 +995,7 @@ class Runner:
         except BaseException:
             self.ctx.pop((jid, iid), None)
             self.threads.pop((jid, iid), None)
+            self._charges().pop((jid, iid), None)
             mw.busy = False
             for g in group:
                 if g in self.workers:
@@ -785,9 +1003,181 @@ class Runner:
             raise
         return True
 
+    def _paused_path(self):
+        return Path(self.cfg.state_dir) / 'paused.json'
+
+    def _load_paused(self):
+        """The pause survives a restart (v6 E5): read back from the state folder; a file that cannot be read is logged and
+        counts as not paused (nothing waits forever on an unreadable file)."""
+        p = self._paused_path()
+        if not p.exists():
+            return None
+        try:
+            v = json.loads(p.read_text(encoding='utf8'))
+            if not isinstance(v, dict) or not isinstance(v.get('images', []), list):
+                raise ValueError('not a pause record')
+            self.log.info('batch_paused_restored', 'The batch was paused when the app closed; it stays paused',
+                          data={'paused': v})
+            return v
+        except (OSError, ValueError) as e:
+            self.log.warn('pause_unreadable', f'The pause record could not be read, so the batch carries on: {e}',
+                          data={'path': str(p)})
+            return None
+
+    def pause(self):
+        """POST /api/pause (v6, UX direction E5): no new image starts, and each image on a card stops after the pass it is in
+        (an image in its last pass finishes and saves as usual); finished passes are kept, so Resume (also after a
+        restart) carries on from the next pass. Returns /health's `paused`."""
+        with self._lock:
+            if self.paused is None:
+                self.paused = {'since': now_iso(), 'images': []}
+            for (jid, iid), c in self.ctx.items():
+                if c.worker_released:
+                    continue
+                c.pause_after_pass = True
+                try:
+                    it = self.store.item(jid, iid)
+                except NotFound:
+                    continue
+                if it['state'] == 'running' and int(it.get('stage') or 0) + 1 < int(it.get('stages') or 1):
+                    self.store.update_item(jid, iid, message='Pausing after this pass', if_state={'running'},
+                                           event='pause_requested', msg=f'{it["name"]} pauses after this pass')
+            atomic_write_json(self._paused_path(), self.paused)
+        self.log.info('batch_paused', 'Paused: no new image starts; images on a card stop after their current pass',
+                      data={'running': sum(1 for c in self.ctx.values() if not c.worker_released)})
+        return self.pause_info()
+
+    def resume(self):
+        """POST /api/resume (v6 E5): the images the pause stopped go back to the front of the queue with their own settings
+        and carry on from their next pass; images that were waiting start as before.
+        An image whose thread is still freeing its card is taken over (requeue_item), and one the
+        pause records only after this call carries on by itself (_end_paused). An image that cannot be queued again (its
+        plan is refused now, or it is no longer in the list) leaves the pause as a plain stopped image with the reason, so
+        its row can be queued again, changed or removed, and the reply lists it in `not_resumed`. While the app is closing
+        the pause is kept (503), so it is still there at the next start."""
+        if not self.accepting:
+            raise ApiError(503, 'shutting_down', 'The app is closing. Try again in a moment.')
+        with self._lock:
+            was = self.paused or {'images': []}
+            self.paused = None
+            for c in self.ctx.values():
+                c.pause_after_pass = False
+            try:
+                self._paused_path().unlink()
+            except FileNotFoundError:
+                pass
+        back, skipped = [], []
+        for ref in reversed(was.get('images') or []):
+            jid, iid = ref.get('job_id'), ref.get('item_id')
+            try:
+                if self.store.item(jid, iid)['state'] != 'stopped':
+                    continue
+            except NotFound:
+                continue
+            try:
+                self.requeue_item(jid, iid, front=True)
+                back.append(ref)
+            except (NotFound, ApiError) as e:
+                reason = self._not_carried_on(jid, iid, e)
+                if reason is not None:
+                    skipped.append(dict(ref, reason=reason))
+        self.log.info('batch_resumed', f'Resumed: {len(back)} paused image(s) carry on', data={'images': back,
+                                                                                               'not_resumed': skipped})
+        self.wake()
+        return dict(self.pause_info(), not_resumed=skipped)
+
+    def _not_carried_on(self, jid, iid, e):
+        """An image the pause stopped that Resume cannot queue again becomes a plain stopped image: its message no
+        longer reads "Paused after pass" (the window's mark of an image Resume carries on), so its row is not left held
+        with no way out; its finished passes stay, and its work folder's date is now, so housekeeping keeps them as long
+        as any image a person stopped. Returns the reason, or None when the image is gone."""
+        reason = getattr(e, 'message', None) or str(e)
+        try:
+            name = self.store.item(jid, iid)['name']
+        except NotFound:
+            return None
+        self.log.warn('resume_skipped', f'An image the pause stopped could not be queued again: {reason}', job=jid,
+                      item=iid)
+        try:
+            if self.store.update_item(jid, iid, message=f'Resume could not carry this image on. {reason}',
+                                      if_state={'stopped'}, event='item_stopped', level='warn',
+                                      msg=f'{name} could not carry on after the pause: {reason}',
+                                      data={'reason': reason}) is None:
+                return None                      # queued again or cancelled meanwhile
+        except (NotFound, StateError):
+            return None
+        try:
+            os.utime(self.cfg.work_dir / jid / iid)
+        except OSError:
+            pass
+        return reason
+
+    def _drop_from_pause(self, jid, iid):
+        """a cancelled image leaves the pause record, so /health's paused images are only the ones Resume carries on.
+        The pause itself stays until Resume: the window's Stop batch cancels the batch's jobs, those held by the pause
+        included, and then resumes, so the next batch does not wait for a Resume. Called with self._lock held."""
+        p = getattr(self, 'paused', None)
+        ref = {'job_id': jid, 'item_id': iid}
+        if p is None or ref not in (p.get('images') or []):
+            return
+        p['images'] = [r for r in p['images'] if r != ref]
+        try:
+            atomic_write_json(self._paused_path(), p)
+        except OSError as e:
+            self.log.warn('pause_save_failed', f'The pause record could not be saved: {e}', job=jid, item=iid)
+
+    def media_in_use(self, mid):
+        """Why the image `mid` cannot leave the list now, or None (v6b:integrate-fix): a job holds it while it waits
+        in the batch, is on a card or saving, waits to carry on after a restart ('batch'), or is held by Pause after a pass
+        ('paused': Resume carries it on, and an image removed from under it was said as lost, its job left stopped)."""
+        p = getattr(self, 'paused', None)
+        held = {(r.get('job_id'), r.get('item_id')) for r in ((p or {}).get('images') or []) if isinstance(r, dict)}
+        why = None
+        for jid, iid, state in self.store.items_of_media(mid):
+            if (jid, iid) in held:
+                return 'paused'
+            if state in ACTIVE or state in WAITING:
+                why = 'batch'
+        return why
+
+    def pause_info(self):
+        """/health engine.paused: whether the batch is paused, since when, and the images it stopped."""
+        p = self.paused
+        return {'paused': p is not None, 'since': None if p is None else p.get('since'),
+                'images': [] if p is None else list(p.get('images') or []), 'after': 'pass'}
+
+    def _end_paused(self, w, ctx, done, n):
+        """An image stopped by the pause after its pass `done` of n: state stopped, finished passes kept for Resume."""
+        jid, iid = ctx.jid, ctx.iid
+        self.live.freeze(jid, iid, 'stopped')
+        try:
+            job = self.store.get(jid)
+            it = next(x for x in job['items'] if x['id'] == iid)
+        except (NotFound, StopIteration):
+            return
+        self._record(jid, iid, state='stopped', message=f'Paused after pass {done} of {n}', eta_s=None, gpu=None, cards=[],
+                     stop_requested=False, ran_with=self._item_effective(job, it), ran_with_request=self._item_request(job, it),
+                     event='item_paused', msg=f'Paused {it["name"]} after pass {done} of {n}', data={'passes_kept': done})
+        with self._lock:
+            ctx.paused_end = True              # Resume or Queue again may now take this image over
+            if self.paused is not None:
+                ref = {'job_id': jid, 'item_id': iid}
+                if ref not in self.paused['images']:
+                    self.paused['images'].append(ref)
+                try:
+                    atomic_write_json(self._paused_path(), self.paused)
+                except OSError as e:
+                    self.log.warn('pause_save_failed', f'The pause record could not be saved: {e}', job=jid, item=iid)
+            else:
+                # Resume came after this image's last pass check and before this record, so it found nothing of
+                # this image to carry on; the image goes back to the queue once its card is free (_run_item_safe)
+                ctx.carry_on = True
+        if not ctx.worker_released:
+            self._cleanup_item_worker_files(w, jid, iid)
+
     def _dispatch(self):
         with self._lock:
-            if not self.accepting or self._mask_waiting:
+            if not self.accepting or self._mask_waiting or getattr(self, 'paused', None) is not None:   # v6 E5
                 return
             if self._g1u_hold():             # 5.0.2 wave 3: the processor check runs alone, before its Large-image image
                 return
@@ -795,7 +1185,7 @@ class Runner:
                 if self._dispatch_split():
                     return
             else:
-                if self._kept_waiting(self.multi.values()):        # 5.0.2 wave 4 (check W4S-C1): never beside it
+                if self._kept_waiting(self.multi.values()):        # 5.0.2 wave 4: never beside it
                     return
                 
                 
@@ -852,6 +1242,7 @@ class Runner:
                 
                 self.ctx.pop(nxt, None)
                 self.threads.pop(nxt, None)
+                self._charges().pop(nxt, None)
                 w.busy = False
                 self._rebalance_caps()
                 raise
@@ -868,7 +1259,7 @@ class Runner:
             if c.worker_released:
                 continue
             try:
-                need = float(self.store.item(j, i)['plan'].get('peak_ram_gb') or 0.0)
+                need = max(float(self.store.item(j, i)['plan'].get('peak_ram_gb') or 0.0), self._charges().get((j, i), 0.0))
             except NotFound:
                 continue
             peaks[c.worker.gpu] = peaks.get(c.worker.gpu, 0.0) + need
@@ -905,6 +1296,8 @@ class Runner:
             if any(w.busy or w.state in ('ready', 'starting', 'stopping') or w.proc is not None or w.fake is not None
                    for w in list(self.workers.values()) + list(self.multi.values())):
                 return False
+            if getattr(self, 'paused', None) is not None:
+                return True        # Queued images wait for Resume, which the pause record keeps for the next start
         return self.store.next_queued() is None
 
     def _lifecycle_release(self):
@@ -917,7 +1310,9 @@ class Runner:
             return
         with self._lock:
             gpu_items = sum(1 for c in self.ctx.values() if not c.worker_released)
-            queued = self.store.next_queued(exclude=set(self.ctx)) is not None
+            # While the batch is paused its queued images wait for Resume, so they hold no card; the cards are freed
+            # once no image is on one (Finish in the background resumes a paused batch: lifecycle.close_request)
+            queued = getattr(self, 'paused', None) is None and self.store.next_queued(exclude=set(self.ctx)) is not None
             busy = sorted({g for w in list(self.workers.values()) + list(self.multi.values()) if w.busy
                            for g in getattr(w, 'gpus', (w.gpu,))})
             if gpu_items or queued or busy:
@@ -943,9 +1338,18 @@ class Runner:
                 return True
         return self.store.next_queued(exclude={exclude} if exclude else ()) is not None
 
+    def _work_running(self):
+        """Work that keeps the PC busy now: _work_left, except that while the batch is paused only the images still on a card
+        or still saving count (the queued images wait for Resume, so a paused batch lets the PC sleep)."""
+        if getattr(self, 'paused', None) is not None:
+            with self._lock:
+                return bool(self.ctx)
+        return self._work_left()
+
     def _sleep_check(self):
-        """Hold off sleep while a batch runs (Settings hold_sleep); called on the scheduler thread, which keeps the request."""
-        want = bool(self.settings.get().get('hold_sleep', True)) and self._work_left()
+        """Hold off sleep while a batch runs (Settings hold_sleep); called on the scheduler thread, which keeps the request.
+        A paused batch holds it only while an image is still on a card or saving."""
+        want = bool(self.settings.get().get('hold_sleep', True)) and self._work_running()
         if want == self._sleep_held:
             return
         ok = True
@@ -955,6 +1359,41 @@ class Runner:
         self._sleep_held = want if ok else False
         self.log.info('sleep_held' if want else 'sleep_released', 'Sleep is held off while images upscale' if want else
                       'Sleep is allowed again', data={'ok': ok, 'applied': self.mode == 'comfy' and os.name == 'nt'})
+
+    def _others_left(self, jid, iid):
+        """Images other than (jid, iid) still to finish: on a card or saving (their thread may still be ending after
+        their image is done, so a done one does not count) or queued."""
+        with self._lock:
+            for (j, i) in list(self.ctx):
+                if (j, i) == (jid, iid):
+                    continue
+                try:
+                    if self.store.item(j, i)['state'] not in TERMINAL:
+                        return True
+                except NotFound:
+                    continue
+        return self.store.next_queued(exclude={(jid, iid)}) is not None
+
+    def _end_batch_first(self, jid, iid, state):
+        """The image whose end ends a batch running in the background. The batch-end notification
+        is shown before the image reads done (or failed): the window waiting in the tray closes the app the moment it reads
+        that state, and the app's close ends the notification helper with it. True when this image was counted here, so
+        the caller does not count it again. Never raises."""
+        try:
+            lc, batch = getattr(self, 'lifecycle', None), getattr(self, 'batch', None)
+            if lc is None or batch is None or not lc.in_background() or batch.started_at is None                     or self._others_left(jid, iid):
+                return False
+            self._notifying = True
+            try:
+                batch.finished(state, False)
+                batch.idle()
+            finally:
+                self._notifying = False
+            lc.batch_ended()
+            return True
+        except Exception as e:    # the image's own end is written whatever happens here
+            self.log.exception('notify_failed', 'The batch-end notification could not be sent', e, job=jid, item=iid)
+            return False
 
     def _batch_check(self):
         """The batch's end: the Windows notification when the window is gone (service/notify.py)."""
@@ -1094,11 +1533,15 @@ class Runner:
         settings = body.get('settings', {})
         if not isinstance(settings, dict):
             raise ApiError(400, 'bad_settings', 'Settings must be a JSON object.')
+        self._refuse_turbo(settings)
         try:
-            params, effective = resolve_settings(settings)
+            params, effective = resolve_settings(settings, halo=ui_facts.halo_listed(self))
         except controls.ControlError as e:
             raise ApiError(400, 'bad_settings', plain_control_error(e), data={'detail': str(e)})
         self._check_mode(effective)
+        if force and effective.get('mode') == TURBO_MODE:      # Turbo has no Large-image graph (engine/executor.py 'mode')
+            raise ApiError(400, 'turbo_unavailable', engine_options.TURBO_REFUSALS['classic_only'],
+                           data={'reason': 'classic_only'})
         out_dir = body.get('output_dir') or self.settings.get()['output_dir']
         if not isinstance(out_dir, str) or not Path(out_dir).is_absolute():
             raise ApiError(400, 'bad_output_dir', 'The output folder must be a full folder path.')
@@ -1110,15 +1553,20 @@ class Runner:
         ram_cap = float(self.settings.get()['ram_cap_gb'])
         items, refusals, out_bytes, work_bytes = [], [], 0, 0
         fast_now = self.fast_info() if effective.get('mode') == 'fast' else None
+        turbo_now = self.turbo_info() if effective.get('mode') == TURBO_MODE else None
         fast_refused = []
-        # 5.0.2 wave 3: a plan the table can change waits for it (bounded); a plan 5.0.1 makes never waits (check S5)
         self._g1u_settle([(r['width'], r['height']) for r in recs], scale, ram_cap, force, SUBMIT_TABLE_WAIT_S)
         for i, rec in enumerate(recs):
             plan = self._planned(rec, scale, ram_cap, force, mode=effective.get('mode', 'standard'),
-                                 halo=bool(params.get('halo_reduction')))
+                                 halo=bool(params.get('halo_reduction')), params=params)
+            if turbo_now is not None:    # Turbo's own limits first, in its words (its memory figure, its tested size)
+                bad = engine_options.turbo_refusal(effective, turbo_now, plan, ram_cap)
+                if bad is not None:
+                    fast_refused.append((rec['name'], bad, rec['id']))
+                    continue
             reason = plan.reason if not plan.ok else ram_refusal(plan, ram_cap)
             by_plan = bool(reason)               # the planner's or the memory cap's: only these can the table lift (S4)
-            if not reason:                       # 5.0.2: graphics memory, before the start (ENGINE-DESIGN 8.3)
+            if not reason:                       # 5.0.2: graphics memory, before the start
                 reason = self._vram_refusal(plan, protect=bool(params.get('protect_terms')), mode=effective.get('mode'))
             if not reason:                       # 5.0.2: physical memory beside commit (a Large-image plan's planes)
                 reason = self._physical_refusal(plan, params)
@@ -1130,7 +1578,7 @@ class Runner:
             if fast_now is not None:
                 bad = engine_options.fast_refusal(effective, fast_now, plan)
                 if bad is not None:
-                    fast_refused.append((rec['name'], bad))
+                    fast_refused.append((rec['name'], bad, rec['id']))
                     continue
             ow, oh = plan.output_size
             ch = 4 if rec['alpha'] and fmt != 'jpeg' else 3
@@ -1153,7 +1601,7 @@ class Runner:
             items.append({'id': f'i{i + 1:03d}', 'media_id': mid, 'source': rec['path'], 'name': rec['name'],
                           'size': [rec['width'], rec['height']], 'alpha': rec['alpha'], 'sha256': rec['sha256'],
                           'format': rec['format'], 'bit_depth': rec['bit_depth'], 'plan': plan.to_dict(),
-                          'state': 'queued', 'stage_index': 0, 'stage': 0, 'stages': n, 'stages_done': 0,
+                          'engine': ui_facts.item_engine(plan), 'state': 'queued', 'stage_index': 0, 'stage': 0, 'stages': n, 'stages_done': 0,
                           'stage_progress': 0.0, 'progress': 0.0, 'progress_estimated': False, 'eta_s': None,
                           'message': 'Waiting', 'message_log_ref': None, 'output': None, 'sidecar': None, 'error': None,
                           'notes': notes, 'cancel_requested': False, 'publishing': None, 'result_ready': False,
@@ -1165,8 +1613,12 @@ class Runner:
         if fast_refused:
             
             (reason, message) = fast_refused[0][1]
-            raise ApiError(400, 'fast_unavailable', message,
-                           data={'reason': reason, 'refused': [name for name, _ in fast_refused]})
+            # ones refused for their size or this computer's memory to Redux and starts the rest; names alone can repeat.
+            # Turbo's refusals are said the same way, as turbo_unavailable
+            raise ApiError(400, 'turbo_unavailable' if turbo_now is not None else 'fast_unavailable', message,
+                           data={'reason': reason, 'refused': [name for name, _, _ in fast_refused],
+                                 'refused_ids': [{'media_id': mid, 'reason': bad[0]} for _, bad, mid in fast_refused]})
+        self._check_names(out_dir, items, fmt, effective.get('mode'))
         self._check_free(out_dir, out_bytes * 1.05 + 0.25 * GB, 'the output folder')
         self._check_free(self.cfg.work_dir, work_bytes * 1.2 + 1 * GB, 'the app work folder')
         jid = new_id('j')
@@ -1195,6 +1647,139 @@ class Runner:
         self.wake()
         return rec, created
 
+    def _check_names(self, out_dir, items, fmt, mode):
+        """Refuse, before anything runs, a job whose save would meet Windows' path limit in its output folder (the
+        whole render would run first, then wait for the folder for ever). Only paths over MAX_PATH_CHARS are probed, with
+        a file of that length, so a PC or drive that takes long paths is not refused."""
+        over = []
+        for it in items:
+            n = longest_output_path(out_dir, it['name'], (it.get('plan') or {}).get('factor'), fmt, mode)
+            if n > MAX_PATH_CHARS:
+                over.append((it, n))
+        if not over or long_path_writable(out_dir, max(n for _, n in over)):
+            return
+        names = [it['name'] for it, _ in over]
+        text = (NAME_TOO_LONG_ONE.format(name=names[0], limit=MAX_PATH_CHARS) if len(names) == 1 else
+                NAME_TOO_LONG_MANY.format(n=len(names), names=', '.join(names), limit=MAX_PATH_CHARS))
+        self.log.warn('name_too_long', text, data={'output_dir': str(out_dir), 'longest': max(n for _, n in over)})
+        raise ApiError(400, 'name_too_long', text,
+                       data={'limit': MAX_PATH_CHARS,
+                             'refused_ids': [{'media_id': it['media_id'], 'reason': 'name_too_long', 'chars': n}
+                                             for it, n in over]})
+
+    def estimate(self, body):
+        """POST /api/estimate (v6, UX direction E7, B-E7): about how long each mode would take for these images with these
+        settings, on the cards in use now, before a run. Per mode: the planner's minutes times the mode's factor (the same
+        figures as each plan's `finish`); one image alone takes the cards the split policy would give it (`finish.single`),
+        a batch runs one image per card (the one-card minutes spread over the cards), as far as the memory cap lets the
+        images run together (memory_spread; `at_once` says how many run together at most). Images a mode cannot make
+        are listed with the service's own sentence. Turbo has its own row while it is on (one card per image, its Look
+        Default, its time not measured); off, it reads unavailable, as before Turbo existed. Nothing is started or stored.
+        v6b:engine-fix: the engine starts the batch will make are counted (engine_options.with_engine_starts): on
+        32 GB and 48 GB PCs every classic image after the first in its engine starts the engine again (finish
+        `engine_start_s`), spread over the cards."""
+        if not isinstance(body, dict):
+            raise ApiError(400, 'bad_request', 'Send {media_ids: [...], settings: {...}}.')
+        unknown = set(body) - {'media_ids', 'settings'}
+        if unknown:
+            raise ApiError(400, 'bad_request', 'Unsupported fields: ' + ', '.join(sorted(unknown)))
+        mids = body.get('media_ids')
+        if not isinstance(mids, list) or not mids or not all(isinstance(m, str) for m in mids) or len(mids) > 1000:
+            raise ApiError(400, 'bad_request', 'Choose 1 to 1000 images (media_ids must be a list of image ids).')
+        settings = body.get('settings', {})
+        if not isinstance(settings, dict):
+            raise ApiError(400, 'bad_settings', 'Settings must be a JSON object.')
+        req = {k: v for k, v in settings.items() if k != 'mode'}
+        try:
+            params, eff = resolve_settings(req, halo=ui_facts.halo_listed(self))
+        except controls.ControlError as e:
+            raise ApiError(400, 'bad_settings', plain_control_error(e), data={'detail': str(e)})
+        scale, cap = eff['scale'], float(self.settings.get()['ram_cap_gb'])
+        fast_now = self.fast_info()
+        # v6 Turbo, while it is on: its own row, at Turbo's Look (Default) and on one card (engine_options.turbo_refusal)
+        turbo_now = self.turbo_info() if engine_options.turbo_proven() else None
+        n_cards = max(1, len(self.settings.get()['gpus'] or [0]))
+        keys = ('standard', 'fast') + (('turbo',) if turbo_now is not None else ())
+        rows = {k: [] for k in keys}
+        fresh = {k: 0 for k in keys}             # v6: images that start a fresh engine after another in theirs
+        refused = {k: [] for k in keys}
+        profiles, warns = ui_facts.runner_profiles(self), {k: [] for k in keys}     # v6 early lane (plan 2.3)
+        for m in mids:
+            try:
+                rec = self.media.get(m)
+            except KeyError:
+                for k in refused:
+                    refused[k].append({'media_id': m, 'reason': 'This image is no longer in the list. Add it again.'})
+                continue
+            # as a job plans it (5.0.2: the Large-image engine, Halo Reduction); unbound, so a stub runner can estimate
+            plan = Runner._planned(self, rec, scale, cap, None, halo=bool(params.get('halo_reduction')), params=params)
+            reason = plan.reason if not plan.ok else ram_refusal(plan, cap)
+            if not reason and isinstance(self, Runner):    # 5.0.2: the graphics and physical memory checks of a start
+                reason = (self._vram_refusal(plan, protect=bool(params.get('protect_terms')), mode='standard')
+                          or self._physical_refusal(plan, params))
+            if reason:
+                for k in refused:
+                    refused[k].append({'media_id': m, 'reason': reason})
+                continue
+            fin = self.finish_info(plan.minutes, plan)
+            peak = float(getattr(plan, 'peak_ram_gb', 0.0) or 0.0)       # what _admit counts for it
+            rows['standard'].append((fin['standard']['minutes'], fin['single']['standard'], peak))
+            fresh['standard'] += bool(fin.get('engine_start_s'))
+            warns['standard'].append(ui_facts.plan_warnings(plan, cap, profiles))
+            bad = engine_options.fast_refusal(dict(eff, mode='fast'), fast_now, plan)
+            if bad is not None or fin.get('fast') is None:
+                refused['fast'].append({'media_id': m, 'reason': bad[1] if bad else engine_options.FAST_REFUSAL})
+            else:
+                rows['fast'].append((fin['fast']['minutes'], fin['single']['fast'], peak))
+                fresh['fast'] += bool(fin.get('engine_start_s'))
+                warns['fast'].append(warns['standard'][-1])
+            if turbo_now is not None:
+                bad = engine_options.turbo_refusal(dict(eff, mode=TURBO_MODE, scale=scale), turbo_now, plan, cap)
+                if bad is not None or fin.get('turbo') is None:
+                    refused['turbo'].append({'media_id': m, 'reason': bad[1] if bad else
+                                             engine_options.TURBO_REFUSALS['no_recipe']})
+                else:
+                    # Turbo's own plan (its peak, its engine starts, its warnings), not Redux's (turbo:impl-fix)
+                    own = Runner._planned(self, rec, scale, cap, None, mode=TURBO_MODE,
+                                          halo=bool(params.get('halo_reduction')), params=params)
+                    rows['turbo'].append((fin['turbo']['minutes'], fin['single']['turbo'],
+                                          float(getattr(own, 'peak_ram_gb', 0.0) or 0.0)))
+                    fresh['turbo'] += bool(engine_options.starts_fresh(own, cap))
+                    warns['turbo'].append(ui_facts.plan_warnings(own, cap, profiles))
+
+        def total(rs):
+            if not rs:
+                return None, 0, 0
+            if len(rs) == 1:
+                return rs[0][1]['minutes'], int(rs[0][1].get('cards') or 1), 1
+            # the one-card minutes spread over the cards only as far as the memory cap lets the images run together
+            # (Runner._admit holds an image while the planned peaks running and its own exceed the cap)
+            spread, at_once = memory_spread([(x, p) for x, _, p in rs], n_cards, cap)
+            return round(spread, 1), 1, at_once
+        modes = {}
+        warm_now = any(getattr(w, 'warm_classic', False) for w in (getattr(self, 'workers', None) or {}).values())
+        for key in keys:
+            minutes, cards, at_once = total(rows[key])
+            # engine-fix's rule, unchanged by the memory spread: the first image on each card starts no fresh
+            # engine, and the starts are spread over the cards (a batch the cap holds to fewer images at once on a
+            # multi-card 32 or 48 GB PC is the one case where this is approximate; v6b:integrate, open)
+            minutes = engine_options.with_engine_starts(minutes, fresh[key], len(rows[key]), n_cards, warm_now)
+            now = {'standard': None, 'fast': fast_now, 'turbo': turbo_now}[key]
+            modes[key] = {'available': key == 'standard' or bool(now['available']), 'minutes': minutes,
+                          'images': len(rows[key]), 'cards_per_image': cards or None, 'at_once': at_once or None,
+                          'refused': refused[key],
+                          'reason': None if key == 'standard' else now.get('reason'),
+                          'message': None if key == 'standard' else now.get('message')}
+            modes[key].update(ui_facts.mode_facts(modes[key]['available'], minutes, warns[key], profiles))
+            if key == 'turbo':                   # a paper factor until PT1 measures Turbo's own time
+                modes[key]['measured'] = False
+        if turbo_now is None:
+            t = engine_options.turbo_info()
+            modes['turbo'] = {'available': False, 'minutes': None, 'images': 0, 'cards_per_image': None, 'at_once': None,
+                              'refused': [],
+                              'reason': t['reason'], 'message': t['message'], **ui_facts.mode_facts(False, None, [], profiles)}
+        return {'scale': scale, 'images': len(mids), 'cards': n_cards, 'modes': modes,
+                'basis': "the planner's minutes times each mode's factor; times are about"}
     def _dev_force(self, body):
         """The developer-only force switch (engine design section 3, G0g): None, or 'banded' in a developer build. A release
         build refuses a job that carries the field."""
@@ -1209,21 +1794,76 @@ class Runner:
             raise ApiError(400, 'bad_request', "dev_force_engine must be 'banded'.")
         return force
 
-    def _planned(self, rec, scale, ram_cap, force=None, mode='standard', halo=False):
+    def _planned(self, rec, scale, ram_cap, force=None, mode='standard', halo=False, params=None):
         """planner.plan for an image; in a developer build with the force switch, the Classic engine's own plan run through
         the Large-image engine (banded_plan.plan_forced) in the job's run mode ('standard' Redux or 'fast' Bolt; contract
-        bolt). halo: the job's Halo Reduction (beta) setting (a Large-image plan counts it on its last pass)."""
+        bolt). halo: the job's Halo Reduction (beta) setting (a Large-image plan counts it on its last pass). v6: with
+        engine_options.bes_every_plan_on (off until v6's proof), the Large-image engine runs the plan 5.0.1 makes; when it
+        cannot run it here, for the planner's reasons (engine/executor.py) or the service's own (_replace_problem: graphics
+        memory, physical memory, the work drive, the processor check), the classic plan runs and says why, so a plan 5.0.1
+        runs is never refused because of the executor. params: the job's resolved parameters (protect), for those checks.
+        v6b:engine-fix: the run mode also reaches a plan with Halo Reduction (beta), whose clamp may move a classic
+        plan to the Large-image engine (executor.halo_route, Redux only); such a plan meets the same checks and falls back to
+        the classic plan, the option withheld."""
+        withheld = bool(halo) and mode == TURBO_MODE and not engine_options.turbo_halo_on()
+        if withheld:                                 # v6 Turbo: the option is its own row (PT3-H); the plan runs without it
+            halo = False
+        if mode == TURBO_MODE and force != 'banded' and int(scale) == 2:
+            # v6 Turbo: its own plan, never Redux's or Bolt's (one 2x stage at supersample 2 within
+            # its render cap, its own memory term, never the Large-image engine, which has no Turbo graph); a plan over the
+            # cap keeps its supersample and is refused for memory with its own figure (engine_options.turbo_plan_reason)
+            plan = engine_options.turbo_plan(rec['width'], rec['height'], scale, ram_cap, halo=halo)
+            if engine_options.bes_every_plan_on():   # REPLACE: the classic executor runs it and says why (executor 'mode')
+                plan = executor.replace(plan, float(ram_cap), TURBO_MODE)
+            if withheld:
+                plan.halo_turbo_withheld = True
+            return plan
+        speed = engine_options.speed_port_on()       # v6: the speed port's memory term while the port may run (make_plan)
+        replace = force != 'banded' and engine_options.bes_every_plan_on()
+        kw = dict(speed_port=speed, **({'replace': True, 'mode': mode or 'standard', 'fuller': engine_options.fuller_plan_on()}
+                                       if replace else {'mode': mode or 'standard'} if halo and force != 'banded' else {}))
         if not halo:
-            plan = planner.plan(rec['width'], rec['height'], scale, ram_cap_gb=ram_cap)
+            plan = planner.plan(rec['width'], rec['height'], scale, ram_cap_gb=ram_cap, **kw)
         else:
-            plan = planner.plan(rec['width'], rec['height'], scale, ram_cap_gb=ram_cap, halo_reduction=True)
+            plan = planner.plan(rec['width'], rec['height'], scale, ram_cap_gb=ram_cap, halo_reduction=True, **kw)
+        if force == 'banded' and (getattr(plan, 'banded', None) or {}).get('replace_plan') == 'halo':
+            plan = plan.classic_plan       # a forced developer job runs 5.0.2's forced plan in its own mode, not the route
+        if executor.is_replace(plan) and isinstance(self, Runner):     # REPLACE's plans and the halo route's
+            why = self._replace_problem(plan, params, mode)
+            if why:
+                plan = executor.fallback(plan.classic_plan, why)
+                if speed:
+                    planner.mark_speed(plan, ram_cap)
         if force == 'banded' and build_channel.is_dev() and plan.ok and plan.engine == 'classic':
             plan = (banded_plan.plan_forced(plan, ram_cap, mode=mode or 'standard') if not halo else
                     banded_plan.plan_forced(plan, ram_cap, mode=mode or 'standard', halo=True))
+        if withheld:
+            plan.halo_turbo_withheld = True
         return plan
 
+    def _replace_problem(self, plan, params=None, mode=None):
+        """The service's reason a Large-image plan made in place of the classic executor cannot run here (an
+        engine/executor.FALLBACKS key), or None: the graphics-memory and physical-memory checks a Large-image plan meets at
+        the start, the work drive's free space for its planes, and the processor check of the finish's tables (a first
+        start never waits for it: the classic plan runs at once)."""
+        params = params or {}
+        if self._vram_refusal(plan, protect=bool(params.get('protect_terms', True)), mode=mode):
+            return 'graphics_memory'
+        if self._physical_refusal(plan, params):
+            return 'physical_memory'
+        need = int(max((getattr(s, 'disk_gb', 0) or 0) for s in plan.stages) * 1e9 * 1.1)
+        try:
+            if shutil.disk_usage(self.cfg.work_dir).free < need * 1.2 + 1 * GB:
+                return 'work_disk'
+        except OSError:
+            return 'work_disk'
+        g = getattr(self, 'g1u', None)
+        if g is not None and g.enabled and not g.ready.is_set():
+            return 'processor_check'
+        return None
+
     def _dev_keep_planes(self, body):
-        """The developer-only keep-planes switch (BUILD-WAVE-3 contracts.keep_planes): False, or True in a developer build
+        """The developer-only keep-planes switch: False, or True in a developer build
         (each Large-image stage's planes and stage file are kept under the item's work folder, kept/, until the item is
         cleared). A release build refuses a job that carries the field, at submit, in plain words (as G0g)."""
         if 'dev_keep_planes' not in body:
@@ -1240,14 +1880,13 @@ class Runner:
     # --- 5.0.2 wave 3: the start-up probe of the banded exact finish (G1u; contracts.g1u; service/bxf_probe.py) -------------
     def _media_ram_cap(self):
         """The memory cap a plan card is planned at (service/media.py scales_for). It never waits for the Large-image table
-        (check S5: media.preview runs for every image of GET and POST /api/inputs); a card made before the table lands, on
         a first start, counts tier 3."""
         return self.settings.get()['ram_cap_gb']
 
     def _table_matters(self, width, height, scale, ram_cap, force=None):
         """True when the Large-image table can change this image's plan: planner.plan asks the Large-image engine (5.0.1
         does not accept the image on this computer as it stands) and that engine takes the size on this machine class
-        (class_limit_mp: the release sizes, by Max's rule), or a developer build forces it. A plan 5.0.1 makes never depends
+        (class_limit_mp: the release sizes, by the RAM rule), or a developer build forces it. A plan 5.0.1 makes never depends
         on the table."""
         if force == 'banded' and build_channel.is_dev():
             return True
@@ -1294,7 +1933,7 @@ class Runner:
                     req = it.get('ran_with_request') or self._item_request(job, it)
                 else:
                     req = self._item_request(job, it)
-                _, eff = resolve_settings(req)
+                _, eff = resolve_settings(req, halo=ui_facts.halo_listed(self))
                 if self._table_matters(rec['width'], rec['height'], eff['scale'], ram_cap, job.get('dev_force_engine')):
                     return g.wait_ready(timeout)
             except Exception:
@@ -1369,50 +2008,121 @@ class Runner:
 
     def _probe_note(self, rec, scale, ram_cap, mode, plan, params=None):
         """A planner or memory-cap refusal's extra sentence when the only thing between this image and a Large-image plan
-        is the processor check (no committed table applies here, banded_plan.probe_widths names the stages a banded-finish
-        plan would have, and a card in use takes a Large-image result of this size; check S4: a refusal for the card or
-        the physical memory never gets it, and asks for no check). 5.0.2 wave 4 (check S4, narrowed): the would-be
+        is the processor check (_probe_lift), and the check is asked for: it runs when the app is free. Planned before the
+        engine runtime's table landed (the bounded wait ran out on a first start), it says so instead. '' otherwise (every
+        refusal 5.0.1 gives stays as it is)."""
+        lift = self._probe_lift(rec, scale, ram_cap, mode, params)
+        if lift is None:
+            return ''
+        if lift['code'] == 'probe_reading':
+            return bxf_probe.say(bxf_probe.READING_REFUSED, lift['minutes'])
+        g = self.g1u
+        g.request(lift['widths'], lift['band'])
+        self.wake()
+        return bxf_probe.say(bxf_probe.PROBE_REQUESTED, bxf_probe.probe_minutes(g.probe_widths(lift['widths'], lift['band']),
+                                                                                [lift['band']]))
+
+    def _probe_lift(self, rec, scale, ram_cap, mode, params=None):
+        """Whether the processor check could lift a planner or memory-cap refusal of this image at this scale, asking for
+        nothing (v6b:integrate-fix, /api/inputs scales say it, and the window asks for the check for a size the person
+        chose). It could when no committed table applies here, banded_plan.probe_widths names the stages a banded-finish
         banded-finish plan itself (banded_plan.plan_banded with the probe's best-case table, as probe_widths plans it) must
         exist and pass this computer's graphics-memory and physical-memory checks (_vram_refusal with the image's protected
-        areas, _physical_refusal with its controls, `params`); else no sentence and no check.
-        The check is asked for and runs when the app is free. Planned before the engine runtime's table landed (the bounded
-        wait ran out on a first start), it says so instead. '' otherwise (every refusal 5.0.1 gives stays as it is)."""
+        areas, _physical_refusal with its controls, `params`; without them the heavier case is counted).
+        None, or {'code': 'probe_reading', 'minutes'} while the engine runtime's table is still being read, or
+        {'code': 'probe_needed', 'minutes', 'widths', 'band'} when the check is needed and has not failed this session."""
         g = getattr(self, 'g1u', None)
         fn = getattr(banded_plan, 'probe_widths', None)
         if g is None or not g.enabled or fn is None:
-            return ''
+            return None
         reading = not g.ready.is_set()
         if not reading and g.committed_applies():
-            return ''
+            return None
         mc = banded_plan.machine_class(ram_cap)
         if mc is None:
-            return ''
+            return None
         out_w, out_h = int(rec['width']) * int(scale), int(rec['height']) * int(scale)
         out_mp = out_w * out_h / 1e6
         if out_mp > banded_plan.class_limit_mp(mc):
-            return ''                        # the Large-image engine does not take this size here: no check helps it
+            return None                      # the Large-image engine does not take this size here: no check helps it
         if self._cards_refuse_large(out_w, out_h):
-            return ''                        # no card in use takes a Large-image result of this size (check S4)
+            return None                      # no card in use takes a Large-image result of this size (check S4)
         band = self._probe_plan_band(rec, scale, ram_cap, mode, mc)
         try:
             widths = sorted({int(x) for x in fn(int(rec['width']), int(rec['height']), int(scale), float(ram_cap),
                                                 mode=mode or 'standard')})
         except (TypeError, ValueError, KeyError):
-            return ''
+            return None
         if widths and not self._probe_plan_fits(rec, scale, ram_cap, mode, params):
-            return ''                        # the banded-finish plan would be refused here anyway (check S4)
+            return None                      # the banded-finish plan would be refused here anyway (check S4)
         if widths and reading:
-            return bxf_probe.say(bxf_probe.READING_REFUSED, bxf_probe.reading_minutes())
+            return {'code': 'probe_reading', 'minutes': bxf_probe.reading_minutes()}
         if not widths or not g.probe_needed(widths, band):
-            return ''
-        g.request(widths, band)
-        self.wake()
-        return bxf_probe.say(bxf_probe.PROBE_REQUESTED, bxf_probe.probe_minutes(g.probe_widths(widths, band), [band]))
+            return None
+        return {'code': 'probe_needed', 'minutes': bxf_probe.probe_minutes(g.probe_widths(widths, band), [band]),
+                'widths': widths, 'band': band}
+
+    def scale_probe(self, width, height, scale):
+        """media.scales_for's hook: a refused scale of a (width x height) image the processor check could lift, as
+        {'code', 'minutes'} (_probe_lift with the memory cap plan cards use, Redux, the heavier protect case), else None.
+        Never raises: a card answer that cannot be read says nothing."""
+        try:
+            lift = self._probe_lift({'width': int(width), 'height': int(height)}, int(scale), float(self._media_ram_cap()),
+                                    'standard')
+        except Exception as e:           # the plan card is drawn without it
+            self.log.warn('scale_probe_failed', 'Whether the processor check could lift a size could not be read',
+                          data={'error': str(e)})
+            return None
+        return None if lift is None else {'code': lift['code'], 'minutes': lift['minutes']}
+
+    def request_processor_check(self, body):
+        """POST /api/engine/processor-check {media_ids, scale}: for each image whose size at this scale only the
+        processor check could lift (_probe_lift), the check is asked for; it runs when the app is free (nothing queued
+        and nothing running: _g1u_hold), never beside an image. The window asks for it for a size the person chose. Returns
+        {'requested': [media ids], 'minutes': the check's upper bound or None}."""
+        if not isinstance(body, dict):
+            raise ApiError(400, 'bad_request', 'Send {media_ids: [...], scale: n}.')
+        mids, scale = body.get('media_ids'), body.get('scale')
+        if not isinstance(mids, list) or not mids or not all(isinstance(m, str) for m in mids) or len(mids) > 1000:
+            raise ApiError(400, 'bad_request', 'media_ids must be a list of image ids.')
+        if not isinstance(scale, int) or isinstance(scale, bool) or scale not in controls.SCALES:
+            raise ApiError(400, 'bad_request', 'scale must be one of the scales the app offers.')
+        ram_cap = float(self._media_ram_cap())
+        asked, minutes = [], None
+        g = getattr(self, 'g1u', None)
+        for m in mids:
+            try:
+                rec = self.media.get(m)
+            except KeyError:
+                continue
+            lift = self._probe_lift(rec, scale, ram_cap, 'standard')
+            if lift is None or lift['code'] != 'probe_needed':
+                continue
+            g.request(lift['widths'], lift['band'])
+            asked.append(m)
+            minutes = bxf_probe.probe_minutes(g.probe_widths(lift['widths'], lift['band']), [lift['band']])
+        if asked:
+            self.log.info('bxf_probe_asked', 'The processor check was asked for a size the window chose',
+                          data={'media': asked, 'scale': scale})
+            self.wake()
+        return {'requested': asked, 'minutes': minutes}
+
+    def plans_key(self):
+        """What the planner counts for the Large-image engine now, as one short string (/health limits.plans_key): the
+        table that applies, whether the runtime is still being read, whether a check is running, and the checks asked for
+        or failed. The window reads /api/inputs again when it changes, so a size the check lifted becomes choosable."""
+        g = getattr(self, 'g1u', None)
+        if g is None or not g.enabled:
+            return 'off'
+        with g.lock:
+            parts = [str(g.ready.is_set()), str(g.source), str(g.loaded), str(getattr(self, '_probe_thread', None) is not None),
+                     repr(sorted((b, sorted(w)) for b, w in g.requested.items())), repr(sorted(g.failed))]
+        return hashlib.sha256('|'.join(parts).encode('utf-8')).hexdigest()[:16]
 
     def _probe_plan_band(self, rec, scale, ram_cap, mode, mc):
         """The finish band budget (GiB) the check measures for this image: that of the plan it would have once the check has
         run (banded_plan.plan_banded with the probe's best-case table, as _probe_plan_fits plans it), whose constants may be a
-        class's with less memory (Max's rule, banded_plan.plan_classes); else this machine class's own."""
+        class's with less memory (the RAM rule, banded_plan.plan_classes); else this machine class's own."""
         try:
             p = banded_plan.plan_banded(int(rec['width']), int(rec['height']), int(scale), float(ram_cap),
                                         mode=mode or 'standard', _state=('bxf', banded_plan.PROBE_TABLE, 'probe'))
@@ -1583,7 +2293,6 @@ class Runner:
         (service/util.same_plan: finish_tier, bxf_table, bxf_whole_passes and fresh_worker are not pixel keys, and the
         sub-stage checkpoint ignores them), so the image's finished passes, its checkpoint and its work folder are kept; a
         plan that is refused now, or would make other pixels, keeps the stored one (logged).
-        At start (check S2) it runs whether or not the table differs from the empty state before it: a plan stored in an
         earlier session may count a table that no longer applies (an update, a failed read, a removed local table, the
         state folder on another computer), and is planned again for the one that does; it waits for recover()."""
         if reason == 'start' and not getattr(self, '_recovered', True):
@@ -1693,13 +2402,77 @@ class Runner:
 
     def fast_info(self):
         """/health engine.fast (contract part 2, section 3; fast-contract section 1.1). 13 Nov 2026 (FAST FIX, the
-        independent check's FCK3): until the probe has read the LoRA once, Fast reads `checking` and is not offered, so it
         is never offered on a file nobody has hashed (the 12-step Hyper-SD LoRA beside it has the same size). Old: a file
         not yet checked counted as present (`self._fast_files_ok is not False`)."""
         files_ok = self._fast_files_ok if self._fast_check_due() else True
         info = engine_options.fast_info(files_ok, proven=True if self._fast_test else None)
         info['split'] = bool(info['split']) and self._fast_share_ok()
         return info
+
+    def _turbo_check_due(self):
+        """The health probe reads Turbo's LoRA (real engine, Turbo on, the Bolt recipe it transforms installed): only then can
+        its check be pending."""
+        return bool(self.mode == 'comfy' and engine_options.turbo_proven() and engine_options.turbo_recipe_ok())
+
+    def _turbo_files_pending(self):
+        """True until the probe has read Turbo's LoRA once since the service started."""
+        return getattr(self, '_turbo_files_ok', None) is None and self._turbo_check_due()
+
+    def turbo_info(self):
+        """/health engine.turbo (engine_options.turbo_info with this service's file check: Turbo reads `checking`, and is
+        not offered, until the probe has read its LoRA once; the fake engine reads no file)."""
+        files_ok = getattr(self, '_turbo_files_ok', None) if self._turbo_check_due() else True
+        return engine_options.turbo_info(files_ok)
+
+    def _turbo_info_to_start(self):
+        """turbo_info() for a Turbo image about to start (item threads only): its LoRA is read first if the probe has not
+        read it yet, so a Turbo image starts only on a checked file (as Bolt's, FCK3)."""
+        if self._turbo_files_pending():
+            self._refresh_health()
+        return self.turbo_info()
+
+    def _turbo_files_check(self):
+        """Turbo's LoRA can be read in the product models folder with the size and sha256 its proof rendered (the first one
+        the engine would find: models_dir, then claude_models_dir), hashed once per change of its size or time in this
+        background probe, in its own cache (Bolt's LoRA has the same size: only the sha256 tells them apart). True while
+        the check is not due (Turbo off, or the fake engine). A missing or wrong file is logged once per change."""
+        if not self._turbo_check_due():
+            return True
+        from engine import turbo_recipe
+        lora = turbo_recipe.LORA
+        bases = (self.cfg.models_dir, self.cfg.claude_models_dir)
+        found = next((Path(b) / 'loras' / lora['file'] for b in bases if (Path(b) / 'loras' / lora['file']).is_file()), None)
+        why = 'missing' if found is None else self._turbo_file_mismatch(found, lora)
+        ok = why is None
+        if ok != getattr(self, '_turbo_files_ok', None):
+            self.log.log('info' if ok else 'warn', 'turbo_files', 'Turbo can be used' if ok else
+                         'Turbo cannot be used: a file it needs cannot be read',
+                         data={'file': 'loras/' + lora['file'], 'path': None if found is None else str(found),
+                               'problem': why})
+        return ok
+
+    def _turbo_file_mismatch(self, path, want):
+        """None when `path` has the size and sha256 `want` names, else the developer reason (its own cache, kept per size and
+        modification time, so an unchanged file is read once per process)."""
+        cache = getattr(self, '_turbo_hashes', None)
+        if cache is None:
+            cache = self._turbo_hashes = {}
+        try:
+            st = path.stat()
+        except OSError as e:
+            return f'cannot be read ({e})'
+        if st.st_size != int(want['bytes']):
+            return f"{st.st_size} bytes, the recipe names {want['bytes']}"
+        key = (str(path), st.st_size, st.st_mtime_ns)
+        if key not in cache:
+            try:
+                got = sha256_file(path)
+            except OSError as e:
+                return f'cannot be read ({e})'
+            cache.clear()
+            cache[key] = got
+        got = cache[key]
+        return None if got == want['sha256'] else f"sha256 {got}, the recipe names {want['sha256']}"
 
     def _fast_share_ok(self):
         """A lone Bolt image may share cards only on the hardware two-card Bolt was proven on (memory_policy)."""
@@ -1718,14 +2491,42 @@ class Runner:
         """A Standard image that starts from its source now runs Faster (offered, on, "Match earlier results" off)."""
         return bool(self.faster_info()['on'])
 
-    def _check_mode(self, effective, plan=None):
+    @staticmethod
+    def _refuse_turbo(request):
+        """ApiError 400 turbo_unavailable for a request that asks for Turbo while it is off (engine_options.turbo_proven
+        False: TURBO_PROVEN without its gate's rows, and no CU_TURBO in a developer build), in plain words before the
+        controls read the mode (which know Redux and Bolt only). While Turbo is on, its own limits are _check_mode's."""
+        if not isinstance(request, dict) or request.get('mode') != TURBO_MODE or engine_options.turbo_proven():
+            return
+        bad = engine_options.turbo_refusal(request)
+        if bad is not None:
+            raise ApiError(400, 'turbo_unavailable', bad[1], data={'reason': bad[0]})
+
+    def _wait_mode_files(self, effective):
+        """A request for Bolt (or Turbo) in the first seconds after the service started waits up to FAST_CHECK_WAIT_S for
+        the probe's first round (no file is read on this thread). Callers that hold the runner's
+        lock never wait here; they wait once, before the lock, and then check without waiting (_check_mode wait=False)."""
+        mode = (effective or {}).get('mode')
+        if (mode == 'fast' and self._fast_files_pending()) or (mode == TURBO_MODE and self._turbo_files_pending()):
+            self._snap_ready.wait(FAST_CHECK_WAIT_S)
+
+    def _check_mode(self, effective, plan=None, wait=True):
         """ApiError 400 fast_unavailable when the settings ask for Fast and Fast cannot make them: not available, a scale
         above the recipe's largest factor, a Look it does not offer, or (with the image's plan) an image too large for it
-        (fast-contract section 3; `data.reason` says which). A request for Fast in the first seconds after the service
-        started waits up to FAST_CHECK_WAIT_S for the probe's first round (no file is read on this thread), then is
-        refused with `checking` if the files are still unchecked (FCK3)."""
-        if (effective or {}).get('mode') == 'fast' and self._fast_files_pending():
-            self._snap_ready.wait(FAST_CHECK_WAIT_S)
+        (fast-contract section 3; `data.reason` says which). wait: first wait for the files' first check
+        (_wait_mode_files); False for a caller holding the runner's lock, which waited before taking it. A request whose
+        files are still unchecked is refused with `checking` (FCK3)."""
+        if wait:
+            self._wait_mode_files(effective)
+        if (effective or {}).get('mode') == TURBO_MODE:      # v6 Turbo: its own limits, in its own words
+            try:
+                cap = float(self.settings.get()['ram_cap_gb'])
+            except (AttributeError, KeyError, TypeError, ValueError):
+                cap = None
+            bad = engine_options.turbo_refusal(effective, self.turbo_info(), plan, cap)
+            if bad is not None:
+                raise ApiError(400, 'turbo_unavailable', bad[1], data={'reason': bad[0]})
+            return
         bad = engine_options.fast_refusal(effective, self.fast_info(), plan)
         if bad is not None:
             raise ApiError(400, 'fast_unavailable', bad[1], data={'reason': bad[0]})
@@ -1740,12 +2541,13 @@ class Runner:
                  'fast': self._cards_if_started('fast', False, plan) if fast['available'] else 1}
         out = engine_options.finish_info(minutes, match, fast['available'], plan=plan,
                                          faster_available=self.faster_info()['available'], fast_reason=fast['reason'],
-                                         cards=cards)
+                                         cards=cards, ram_cap_gb=self.settings.get().get('ram_cap_gb'),
+                                         turbo=self.turbo_info() if engine_options.turbo_proven() else None)
         return self._finish_x_cf(out, minutes, self._enabled_card_factor())
 
     @staticmethod
     def _finish_x_cf(out, minutes, cf):
-        """5.0.2 (ENGINE-DESIGN 8.1): the finish times said before an image starts at this computer's card factor (the
+        """5.0.2: the finish times said before an image starts at this computer's card factor (the
         slowest card in use; service/card_factor.py). At 1.0 (every card over 24 GiB) the object is returned as it is."""
         if cf == 1.0:
             return out
@@ -1754,9 +2556,10 @@ class Runner:
             if not isinstance(pair, dict) or pair.get('factor') is None:
                 return pair
             f = round(float(pair['factor']) * cf, 3)
-            return dict(pair, factor=f, minutes=round(float(minutes) * f, 1), card_factor=cf)
+            m = pair.get('plan_minutes', minutes)       # v6 Turbo: its own plan's minutes (engine_options.with_turbo)
+            return dict(pair, factor=f, minutes=round(float(m) * f, 1), card_factor=cf)
         out = dict(out)
-        for k in ('standard', 'fast', 'faster'):
+        for k in ('standard', 'fast', 'faster', 'turbo'):
             if k in out:
                 out[k] = fix(out[k])
         if isinstance(out.get('single'), dict):
@@ -1793,7 +2596,7 @@ class Runner:
             run['stage_factors'] = [round(float(x) * cf, 4) for x in run['stage_factors']]
         return run
 
-    # --- 5.0.2: graphics-memory admission (engine/vram_model.py; ENGINE-DESIGN 8.1, 8.3) -------------------------------
+    # --- 5.0.2: graphics-memory admission (engine/vram_model.py) -------------------------------
     def _enabled_cards(self):
         """gpu_list rows of the cards in use (Settings `gpus`); [] before the cards are read (then nothing is checked)."""
         settings = getattr(self, 'settings', None)
@@ -1979,8 +2782,10 @@ class Runner:
         for _ in range(24):
             t = (lo + hi) / 2
             w, h = int(w0 * t), int(h0 * t)
-            p = planner.plan(w, h, f, ram_cap_gb=cap) if min(w, h) >= planner.MIN_SIDE else None
-            if p is not None and p.ok and ((p.engine == 'classic' and (mode != 'fast' or engine_options.fast_plan_refusal(p) is None))
+            p = (None if min(w, h) < planner.MIN_SIDE else engine_options.turbo_plan(w, h, f, cap)
+                 if accepted and mode == TURBO_MODE else planner.plan(w, h, f, ram_cap_gb=cap))
+            if p is not None and p.ok and ((p.engine == 'classic' and (mode != 'fast' or engine_options.fast_plan_refusal(p) is None)
+                                            and (mode != TURBO_MODE or engine_options.turbo_plan_reason(p, cap) is None))
                                            if accepted else self._card_vram_problem(p, card, protect) is None):
                 best, lo = (*p.output_size, 'Large-image' if p.engine == 'banded' else 'Classic'), t
             else:
@@ -1998,7 +2803,7 @@ class Runner:
         if not banded_plan.is_banded(plan):
             return 0.0, float(plan.get('peak_ram_gb') or 0.0)
         try:
-            params, _ = resolve_settings(self._item_request(self.store.get(jid), it))
+            params, _ = resolve_settings(self._item_request(self.store.get(jid), it), halo=ui_facts.halo_listed(self))
             masks = banded_runner.sam_planes(params)
         except Exception:
             masks = self.PLANES_UNREAD_MASKS
@@ -2026,7 +2831,7 @@ class Runner:
 
     def _item_protect(self, jid, it):
         try:
-            params, _ = resolve_settings(self._item_request(self.store.get(jid), it))
+            params, _ = resolve_settings(self._item_request(self.store.get(jid), it), halo=ui_facts.halo_listed(self))
             return bool(params.get('protect_terms'))
         except Exception:        # an unreadable request counts as the heavier case
             return True
@@ -2079,11 +2884,11 @@ class Runner:
 
     def _deadline_s(self, ctx, st):
         """A prompt's deadline: CU_DEADLINE_SECONDS, else (3 x the stage's planned minutes x cf + 10) min. At cf 1.0 it is
-        5.0.1's `(3 * st['minutes'] + 10) * 60` exactly (ENGINE-DESIGN 8.3)."""
+        5.0.1's `(3 * st['minutes'] + 10) * 60` exactly."""
         return card_factor.deadline_s(st['minutes'], getattr(ctx, 'card_factor', 1.0), self.deadline_override)
 
     def _measure_card(self, w, ctx):
-        """5.0.2 (A4; ENGINE-DESIGN 8.1): a card of 24 GiB or less that has never been measured is timed once, right after
+        """5.0.2 (A4): a card of 24 GiB or less that has never been measured is timed once, right after
         its engine started and before its first image's prompt, by the measurement prompt of service/card_factor.py (a
         synthetic picture through the product's sampler stack; no classic graph changes). True when it was measured. A
         card over 24 GiB, a shared engine or a card already measured sends no prompt. A failed measurement never fails the
@@ -2175,13 +2980,21 @@ class Runner:
         self.store.update_item(jid, iid, run=run)
         return run
 
-    def _take_timing(self, w, pid):
-        """After a prompt: fold spot's timing records of a measured card (24 GiB or less, on its own) into its factor."""
+    def _take_timing(self, w, pid, fold=True):
+        """After a prompt: fold spot's timing records of a measured card (24 GiB or less, on its own) into its factor. fold
+        False (a Turbo prompt, timing_folds): the records are read and dropped, so the card's factor stays the product stack's
+        (v6 Turbo)."""
         try:
             cards = self._cards_of(w)
             if len(cards) != 1 or not card_factor.measures(cards[0]):
                 return
             secs = card_factor.read_records(w.output_dir, pid)
+            if not fold:
+                if secs:
+                    self.log.info('card_timing_not_folded', f'{cards[0].get("name")}: the window time of a Turbo pass is not '
+                                  "the card's factor", data={'gpu': cards[0].get('index'),
+                                                              'seconds_per_window': [round(x, 4) for x in secs]})
+                return
             for s in secs:
                 self.card_factors.record(cards[0], s)
             if secs:
@@ -2196,7 +3009,6 @@ class Runner:
 
     def _cards_if_started(self, mode, match_earlier, plan, queued=1, running=0):
         """How many cards an image of `plan` would run on if it started now (13 Nov 2026, FAST PORT FIX, the independent
-        check's FC3): what the split policy gives the next waiting image (gpu_policy.plan_topology, as _dispatch_split asks
         it, with the cards' free memory, the warm engines and the switch cost), for `queued` images waiting and `running`
         rendering. The defaults (1, 0) are an image on its own: the plan objects' `finish.single`. Never runs nvidia-smi,
         never changes the topology in use (the policy is asked about a copy)."""
@@ -2214,12 +3026,11 @@ class Runner:
         cur = copy.copy(self._topology) if self._topology is not None else None
         topo = gpu_policy.plan_topology(cards, gpus, max(1, int(queued)), int(running), cur, split_enabled=True,
                                         ram_cap_gb=float(st['ram_cap_gb']), waiting_mp=engine_options.plan_render_mp(plan),
-                                        warm=warm)
+                                        warm=warm, mode=mode)
         return len(topo.workers[0]) if topo.mode == 'split' and topo.workers else 1
 
     def _run_would(self, job, it, mode, waiting=None):
         """store.run_fn: the `run` an image would get if it started from its source now (it follows Settings), on the cards
-        the split policy would give it now (FC3: a single image the cards would share reads 0.523 before it starts, and runs
         as Standard when Faster is on, as it will). waiting: the number of images in the queue (the store counts them once
         per view; counted here when not given). `cards` stays [] until the image is dispatched."""
         match = bool(self.settings.get().get('match_earlier'))
@@ -2229,7 +3040,13 @@ class Runner:
             if waiting is None:
                 waiting = len(self.store.queue_order())
             queued = int(waiting) + (0 if it.get('state') == 'queued' else 1)
-            cards = self._cards_if_started(mode, match and mode != 'fast', plan, queued, self._running_count())
+            # The provisional run of a batch's images is planned with the whole batch counted as
+            # waiting, and not behind the topology in use, so only a lone image is planned as shared (the job's first
+            # answer once gave every image of a three-image Bolt batch the shared figure).
+            batch = sum(1 for x in ((job or {}).get('items') or []) if x.get('state') in WAITING)
+            queued = max(queued, batch)
+            running = 0 if batch > 1 else self._running_count()
+            cards = self._cards_if_started(mode, match and mode not in ('fast', TURBO_MODE), plan, queued, running)
         run = engine_options.run_info(mode, match_earlier=match, split=cards > 1, cards=cards, faster=self._faster_wanted(),
                                       plan=plan)
         return dict(self._with_card_factor(run, self._enabled_card_factor()), cards=[])
@@ -2247,8 +3064,8 @@ class Runner:
         resume = prev is not None and later and prev.get('mode') == mode
         match = bool(prev.get('match_earlier')) if resume else bool(self.settings.get().get('match_earlier'))
         faster = bool(prev.get('faster')) if resume else self._faster_wanted()
-        match = match and mode != 'fast'
-        return mode, match, faster and mode != 'fast' and not match
+        match = match and mode not in ('fast', TURBO_MODE)     # neither has an earlier graph or a Faster one
+        return mode, match, faster and mode not in ('fast', TURBO_MODE) and not match
 
     def _frozen_run(self, jid, iid, worker):
         """The image starts: what it runs with, fixed for every pass (stored on the item as `run`). An image that goes on
@@ -2267,7 +3084,12 @@ class Runner:
         elif faster and not run['faster']:
             self.log.info('faster_not_shared', f'{it["name"]} runs on {len(cards)} GPUs, so Speed up upscaling is not used '
                           'for it', job=jid, item=iid, data={'cards': cards, 'faster_split': engine_options.faster_split_on()})
-        return dict(run, cards=cards)
+        out = dict(run, cards=cards)
+        if mode == TURBO_MODE and not getattr(worker, 'warm_classic', False):
+            # v6 Turbo: its engine holds no classic image's models (it starts, or starts fresh for this image after
+            # _admit), so its said minutes count the first-item cost (engine_options.TURBO_FIRST_ITEM_S; store.run_view)
+            out['start_s'] = engine_options.TURBO_FIRST_ITEM_S
+        return out
 
     
     def cancel_item(self, jid, iid):
@@ -2281,6 +3103,7 @@ class Runner:
                                        if_state={'queued', 'interrupted', 'stopped'})
                 self._cleanup_work(jid, iid)
                 self.live.drop(jid, iid)
+                self._drop_from_pause(jid, iid)
             elif st == 'preparing':
                 
                 
@@ -2306,7 +3129,6 @@ class Runner:
     @staticmethod
     def _item_request(job, it):
         """The settings request an image runs with: its own (even {} = every default) or, when it has none, the job's.
-        12 Nov (QA ENGINE-2): `it.get('settings') or ...` made an image's own {} fall through to the job's request, so it
         rendered with the job's Look, seed and protect while its record and sidecar said Default."""
         own = it.get('settings')
         return own if own is not None else job['settings']
@@ -2315,23 +3137,30 @@ class Runner:
     def _item_effective(job, it):
         return it.get('effective') or job['effective']
 
-    def _plan_for(self, rec, request, force=None):
-        """(effective, plan dict, extra notes) for an image and a settings request; ApiError when they cannot run. It never
+    def _plan_for(self, rec, request, force=None, wait=True):
+        """(effective, plan dict, extra notes) for an image and a settings request; ApiError when they cannot run. wait:
+        False under the runner's lock (the caller waited for the files' first check before it). It never
         waits for the Large-image table: its callers hold Runner._lock, and wait before they take it (_g1u_settle_refs)."""
         if not isinstance(request, dict):
             raise ApiError(400, 'bad_settings', 'Settings must be a JSON object.')
+        self._refuse_turbo(request)
         try:
-            params, eff = resolve_settings(request)
+            params, eff = resolve_settings(request, halo=ui_facts.halo_listed(self))
         except controls.ControlError as e:
             raise ApiError(400, 'bad_settings', plain_control_error(e), data={'detail': str(e)})
-        self._check_mode(eff)
+        self._check_mode(eff, wait=wait)
+        if force and eff.get('mode') == TURBO_MODE:       # Turbo has no Large-image graph (engine/executor.py 'mode')
+            raise ApiError(400, 'turbo_unavailable', engine_options.TURBO_REFUSALS['classic_only'],
+                           data={'reason': 'classic_only'})
         scale = eff['scale']
         ram_cap = float(self.settings.get()['ram_cap_gb'])
         plan = self._planned(rec, scale, ram_cap, force, mode=eff.get('mode', 'standard'),
-                             halo=bool(params.get('halo_reduction')))
+                             halo=bool(params.get('halo_reduction')), params=params)
+        if eff.get('mode') == TURBO_MODE:        # Turbo's own limits first, in its words (its memory figure, its tested size)
+            self._check_mode(eff, plan, wait=False)
         reason = plan.reason if not plan.ok else ram_refusal(plan, ram_cap)
         by_plan = bool(reason)                   # the planner's or the memory cap's: only these can the table lift (S4)
-        if not reason:                           # 5.0.2: graphics memory, before the start (ENGINE-DESIGN 8.3)
+        if not reason:                           # 5.0.2: graphics memory, before the start
             reason = self._vram_refusal(plan, protect=bool(params.get('protect_terms')), mode=eff.get('mode'))
         if not reason:                           # 5.0.2: physical memory beside commit (a Large-image plan's planes)
             reason = self._physical_refusal(plan, params)
@@ -2339,7 +3168,7 @@ class Runner:
             if by_plan:
                 reason += self._probe_note(rec, scale, ram_cap, eff.get('mode', 'standard'), plan, params)
             raise ApiError(400, 'plan_refused', f'{rec["name"]} cannot be upscaled {scale}×: {reason}', data={'reason': reason})
-        self._check_mode(eff, plan)          
+        self._check_mode(eff, plan, wait=False)          
         notes = []
         if rec['alpha'] and eff['output_format'] == 'jpeg':
             notes.append('JPEG has no transparency: the transparent areas are filled. Choose PNG or TIFF to keep them.')
@@ -2351,7 +3180,7 @@ class Runner:
 
     def _base_notes(self, it):
         return [n for n in (it.get('notes') or []) if not n.startswith('JPEG has no transparency') and n != HALO_CLASSIC_NOTE
-                and not is_vram_note(n)]
+                and n != HALO_TURBO_NOTE and not n.startswith(HALO_MEMORY_NOTE.split('{')[0]) and not is_vram_note(n)]
 
     def _reset_stage_files(self, jid, iid, n, keep):
         """Keep the finished stage files when `keep` (same plan and settings), else remove them. Returns the stage to start."""
@@ -2521,6 +3350,7 @@ class Runner:
             raise ApiError(503, 'shutting_down', 'The app is closing. Try again in a moment.')
         if settings is not None and not isinstance(settings, dict):
             raise ApiError(400, 'bad_settings', 'Settings must be a JSON object.')
+        self._wait_mode_files(self._requeue_effective(jid, iid, settings, as_before))   # once, before the lock
         self._g1u_settle_refs([(jid, iid)], settings, as_before)    # 5.0.2 wave 3: any wait for the table, outside the lock
         with self._lock:
             job = self.store.get(jid)
@@ -2531,7 +3361,10 @@ class Runner:
                 raise ApiError(409, 'not_requeueable', f'This image is {it["state"]} and cannot be queued again.',
                                data={'state': it['state']})
             unwinding = self.ctx.get((jid, iid))
-            if unwinding is not None and not self._may_supersede(unwinding, it['state'], ('stopped', 'cancelled')):
+            if unwinding is not None and not self._may_supersede(unwinding, it['state'], ('stopped', 'cancelled')) \
+                    and not (getattr(unwinding, 'paused_end', False) and it['state'] == 'stopped'):
+                # An image the pause has recorded as stopped is taken over while its thread frees the card (a
+                # Large-image engine's stop and commit settle can take a minute); it starts once the card is free
                 raise ApiError(409, 'not_requeueable', RELEASING_TEXT, data={'state': it['state']})
             try:
                 rec = self.media.get(it['media_id'])
@@ -2543,7 +3376,10 @@ class Runner:
                 req = it.get('ran_with_request') or self._item_request(job, it)
             else:
                 req = self._item_request(job, it) if settings is None else settings
-            eff, plan, extra_notes = self._plan_for(rec, req, job.get('dev_force_engine'))
+            eff, plan, extra_notes = self._plan_for(rec, req, job.get('dev_force_engine'), wait=False)
+            # The job's output folder is reused, so a save that would pass the path limit is refused here, before
+            # any finished pass is touched (also a change to Bolt, whose results' names are longer)
+            self._check_names(job['output_dir'], [dict(it, plan=plan)], eff['output_format'], eff.get('mode'))
             work = self.cfg.work_dir / jid / iid
             if not (work / 'input.png').is_file():
                 shutil.rmtree(work, ignore_errors=True)
@@ -2573,12 +3409,29 @@ class Runner:
                                    data={'front': bool(front), 'stage_index': k, 'settings_changed': changed,
                                          'effective': eff})
             if unwinding is not None:
-                
-                
+
+
                 unwinding.superseded = True
+                unwinding.carry_on = False
             self.live.drop(jid, iid)
         self.wake()
         return self.store.get(jid)
+
+    def _requeue_effective(self, jid, iid, settings, as_before):
+        """The effective settings a requeue of this image would ask for (None when they cannot be read now: the locked
+        path then answers as before). Read without the runner's lock, only to know whether to wait for Bolt's files."""
+        try:
+            job = self.store.get(jid)
+            it = next((x for x in job['items'] if x['id'] == iid), None)
+            if it is None:
+                return None
+            if as_before:
+                req = it.get('ran_with_request') or self._item_request(job, it)
+            else:
+                req = self._item_request(job, it) if settings is None else settings
+            return resolve_settings(req, halo=ui_facts.halo_listed(self))[1] if isinstance(req, dict) else None
+        except (NotFound, controls.ControlError, KeyError, TypeError):
+            return None
 
     def set_item_settings(self, refs, settings):
         """POST /api/items/settings (contract section 5): each listed waiting or stopped image takes these settings."""
@@ -2586,11 +3439,13 @@ class Runner:
             raise ApiError(400, 'bad_request', 'Send {items: [{job_id, item_id}, ...], settings: {...}}.')
         if not isinstance(settings, dict):
             raise ApiError(400, 'bad_settings', 'Settings must be a JSON object.')
+        self._refuse_turbo(settings)
         try:
-            resolve_settings(settings)
+            _, eff_req = resolve_settings(settings, halo=ui_facts.halo_listed(self))
         except controls.ControlError as e:
             raise ApiError(400, 'bad_settings', plain_control_error(e), data={'detail': str(e)})
-        # 5.0.2 wave 3: any wait for the Large-image table happens here, before Runner._lock is taken (check S5)
+        if self._any_plannable(refs):        # Wait once, before the lock, never per image
+            self._wait_mode_files(eff_req)
         self._g1u_settle_refs([(r.get('job_id'), r.get('item_id')) for r in refs if isinstance(r, dict)], settings)
         applied, refused = [], []
         for ref in refs:
@@ -2622,7 +3477,7 @@ class Runner:
                     continue
                 try:
                     rec = self.media.get(it['media_id'])
-                    eff, plan, extra_notes = self._plan_for(rec, settings, job.get('dev_force_engine'))
+                    eff, plan, extra_notes = self._plan_for(rec, settings, job.get('dev_force_engine'), wait=False)
                 except KeyError:
                     refused.append({'job_id': jid, 'item_id': iid, 'code': 'unknown_image',
                                     'reason': 'This image is no longer in the list.'})
@@ -2653,6 +3508,22 @@ class Runner:
         self.wake()
         return {'applied': applied, 'refused': refused}
 
+    def _any_plannable(self, refs):
+        """Whether any listed image is one set_item_settings would plan (waiting or stopped, not started), read without the
+        runner's lock: only then may a Bolt request wait for the files' first check (a request for started images never
+        waits)."""
+        for ref in refs:
+            if not isinstance(ref, dict):
+                continue
+            try:
+                job = self.store.get(ref.get('job_id'))
+            except (NotFound, TypeError):
+                continue
+            it = next((x for x in job['items'] if x['id'] == ref.get('item_id')), None)
+            if it is not None and it['state'] in ('queued', 'interrupted', 'stopped'):
+                return True
+        return False
+
     def cancel_job(self, jid):
         """Queued images first (so the other GPU cannot pick the next one meanwhile), then the running ones."""
         with self._lock:
@@ -2669,15 +3540,17 @@ class Runner:
         except (NotFound, AttributeError, KeyError):
             return False
 
-    def _keep_stage_files(self, jid, iid):
+    def _keep_stage_files(self, jid, iid, classic=False):
         """Developer keep-planes: move the item's Large-image stage files stage<k>.u8 to kept/ before the work folder goes,
-        and record them (the item's timings 'kept' and the log). Never raises."""
+        and record them (the item's timings 'kept' and the log). classic (v6b:engine-fix, engine-check): a classic
+        plan's pass pictures stage<k>.png instead, so a proof row can read every pass's output (Bolt 4x's first pass against
+        Bolt 2x's output). Never raises."""
         work = self.cfg.work_dir / jid / iid
         kept = self._kept_dir(jid, iid)
         moved = []
         try:
             kept.mkdir(parents=True, exist_ok=True)
-            for f in sorted(work.glob('stage*.u8')) if work.is_dir() else []:
+            for f in sorted(work.glob('stage*.png' if classic else 'stage*.u8')) if work.is_dir() else []:
                 os.replace(f, kept / f.name)
                 moved.append(str(kept / f.name))
         except OSError as e:
@@ -2698,9 +3571,10 @@ class Runner:
         """5.0.2 wave-4 merge (contracts.keep_planes), developer keep-planes only: the item's stage files are in kept/ and in
         its timings' 'kept' list before the image reads done, so a reader that reads the record when the image is done (the
         proof's service driver) finds every pass's stage file; _cleanup_work's own call then finds nothing left to move. A
-        Classic plan, a job without the setting and a release build do nothing here."""
-        if banded_plan.is_banded(plan or {}) and self._keeps_planes(jid):
-            self._keep_stage_files(jid, iid)
+        job without the setting and a release build do nothing here. v6: a Classic plan's pass pictures
+        are kept the same way (stage<k>.png), after the result is saved."""
+        if self._keeps_planes(jid):
+            self._keep_stage_files(jid, iid, classic=not banded_plan.is_banded(plan or {}))
 
     def _cleanup_work(self, jid, iid):
         d = self.cfg.work_dir / jid / iid
@@ -2708,8 +3582,8 @@ class Runner:
             banded = banded_plan.is_banded(self.store.item(jid, iid).get('plan') or {})
         except NotFound:
             banded = False
-        if banded and self._keeps_planes(jid):   # 5.0.2 wave 3, developer builds: kept/ stays until the item is cleared
-            self._keep_stage_files(jid, iid)
+        if self._keeps_planes(jid):              # 5.0.2 wave 3, developer builds: kept/ stays until the item is cleared
+            self._keep_stage_files(jid, iid, classic=not banded)      # v6: a classic plan's pass pictures
             try:
                 for p in list(d.iterdir()) if d.is_dir() else []:
                     if p.name == 'kept':
@@ -2728,6 +3602,27 @@ class Runner:
                 parent.rmdir()
         except OSError as e:
             self.log.warn('work_cleanup_failed', f'Work files could not all be removed: {e}', job=jid, item=iid)
+
+    def _classic_halo(self, plan, st, k, n, w, work, prefix):
+        """v6 Halo Reduction (beta) on a classic pass: (dehalo, anchor file name, anchor_factor), all None unless the plan
+        carries the clamp (planner.with_halo: halo_fix, and dehalo_f on its last stage) and k is that stage. A later last
+        pass first writes its anchor beside its input in the worker's input folder (images.halo_anchor: the original resampled
+        to the pass input and padded as it is; removed with the pass's other files, and written again when the pass runs
+        again), with anchor_factor = the stage's dehalo_f."""
+        fix = plan.get('halo_fix') if isinstance(plan, dict) else None
+        if fix is None or k != n - 1:
+            return None, None, None
+        f = st.get('dehalo_f')
+        if f is None:
+            raise ItemFailure('This image was stopped because its plan names Halo Reduction (beta) without its last pass. '
+                              'Details are in the log.', event='halo_plan_invalid', data={'stage': st})
+        if k == 0:
+            return fix, None, None
+        orig = images.load_rgb(work / 'input.png')
+        aname = prefix + '_anchor.png'
+        images.save_png_atomic(images.halo_anchor(orig, st['input_size'], st['padded_size']), w.input_dir / aname,
+                               compress_level=1)
+        return fix, aname, float(f)
 
     def _cleanup_worker_files(self, w, prefix, input_name=None):
         """Remove a prompt's input and output files from the worker folders. Never raises: a file the engine still holds
@@ -2889,6 +3784,12 @@ class Runner:
         jid, iid = ctx.jid, ctx.iid
         try:
             self._run_item(w, ctx)
+        except Paused as e:
+            if ctx.cancel.is_set():            # a Cancel or a Stop came after the pass: it wins over the pause
+                self._end_cancelled(w, ctx)
+            else:
+                n = len((self.store.item(jid, iid).get('plan') or {}).get('stages') or [])
+                self._end_paused(w, ctx, int(e.args[0]), n)
         except Cancelled:
             self._end_cancelled(w, ctx)
         except Interrupted:
@@ -2913,20 +3814,22 @@ class Runner:
                 except Exception as e2:
                     if not banded_runner.marked(w):
                         raise                     # an engine no Large-image prompt was sent to: as in 5.0.1
-                    # 5.0.2 wave 4 (check W4S-C1): a Large-image engine that cannot be killed either is kept out of use
+                    # 5.0.2 wave 4: a Large-image engine that cannot be killed either is kept out of use
                     # (Worker.stop), and the image still ends plainly instead of being left active with no thread
                     self.log.error('banded_engine_release_failed', banded_runner.RELEASE_FAILED_TEXT.format(
                         where=w.where(), error=e2), job=jid, item=iid, data={'error': str(e2), 'kill': True})
             if self._user_cancelled(ctx):
                 self._end_cancelled(w, ctx)
             else:
-                self._record(jid, iid, state='failed', message=e.text, eta_s=None, error={'text': e.text, 'log_ref': ref},
-                             event='item_state', msg=f'Failed: {e.text}', level='warn', data={'log_ref': ref},
+                counted = self._end_batch_first(jid, iid, 'failed')    # Before the window reads failed
+                self._record(jid, iid, state='failed', message=e.text, eta_s=None,
+                             error={'text': e.text, 'log_ref': ref, 'code': e.code}, event='item_state', msg=f'Failed: {e.text}', level='warn', data={'log_ref': ref},
                              **self._fail_fields(jid, iid))
                 if not e.keep_work:
                     self._cleanup_work(jid, iid)
                 self._cleanup_item_worker_files(w, jid, iid)
-                self.batch.finished('failed', self._work_left(exclude=(jid, iid)))
+                if not counted:
+                    self.batch.finished('failed', self._work_left(exclude=(jid, iid)))
         except StateError as e:
             if self._user_cancelled(ctx):   
                 self.log.info('item_cancel_race', 'The image was cancelled while it was being started', job=jid, item=iid,
@@ -2936,32 +3839,62 @@ class Runner:
                 ref = self.log.exception('item_crashed', 'Unexpected state change while processing an image', e, job=jid,
                                          item=iid)
                 text = f'Something went wrong while processing this image. Details are in the log (ref {ref}).'
-                self._record(jid, iid, state='failed', message=text, eta_s=None, error={'text': text, 'log_ref': ref},
+                counted = self._end_batch_first(jid, iid, 'failed')    # Before the window reads failed
+                self._record(jid, iid, state='failed', message=text, eta_s=None,
+                             error={'text': text, 'log_ref': ref, 'code': 'internal'},
                              **self._fail_fields(jid, iid))
                 self._cleanup_item_worker_files(w, jid, iid)
-                self.batch.finished('failed', self._work_left(exclude=(jid, iid)))
+                if not counted:
+                    self.batch.finished('failed', self._work_left(exclude=(jid, iid)))
         except Exception as e:   
             ref = self.log.exception('item_crashed', 'Unexpected error while processing an image', e, job=jid, item=iid)
             if self._user_cancelled(ctx):
                 self._end_cancelled(w, ctx)
             else:
                 text = f'Something went wrong while processing this image. Details are in the log (ref {ref}).'
-                self._record(jid, iid, state='failed', message=text, eta_s=None, error={'text': text, 'log_ref': ref},
+                counted = self._end_batch_first(jid, iid, 'failed')    # Before the window reads failed
+                self._record(jid, iid, state='failed', message=text, eta_s=None,
+                             error={'text': text, 'log_ref': ref, 'code': 'internal'},
                              **self._fail_fields(jid, iid))
                 self._cleanup_item_worker_files(w, jid, iid)
-                self.batch.finished('failed', self._work_left(exclude=(jid, iid)))
+                if not counted:
+                    self.batch.finished('failed', self._work_left(exclude=(jid, iid)))
         finally:
             self._release_large_engines(ctx)          # 5.0.2 wave 4: every outcome but success, before the release
             self._release_worker(w, ctx)
             with self._lock:
                 self.ctx.pop((jid, iid), None)
                 self.threads.pop((jid, iid), None)
+                self._charges().pop((jid, iid), None)
+                carry_on = getattr(ctx, 'carry_on', False) and not getattr(ctx, 'superseded', False)
+            if carry_on:
+                self._carry_on_after_pause(jid, iid)
             self.wake()
+
+    def _carry_on_after_pause(self, jid, iid):
+        """An image the pause stopped after Resume had already run carries on now that its card is free, as Resume
+        would have carried it on; one that cannot is said plainly (_not_carried_on). Never raises."""
+        try:
+            if self.store.item(jid, iid)['state'] != 'stopped':
+                return                            # queued again, changed or cancelled by a person meanwhile
+            with self._lock:
+                if self.paused is not None:       # paused again meanwhile: the new pause keeps it for its Resume
+                    ref = {'job_id': jid, 'item_id': iid}
+                    if ref not in self.paused['images']:
+                        self.paused['images'].append(ref)
+                        atomic_write_json(self._paused_path(), self.paused)
+                    return
+            self.requeue_item(jid, iid, front=True)
+            self.log.info('batch_resumed', 'Resumed: an image that stopped as Resume came carries on',
+                          job=jid, item=iid)
+        except (NotFound, ApiError) as e:
+            self._not_carried_on(jid, iid, e)
+        except Exception as e:      # the item thread's last step: logged, never raised over its outcome
+            self.log.exception('resume_failed', 'An image could not be queued again after the pause', e, job=jid, item=iid)
 
     def _record(self, jid, iid, **kw):
         """Final state write of an item thread; a failure here is logged, never raised over the original outcome. A state
         the item cannot go to from where it is, while it is still preparing, running or finishing, would leave it there with
-        no thread for the rest of the session (12 Nov, QA CONTRACT-1: 'finishing' -> 'stopped'), so it fails instead, with a
         plain sentence and the log reference; its work files are kept."""
         try:
             return self.store.update_item(jid, iid, **kw)
@@ -2977,7 +3910,7 @@ class Runner:
             text = f'Something went wrong while this image was stopping. Queue it again. Details are in the log (ref {ref}).'
             try:
                 return self.store.update_item(jid, iid, state='failed', message=text, eta_s=None, gpu=None, cards=[],
-                                              error={'text': text, 'log_ref': ref}, stop_requested=False,
+                                              error={'text': text, 'log_ref': ref, 'code': 'internal'}, stop_requested=False,
                                               event='item_state', level='warn', msg=f'Failed: {text}',
                                               data={'log_ref': ref, 'wanted': kw.get('state'), 'was': cur})
             except Exception as e2:   
@@ -3039,7 +3972,7 @@ class Runner:
                      level='warn', msg='Paused because the app closed; finished passes are kept')
 
     def _release_large_engines(self, ctx):
-        """5.0.2 wave 4 (service item 1, admission safety; BUILD-WAVE-4 contracts.restart_record): when a Large-image image's
+        """5.0.2 wave 4 (service item 1, admission safety): when a Large-image image's
         thread ends, whatever the outcome (done, failed, stopped, cancelled, interrupted or superseded), every engine it sent
         a Large-image prompt to (ctx.large_engines, still carrying its mark) is stopped before the engine is released
         (banded_runner.release_engine), the cards of a shared image included (one process holds them all). So no other
@@ -3064,11 +3997,13 @@ class Runner:
         """5.0.2 wave 4: an engine stopped after another image's Large-image work (Worker.stopped_after_large) is started
         again for this image, which no plan counts, so its time left while the engine starts counts that start
         (engine_options.start_eta_s); {} otherwise, so every other start writes what 5.0.1 writes."""
-        if not (getattr(w, 'stopped_after_large', False) or banded_runner.marked(w)):     # marked: the fallback's start
+        first = (it.get('run') or {}).get('start_s')                                    # v6 Turbo
+        if first is None and not (getattr(w, 'stopped_after_large', False) or banded_runner.marked(w)
+                                  or getattr(w, 'stopped_for_memory', False)):           # v6: a fresh engine
             return {}
         try:
             left = sum(float(st.get('minutes') or 0.0) for st in it['plan']['stages'][k0:])
-            return {'eta_s': engine_options.start_eta_s(left, getattr(ctx, 'factor', 1.0))}
+            return {'eta_s': engine_options.start_eta_s(left, getattr(ctx, 'factor', 1.0), start_s=first)}
         except Exception:               # a time that cannot be worked out is left as it was
             return {}
 
@@ -3134,7 +4069,7 @@ class Runner:
         it = next(x for x in job['items'] if x['id'] == iid)
         stages = it['plan']['stages']
         n = len(stages)
-        params, _ = resolve_settings(self._item_request(job, it))
+        params, _ = resolve_settings(self._item_request(job, it), halo=ui_facts.halo_listed(self))
         work = self.cfg.work_dir / jid / iid
         k0 = int(it['stage_index'])
         run = it.get('run') or {}
@@ -3148,6 +4083,12 @@ class Runner:
         if k0 < n and run.get('mode') == 'fast' and not self._fast_info_to_start()['available']:
             raise ItemFailure('Bolt is not available, so this image was not upscaled. Queue it again in Redux.',
                               event='fast_unavailable', data={'fast': self.fast_info()}, keep_work=True)
+        if k0 < n and run.get('mode') == TURBO_MODE and not self._turbo_info_to_start()['available']:
+            raise ItemFailure(engine_options.TURBO_UNAVAILABLE_FAILURE, event='turbo_unavailable',
+                              data={'turbo': self.turbo_info()}, keep_work=True)
+        if k0 < n and run.get('mode') == TURBO_MODE and engine_options.turbo_plan_refusal(it['plan']) is not None:
+            raise ItemFailure(engine_options.TURBO_SIZE_FAILURE, event='turbo_unavailable',
+                              data={'reason': engine_options.turbo_plan_refusal(it['plan'])}, keep_work=True)
         if k0 < n and run.get('mode') == 'fast' and engine_options.fast_plan_refusal(it['plan']) == 'size':
             
             raise ItemFailure(engine_options.FAST_SIZE_FAILURE, event='fast_unavailable', data={'reason': 'size'},
@@ -3160,14 +4101,14 @@ class Runner:
                                   event='work_missing', data={'missing': str(src)})
             refused = next((t for t in (self._vram_refusal(it['plan'], protect=bool(params.get('protect_terms')), cards=[c])
                                         for c in self._cards_of(w)) if t), None)     # every card of a shared image must fit
-            if refused:                          # 5.0.2: the cards changed since it was queued (ENGINE-DESIGN 8.3)
+            if refused:                          # 5.0.2: the cards changed since it was queued
                 raise ItemFailure(refused, event='vram_refused', data={'cards': self._cards_of(w)}, keep_work=True)
             self._spill_at_start(w, jid, iid, it, bool(params.get('protect_terms')))     # 5.0.2: small cards
             if w.state != 'ready' or not w.alive() or banded_runner.marked(w):
                 self._active_update(jid, iid, message='Starting the engine', **self._start_eta(w, it, k0, ctx))
             self._preflight(w)
             if banded_runner.marked(w):
-                # 5.0.2 wave 4 (check W4S-C1), the fallback: an engine that still carries a Large-image mark from an earlier
+                # 5.0.2 wave 4, the fallback: an engine that still carries a Large-image mark from an earlier
                 # image thread (its stop failed) is started again before this image's first prompt, or the image fails
                 ctx.restart_previous = banded_runner.restart_previous(self, w, ctx, k0, n)
             try:
@@ -3185,7 +4126,8 @@ class Runner:
                 # the fallback's record (a Large-image image's is on its first prompt's entry, banded_runner.run_stage)
                 timings['restart_before'] = banded_runner.previous_fields(self, w, ctx.restart_previous, k0)
                 ctx.restart_previous = None
-            how = (', Bolt' if run.get('mode') == 'fast' else ', matching earlier results' if run.get('match_earlier')
+            how = (', Bolt' if run.get('mode') == 'fast' else ', Turbo' if run.get('mode') == TURBO_MODE
+                   else ', matching earlier results' if run.get('match_earlier')
                    else ', sped up' if run.get('faster') else '')
             self._drop_kept(jid, iid)        
             self._active_update(jid, iid, timings=timings, kept_passes=None, event='item_started',
@@ -3194,9 +4136,13 @@ class Runner:
                                 data={'gpu': w.gpu, 'plan_minutes': it['plan']['minutes'], 'stage_index': k0,
                                       'run': {k: v for k, v in run.items() if k != 'minutes'},
                                       **({'card_factor': ctx.card_factor} if ctx.card_factor != 1.0 else {})})
+            if it['plan'].get('engine') != 'banded':
+                w.warm_classic = True          # v6: this engine now holds a classic image's models
             for k in range(k0, n):
                 self._check_cancel(ctx)
                 self._run_stage(w, ctx, job, params, k, n)
+                if ctx.pause_after_pass and k + 1 < n:      # v6 E5: the batch is paused; this pass is kept
+                    raise Paused(k + 1)
         self._release_large_engines(ctx)  # 5.0.2 wave 4: before the release, outside the lock (the result is saved after)
         with self._lock:
             self._check_cancel(ctx)
@@ -3229,7 +4175,14 @@ class Runner:
         run = it.get('run') or self._run_would(None, it, self._item_mode(job, it))
         live_mode = engine_options.live_mode(self.detailed_info()['on'])
         lean = self._sam_lean_for(w, pw, ph)     # 5.0.2: the SAM step this engine's card holds (None: the planner rule)
-        if run.get('mode') == 'fast':      
+        if run.get('mode') == TURBO_MODE:  # v6 Turbo: Bolt's graph transformed (engine/turbo_recipe.py), classic only
+            from engine import turbo_recipe
+            try:
+                graph, info = turbo_recipe.build(name, pw, ph, pk, prefix, f=f, s=s, live_preview=live_mode)
+            except turbo_recipe.TurboRefused as e:
+                raise ItemFailure(engine_options.TURBO_SIZE_FAILURE, event='turbo_unavailable', data={'reason': e.reason},
+                                  keep_work=True)
+        elif run.get('mode') == 'fast':      
             try:
                 graph, info = fast_recipe.build(name, pw, ph, pk, prefix, f=f, s=s, live_preview=live_mode)
             except fast_recipe.FastTooLarge:
@@ -3251,6 +4204,17 @@ class Runner:
         if lean:                           # 5.0.2: the card's SAM choice (sam_lean_graph; same masks, same node ids)
             graph = sam_lean_graph(graph)
         graph, info = memory_policy.apply_graph(graph, info, w.memory_profile)
+        threads, fast, speed_rec = self._speed_port(w, st)
+        graph = graph_v5t.apply_speed_port(graph, threads, fast)     # unchanged, byte for byte, while the port is off
+        if speed_rec is not None:
+            self.log.info('speed_port', f'Pass {k + 1} of {n}: finish threads {threads}, DAT2 masks '
+                          f'{speed_rec["dat2_masks"] or "stock"}', job=jid, item=iid, stage=k, data=speed_rec)
+        dehalo, anchor, anchor_f = self._classic_halo(it['plan'], st, k, n, w, work, prefix)
+        graph = graph_v5t.apply_halo_reduction(graph, dehalo, anchor, anchor_f)   # unchanged, byte for byte, without it
+        if dehalo is not None:
+            self.log.info('halo_reduction', f'Pass {k + 1} of {n}: Halo Reduction (beta) {dehalo}, f {st["dehalo_f"]:g}'
+                          + (', the anchor from the original' if anchor else ''), job=jid, item=iid, stage=k,
+                          data={'dehalo': dehalo, 'f': st['dehalo_f'], 'anchor': anchor, 'anchor_factor': anchor_f})
         opts = dict(info['spot_options'])
         if isinstance(w, MultiCardWorker):
             cards = [g for g in self.gpu_list()[0] if g['index'] in w.gpus]
@@ -3266,7 +4230,9 @@ class Runner:
         timings['stages'].append({'index': k, 'started': now_iso(), 'planned_minutes': st['minutes'], 'spot_options': opts,
                                   'memory_profile': w.memory_profile.to_dict(),
                                   'fast': info.get('fast'), 'faster': info.get('faster'), 'run_order': info.get('run_order'),
+                                  **({'turbo': info['turbo']} if info.get('turbo') else {}),
                                   'live_groups': bool(getattr(w, 'live_groups', False)),
+                                  **({'speed_port': speed_rec} if speed_rec is not None else {}),
                                   **({'sam_lean_card': True} if lean and pk['protect_terms'] and not planner.sam_lean(pw, ph)
                                      else {})})
         self.store.update_item(jid, iid, state='running', stage_index=k, stage=k, stages=n, stages_done=k, stage_progress=0.0,
@@ -3352,6 +4318,35 @@ class Runner:
                                msg=(f'Pass {k + 1} of {n} finished in {secs:.0f} s' if n > 1 else f'Upscaled {it["name"]} in {secs:.0f} s'),
                                data={'seconds': round(secs, 1), 'planned_minutes': st['minutes'], 'prompt_id': pid})
 
+    def _speed_port(self, w, st):
+        """(finish threads, DAT2 fast, record or None) for one stage on this worker (engine_options.speed_port_for: proven,
+        planned to fit memory with it, and proven for this worker's profile and topology). The record (the stage's timings
+        and the sidecar) is written only while the port may run at all, so a build with it off records what the Beta did."""
+        shared = isinstance(w, MultiCardWorker)
+        procs = 1 if shared else max(1, len(self.settings.get().get('gpus') or [0]))
+        threads, fast, why = engine_options.speed_port_for(st, w.memory_profile.name, procs, shared)
+        if not engine_options.speed_port_on():
+            return threads, fast, None
+        return threads, fast, {'finish_threads': threads, 'dat2_masks': self._dat2_masks() if fast else None,
+                               'off_because': why}
+
+    def _dat2_masks(self):
+        """'gpu' when D1 builds DAT2's masks on the card (the engine's spandrel DAT.py is the audited file), 'cpu' when the
+        file differs or cannot be read (a spandrel upgrade turns D1 off safely; the node then runs the stock code), 'fake' on
+        the fake engine. Read once per service."""
+        if getattr(self, '_dat2_masks_said', None) is None:
+            if self.mode != 'comfy':
+                said = 'fake'
+            else:
+                path = Path(self.cfg.site_packages) / 'spandrel' / 'architectures' / 'DAT' / '__arch' / 'DAT.py'
+                try:
+                    said = 'gpu' if sha256_file(path) in engine_options.DAT2_AUDITED_SHA256 else 'cpu'
+                except OSError:
+                    said = 'cpu'
+                self.log.info('dat2_masks', f'DAT2 masks for the speed port: {said}', data={'path': str(path), 'masks': said})
+            self._dat2_masks_said = said
+        return self._dat2_masks_said
+
     def _spot_options(self):
         """ClaudeSpotTiles engine options a new Standard image would get now (service/engine_options.py); an image that has
         started uses its own frozen `run` (see _run_stage)."""
@@ -3404,7 +4399,8 @@ class Runner:
             except NotFound:
                 return {}
             t = it.get('timings') or {}
-            return {'eta_s': it.get('eta_s'), 'timing_elapsed_since': t.get('started')}
+            return {'eta_s': it.get('eta_s'), 'timing_elapsed_since': t.get('started'),
+                    'pass_starts': ui_facts.pass_starts(it.get('plan'))}
         out = self.live.summary(extra)
         for it in out['items']:
             since = it.pop('timing_elapsed_since', None)
@@ -3458,8 +4454,9 @@ class Runner:
         mins = [s_['minutes'] for s_ in plan['stages']]
         total = sum(mins) or 1.0
         shown = 0.0
-        samplers = [nid for nid, nd in graph.items() if nd.get('class_type') == 'KSampler']
+        samplers = [nid for nid, nd in graph.items() if nd.get('class_type') in SAMPLER_CLASSES]
         sampling_from = None           
+        peak_at_start = self._engine_job_memory(w)[1]       # whether this pass took the engine to its memory limit
         while True:
             if ctx.cancel.is_set() or ctx.shutdown or not self.accepting:
                 self._interrupt_prompt(w, ctx, pid, 'cancel' if ctx.cancel.is_set() else 'shutdown')
@@ -3468,11 +4465,7 @@ class Runner:
                     raise Cancelled()
                 raise Interrupted()
             if not w.alive():
-                code = w.exit_code()
-                raise ItemFailure(f'The engine closed unexpectedly during pass {k + 1} of {n}'
-                                  + (f' (exit code {code}).' if code is not None else '.')
-                                  + ' It is restarted for the next image.', event='worker_crashed',
-                                  data={'exit_code': code, 'prompt_id': pid, 'log': str(w.log_file())}, kill_worker=True)
+                raise self._crash_failure(w, k, n, plan, pid, peak_at_start)
             now = time.monotonic()
             ws_ok = ws is not None and ws.connected
             every = 0.25 if tracker.finished else (10.0 if ws_ok else 2.0)
@@ -3497,12 +4490,12 @@ class Runner:
                 if h:
                     status = h.get('status') or {}
                     if status.get('completed') and status.get('status_str') == 'success':
-                        self._take_timing(w, pid)          # 5.0.2: a measured card's window time (card_factor.py)
+                        self._take_timing(w, pid, fold=timing_folds(graph))    # 5.0.2: a measured card's window time
                         return h
                     if status.get('status_str') == 'error':
-                        raise ItemFailure(self._engine_error_text(status, k, n, plan.get('factor'),
-                                                                  cards=list(getattr(w, 'gpus', ())),
-                                                                  large=banded_plan.is_banded(plan)), event='engine_error',
+                        code, text = self._engine_error(status, k, n, plan.get('factor'), cards=list(getattr(w, 'gpus', ())),
+                                                        large=banded_plan.is_banded(plan))
+                        raise ItemFailure(text, event='engine_error', code=code,
                                           data={'messages': status.get('messages'), 'prompt_id': pid})
                     
             if ws_ok:
@@ -3569,10 +4562,48 @@ class Runner:
             tracker.changed.wait(0.25)
             tracker.changed.clear()
 
+    @staticmethod
+    def _engine_job_memory(w):
+        """(limit, peak) in bytes of the engine's own Windows Job (its JobMemoryLimit and PeakJobMemoryUsed), each None when
+        it is not known (no Job, the fake engine, a counter that cannot be read). Never raises."""
+        proc = getattr(w, 'proc', None)
+        try:
+            lim = proc.limits() if proc is not None else None
+        except Exception:
+            lim = None
+        lim = lim or {}
+        return lim.get('job_memory_limit'), lim.get('peak_job_memory_used')
+
+    def _crash_failure(self, w, k, n, plan, pid, peak_at_start):
+        """The failure of an engine that closed during pass k of n, its kind from facts read before the engine is torn
+        down, never from words: ram_oom when this pass took the engine's Job to its memory limit
+        (ui_facts.crash_at_memory_limit), else engine. The exit code goes to the log, not into the sentence."""
+        code = w.exit_code()
+        limit, peak = self._engine_job_memory(w)
+        data = {'exit_code': code, 'prompt_id': pid, 'log': str(w.log_file()), 'job_memory_limit': limit,
+                'peak_job_memory_used': peak, 'peak_at_pass_start': peak_at_start}
+        if ui_facts.crash_at_memory_limit(limit, peak_at_start, peak):
+            where = f' in pass {k + 1} of {n}' if n > 1 else ''
+            engine = 'The Large-image engine' if banded_plan.is_banded(plan) else 'The engine'
+            factor = plan.get('factor')
+            smaller = factor is None or float(factor) > min(controls.SCALES)
+            return ItemFailure(f'{engine} closed when it reached its memory limit ({round(limit / GB, 1):g} GB){where}. '
+                               + ('Try a smaller upscale.' if smaller else "This size may be too large for this computer's memory."),
+                               event='worker_crashed', code='ram_oom', data=data, kill_worker=True)
+        return ItemFailure(f'The engine closed unexpectedly during pass {k + 1} of {n}'
+                           + (f' (exit code {code}).' if code is not None else '.')
+                           + ' It is restarted for the next image.', event='worker_crashed', data=data, kill_worker=True)
+
     def _engine_error_text(self, status, k, n, factor=None, cards=None, large=False):
-        """Plain sentence for an engine error. A smaller upscale is suggested only when there is one (2x is the smallest).
-        cards: the GPU numbers of a worker that holds several (one image on two cards); an out-of-memory error then names the
-        card (TRIALS-R1 6.3 item 8): PyTorch says "GPU <n>" counting the worker's own cards, mapped here to the GPU's number."""
+        """Plain sentence for an engine error (see _engine_error)."""
+        return Runner._engine_error(self, status, k, n, factor, cards, large)[1]     # unbound: a stub runner may ask
+
+    def _engine_error(self, status, k, n, factor=None, cards=None, large=False):
+        """(code, sentence) for an engine error: one classifier gives both, so the window's cell word and recoveries
+        is suggested only when there is one (2x is the smallest). cards: the GPU numbers of a worker that holds several (one
+        image on two cards); an out-of-memory error then names the card: PyTorch says "GPU <n>"
+        counting the worker's own cards, mapped here to the GPU's number. large: a Large-image pass, whose sentence names its
+        engine (5.0.2 wave 3)."""
         err = next((m[1] for m in status.get('messages') or [] if isinstance(m, list) and m and m[0] == 'execution_error'), {})
         text = f"{err.get('exception_type', '')} {err.get('exception_message', '')}".lower()
         where = f' in pass {k + 1} of {n}' if n > 1 else ''   
@@ -3581,19 +4612,19 @@ class Runner:
         if 'out of memory' in text or 'outofmemory' in text:
             m = re.search(r'\bgpu (\d+)\b', text) if cards and len(cards) > 1 else None
             if m is not None and int(m.group(1)) < len(cards):
-                return (f'GPU {cards[int(m.group(1))] + 1} ran out of memory{where}. '
-                        + ('Try a smaller upscale, or close other programs that use it.' if smaller else
-                           'Close other programs that use it, then try again.'))
-            return (f'The graphics card ran out of memory{where}. '
-                    + ('Try a smaller upscale, or close other programs that use it.' if smaller else
-                       'Close other programs that use it, then try again.'))
+                return 'gpu_oom', (f'GPU {cards[int(m.group(1))] + 1} ran out of memory{where}. '
+                                   + ('Try a smaller upscale, or close other programs that use it.' if smaller else
+                                      'Close other programs that use it, then try again.'))
+            return 'gpu_oom', (f'The graphics card ran out of memory{where}. '
+                               + ('Try a smaller upscale, or close other programs that use it.' if smaller else
+                                  'Close other programs that use it, then try again.'))
         if 'memoryerror' in text or 'not enough memory' in text or 'paging file' in text or 'cpuallocator' in text:
             ram = self.settings.get()['ram_cap_gb']
-            return (f'{engine} ran out of system memory (limit {ram:g} GB){where}. '
-                    + ('Try a smaller upscale.' if smaller else 'Close other programs, then try again.'))
+            return 'ram_oom', (f'{engine} ran out of system memory (limit {ram:g} GB){where}. '
+                               + ('Try a smaller upscale.' if smaller else 'Close other programs, then try again.'))
         if any(m[0] == 'execution_interrupted' for m in status.get('messages') or [] if isinstance(m, list) and m):
-            return f'{engine} stopped{where} unexpectedly.'
-        return f'{engine} stopped with an error{where}. Details are in the log.'
+            return 'engine', f'{engine} stopped{where} unexpectedly.'
+        return 'engine', f'{engine} stopped with an error{where}. Details are in the log.'
 
     def _interrupt_prompt(self, w, ctx, pid, reason):
         self.log.info('interrupt_sent', f'Stopping the running pass ({reason})', job=ctx.jid, item=ctx.iid,
@@ -3725,6 +4756,11 @@ class Runner:
             except images.OutputError as e:
                 raise ItemFailure(f'The result could not be named in {out_dir}: {e}.', event='output_name', keep_work=True)
             except (OSError, _WaitOutput) as e:
+                if isinstance(e, OSError) and path_too_long(e, out_dir):
+                    # The folder works and only the name is too long, so waiting can never help; the finished
+                    # passes stay in the work folder (keep_work) and the sentence says what to change
+                    raise ItemFailure(NAME_TOO_LONG_SAVE.format(folder=out_dir, limit=MAX_PATH_CHARS), event='output_name',
+                                      keep_work=True, data={'error': str(e), 'output_dir': str(out_dir)})
                 now = time.monotonic()
                 waited_since = waited_since or now
                 plain = str(e) if isinstance(e, _WaitOutput) else f'the folder {out_dir} cannot be written to ({getattr(e, "strerror", None) or e})'
@@ -3755,6 +4791,7 @@ class Runner:
         except OSError as e:
             out_bytes = None
             self.log.warn('output_size_unread', f'The size of {Path(out).name} could not be read: {e}', job=jid, item=iid)
+        counted = self._end_batch_first(jid, iid, 'done')        # The notification before the window reads done
         self.store.update_item(jid, iid, state='done', output=str(out), sidecar=str(side) if side else None, progress=1.0,
                                stage_progress=1.0, eta_s=0, message='Done' if side else 'Done (the recipe file could not '
                                'be written)', timings=timings,
@@ -3765,7 +4802,8 @@ class Runner:
                                      **(info or {})})
         self._cleanup_work(jid, iid)
         self.live.drop(jid, iid)
-        self.batch.finished('done', self._work_left(exclude=(jid, iid)))
+        if not counted:
+            self.batch.finished('done', self._work_left(exclude=(jid, iid)))
 
     def _encode_publish(self, ctx, job, it, work, last, out_dir, stem, factor, fmt, ext, W, H):
         """Encode to a dot-named temp file in the output folder, publish it (sidecar first) and write the viewer copies.
@@ -3792,7 +4830,7 @@ class Runner:
                                                              'sidecar_json': data.decode('utf8')}, if_state={'finishing'})
 
             
-            suffix = '_bolt' if ((it.get('run') or {}).get('mode') or self._item_mode(job, it)) == 'fast' else ''
+            suffix = mode_suffix((it.get('run') or {}).get('mode') or self._item_mode(job, it))
             try:
                 out, side = images.reserve_and_publish(
                     tmp, out_dir, stem, factor, ext,
@@ -3830,6 +4868,13 @@ class Runner:
                               data={'sidecar': str(side)})
                 return side
             except (OSError, images.OutputError) as err:
+                if isinstance(err, OSError) and path_too_long(err, e.output.parent):
+                    # The picture is saved; its recipe file's name can never be written there, so the image ends
+                    # as done without it instead of waiting for ever
+                    self.log.warn('sidecar_skipped', f'{e.output.name} is saved, but its recipe file path is too long for '
+                                  'Windows, so it was not written', job=jid, item=iid,
+                                  data={'output': str(e.output), 'error': str(err)})
+                    return None
                 self.log.debug('sidecar_retry', f'Recipe file not written yet: {err}', job=jid, item=iid)
             for _ in range(60):
                 if ctx.shutdown or not self.accepting:
@@ -3943,12 +4988,13 @@ class Runner:
     def _sidecar(self, job, it, info, out_sha, size, nbytes=None):
         eff = dict(self._item_effective(job, it))
         eff.setdefault('mode', 'standard')
-        params, _ = resolve_settings(self._item_request(job, it))
+        params, _ = resolve_settings(self._item_request(job, it), halo=ui_facts.halo_listed(self))
         from service.store import run_view
         run = run_view(it, eff, self._run_would)          
         stages = sorted((it.get('timings') or {}).get('stages') or [], key=lambda x: x.get('index', 0))
         used = stages[-1].get('spot_options') if stages else None     
         fast = next((x.get('fast') for x in reversed(stages) if x.get('fast')), None)
+        turbo = next((x.get('turbo') for x in reversed(stages) if x.get('turbo')), None)     # v6 Turbo's recipe record
         faster_stages = [x.get('index') for x in stages if x.get('faster')]
         faster = (dict(next(x['faster'] for x in stages if x.get('faster')), stages=faster_stages) if faster_stages
                   else None)
@@ -3962,10 +5008,15 @@ class Runner:
             'timings': it['timings'],
             'node_pack': {'sha256': self.node_pack.get('tree_sha256'), 'files': self.node_pack.get('files')},
             'run': run,
-            'engine': {'mode': self.mode, 'graph': 'engine/fast_recipe.py' if fast else 'engine/graph_v5t.py',
+            'engine': {'mode': self.mode, 'graph': ('engine/turbo_recipe.py' if turbo else 'engine/fast_recipe.py' if fast
+                                                    else 'engine/graph_v5t.py'),
                        'models': graph_v5t.MODELS, 'speed_stack': bool(run.get('speed_stack')), 'fast': fast,
+                       **({'turbo': turbo} if turbo else {}),
                        'faster': faster, 'memory_profiles': [x.get('memory_profile') for x in stages],
-                       'spot_options': used if used is not None else self._spot_options()},
+                       'spot_options': used if used is not None else self._spot_options(),
+                       **({'speed_port': [x.get('speed_port') for x in stages]}
+                          if any(x.get('speed_port') for x in stages) else {}),
+                       **({'halo_fix': it['plan']['halo_fix']} if it['plan'].get('halo_fix') else {})},
             'input_sha256': it['sha256'], 'output_sha256': out_sha,
             'output': {'path': None, 'name': None, 'sha256': out_sha, 'bytes': nbytes, 'size': list(size), **info},
             'notes': it.get('notes') or [],
@@ -4029,7 +5080,6 @@ class Runner:
             return dict(result, cached=False)
         flight_key = (media_id, key)
         with self._lock:
-            # 5.0.2 wave 4 (check S7): never beside the processor check, whose --cap-gib is sized with nothing beside it;
             # the check itself does not start while a preview is in flight (_g1u_hold: idle needs no _mask_inflight)
             if getattr(self, '_probe_thread', None) is not None:
                 raise ApiError(503, 'processor_check', bxf_probe.say(bxf_probe.PREVIEW_DURING_CHECK, self._probe_minutes_left()))
@@ -4073,7 +5123,7 @@ class Runner:
         w = self._claim_worker_wait()
         if w is None:
             kept = self._kept_text()
-            if kept is not None:                 # 5.0.2 wave 4 (check W4S-C1): an engine kept after its Large-image image
+            if kept is not None:                 # 5.0.2 wave 4: an engine kept after its Large-image image
                 raise ApiError(503, 'engine_not_ready', kept)
             raise ApiError(503, 'engine_busy', 'The protected-area preview cannot run while images are being upscaled. Try '
                                                'again when the queue has finished.')
@@ -4084,7 +5134,7 @@ class Runner:
             try:
                 self._preflight(w, refresh=False)
                 if banded_runner.marked(w):
-                    # 5.0.2 wave 4 (check W4S-C1), the fallback: never in an engine a Large-image prompt was sent to. It is
+                    # 5.0.2 wave 4, the fallback: never in an engine a Large-image prompt was sent to. It is
                     # stopped first; one that cannot be stopped stays kept and its start below refuses the preview
                     banded_runner.release_engine(self, w, SimpleNamespace(jid=None, iid=None, shutdown=False),
                                                  why='previous_job')
@@ -4139,7 +5189,7 @@ class Runner:
             self.wake()
 
     def _kept_text(self):
-        """5.0.2 wave 4 (check W4S-C1): the plain sentence of an engine kept after its Large-image image (Worker.banded_kept)
+        """5.0.2 wave 4: the plain sentence of an engine kept after its Large-image image (Worker.banded_kept)
         when no engine is busy, so a preview that found no engine to claim says why; None otherwise."""
         with self._lock:
             engines = list(self.workers.values()) + list(self.multi.values())
@@ -4150,7 +5200,7 @@ class Runner:
     MASK_PREVIEW_S = 600.0              # 5.0.1's limit of the protected-area preview, on a card over 24 GiB
 
     def _mask_preview_limit_s(self, w):
-        """5.0.2 (A6; ENGINE-DESIGN 8.1, 8.3): the protected-area preview's time limit at this card's factor, so a small
+        """5.0.2 (A6): the protected-area preview's time limit at this card's factor, so a small
         card's SAM preview is not stopped by a limit sized for an RTX 5090: MASK_PREVIEW_S x cf, which is 5.0.1's 600 s
         exactly on a card over 24 GiB (cf 1.0)."""
         try:
@@ -4170,7 +5220,6 @@ class Runner:
     def _claim_worker(self):
         """A free one-card engine for a mask preview. A card a shared engine holds is never given a second engine: a card
         whose shared engine is idle is preferred last, and that engine is stopped first, as the lanes' dispatch does (12 Nov,
-        QA LIFECYCLE-5 / Q-15: since the split is on, a preview after a shared image started a lane engine on card 1 while the
         warm shared engine still held it, two models on one card)."""
         with self._lock:
             self._sync_workers()
@@ -4184,7 +5233,7 @@ class Runner:
                 if w.busy or (w.state == 'failed' and time.monotonic() < w.next_start_after):
                     continue
                 keys = held.get(w.gpu, [])
-                # 5.0.2 wave 4 (check W4S-C1): a kept shared engine is never popped and stopped here (a stop that raises
+                # 5.0.2 wave 4: a kept shared engine is never popped and stopped here (a stop that raises
                 # would lose its handle), and no lane engine starts on its cards beside it
                 if any(self.multi[k].busy or getattr(self.multi[k], 'banded_kept', None) is not None for k in keys):
                     continue                       
@@ -4222,7 +5271,7 @@ class Runner:
         self._snap_wake.set()
 
     def _refresh_health(self):
-        """Path checks (network drive, node pack hashes) -> snapshot. One refresh at a time; never on an HTTP thread."""
+        """Path checks (node pack hashes) -> snapshot. One refresh at a time; never on an HTTP thread."""
         started = time.monotonic()
         with self._refresh_lock:
             snap = self._snapshot()
@@ -4242,6 +5291,7 @@ class Runner:
             else:
                 self._decoder_ok = True
             self._fast_files_ok = self._fast_files_check()
+            self._turbo_files_ok = self._turbo_files_check()
             new = {'t': time.monotonic(), 'checked_at': now_iso(), 'problems': probs, 'output_dir': out_dir,
                    'output_problem': out_problem, 'details': details}
             old = snap or {}
@@ -4259,7 +5309,7 @@ class Runner:
     def _fast_files_check(self):
         """The installed Fast recipe's model files can be read in the product models folder (real engine), and its LoRA is
         the file the proof rendered: the first one the engine would find (models_dir, then claude_models_dir) has the
-        recipe's size and sha256 (FASTMODE-R3 5.2; hashed once per change of its size or time, in this background probe).
+        recipe's size and sha256 (hashed once per change of its size or time, in this background probe).
         True when no recipe is installed, while Fast is not offered (its proof has not passed: nothing is read), or with the
         fake engine. A missing or wrong file is logged once per change."""
         if not self._fast_check_due():
@@ -4286,7 +5336,7 @@ class Runner:
 
     def _fast_file_mismatch(self, path, want):
         """None when `path` has the size and sha256 `want` names, else the developer reason (the hash is kept per size and
-        modification time, so an unchanged file on the NAS is read once per process)."""
+        modification time, so an unchanged file is read once per process)."""
         try:
             st = path.stat()
         except OSError as e:
@@ -4405,6 +5455,7 @@ class Runner:
                 if w is None:
                     workers.append({'gpu': g, 'name': by_index.get(g, {}).get('name', f'Graphics card {g + 1}'), 'state': 'stopped',
                                     'vram_free_gb': vram, 'busy': False, 'port': None, 'pid': None, 'starts': 0,
+                                    'start_failures': 0, 'retrying': False, 'retry_limit': None, 'retry_in_s': None,
                                     'problem': None, 'log_ref': None, 'mode': self.mode, 'memory_cap_gb': None,
                                     'job_id': None, 'item_id': None, 'media_id': None, 'cards': [g]})
                     continue
@@ -4451,10 +5502,14 @@ class Runner:
             {'mode': self._topology.mode, 'workers': [list(x) for x in self._topology.workers]})
         fast = self.fast_info()
         faster = self.faster_info()
-        return {'ok': not probs and snap is not None, 'service': SERVICE, 'version': VERSION, 'contract': API_CONTRACT,
+        turbo = self.turbo_info()
+        turbo_on = engine_options.turbo_proven()          # v6 Turbo: its feature flag and factor only while it is on
+        return ui_facts.with_health_facts(self, {  # v6 early lane: limits, output, engine.standard/start/arrangement (2.2)
+                'ok': not probs and snap is not None, 'service': SERVICE, 'version': VERSION, 'contract': API_CONTRACT,
                 'features': {'live': True, 'stop_image': True, 'requeue': True, 'item_settings': True, 'alpha_kept': True,
                              'notify': True, 'hold_sleep': True, 'split': proven, 'match_earlier': True,
                              'fast': fast['available'], 'faster': faster['available'],
+                             **({'turbo': turbo['available']} if turbo_on else {}),
                              
                              
                              'sized_proxy': True, 'live_regions': engine_options.live_regions_on(),
@@ -4469,11 +5524,15 @@ class Runner:
                            'gpus_chosen': bool(settings['gpus_chosen']), 'ram_cap_gb': settings['ram_cap_gb'],
                            'sleep_held': self._sleep_held,
                            'speed': engine_options.speed_info(bool(settings.get('match_earlier')), split['on'],
-                                                              fast_available=fast['available'], faster=faster),
+                                                              fast_available=fast['available'], faster=faster,
+                                                              turbo=turbo if turbo_on else None),
                            'live': dict(self.detailed_info(), **engine_options.live_switches()), 'split': split,
-                           'fast': fast, 'faster': faster},
+                           'fast': fast, 'faster': faster, 'turbo': turbo,
+                           'paused': self.pause_info(),
+                           'speed_port': {'on': engine_options.speed_port_on(), 'balanced': engine_options.speed_balanced_on(),
+                                          'multi': engine_options.speed_multi_on()}},
                 'lifecycle': lc,
-                'problems': probs}
+                'problems': probs})
 
     
     def _sweep_safe(self):
@@ -4488,6 +5547,8 @@ class Runner:
         jobs = {jid: self.store.get(jid) for jid in self.store.job_ids()}
         with self._lock:
             busy = set(self.ctx)
+            # The images a pause stopped keep their finished passes until Resume, however long the pause lasts
+            held = {(r.get('job_id'), r.get('item_id')) for r in ((getattr(self, 'paused', None) or {}).get('images') or [])}
         now = time.time()
 
         def rm(path, kind):
@@ -4511,7 +5572,7 @@ class Runner:
                 keeps = bool(build_channel.is_dev() and job.get('dev_keep_planes'))
                 for sub in list(d.iterdir()):
                     st = states.get(sub.name)
-                    if (d.name, sub.name) in busy:
+                    if (d.name, sub.name) in busy or (d.name, sub.name) in held:
                         continue
                     if keeps and st is not None and (sub / 'kept').is_dir():
                         continue             # 5.0.2 wave 3, developer keep-planes: kept until the item is cleared
@@ -4530,8 +5591,20 @@ class Runner:
                         if now - p.stat().st_mtime > 300:
                             rm(p, 'worker_files')
             results = self.cfg.media_dir / 'results'
+            # A result's viewer copies (a Large-image result's whole plane among them) go with its job, and also once
+            # its image has left the list for good (removed and past Undo), as nothing can show them then; the saved
+            # result in the output folder is never touched
+            listed = self.media.known_ids() if hasattr(self.media, 'known_ids') else None
             for d in list(results.iterdir()) if results.is_dir() else []:
-                if d.name.split('_')[0] not in jobs:
+                jid, _, iid = d.name.partition('_')
+                job = jobs.get(jid)
+                if job is None:
+                    rm(d, 'views')
+                    continue
+                if listed is None or (jid, iid) in busy:
+                    continue
+                it = next((x for x in job['items'] if x['id'] == iid), None)
+                if it is None or it.get('media_id') not in listed:
                     rm(d, 'views')
             for p in self.cfg.jobs_dir.glob('j*.jsonl'):
                 job = jobs.get(p.stem)

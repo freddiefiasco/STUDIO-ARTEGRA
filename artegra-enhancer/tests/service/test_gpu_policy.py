@@ -10,50 +10,50 @@ from service import engine_options, gpu_policy as gp, workers as wk
 from tests.service.helpers import REPO, gradient
 from tests.service.test_integration import Base, all_done
 
-WS_CARDS = [{'index': 0, 'name': 'NVIDIA GeForce RTX 5090', 'mem_free_gb': 31.0, 'mem_total_gb': 31.84, 'sm_count': 170},
+CARDS_128GB = [{'index': 0, 'name': 'NVIDIA GeForce RTX 5090', 'mem_free_gb': 31.0, 'mem_total_gb': 31.84, 'sm_count': 170},
             {'index': 1, 'name': 'NVIDIA GeForce RTX 5090', 'mem_free_gb': 31.4, 'mem_total_gb': 31.84, 'sm_count': 170}]
 LAPTOP = [{'index': 0, 'name': 'NVIDIA GeForce RTX 4080 Laptop GPU', 'mem_free_gb': 11.0, 'mem_total_gb': 12.0, 'sm_count': 58}]
 
 
 class Policy(unittest.TestCase):
     def test_one_image_uses_both_cards(self):
-        t = gp.plan_topology(WS_CARDS, [0, 1], queued=1, running=0, current=None, waiting_mp=67.1)
+        t = gp.plan_topology(CARDS_128GB, [0, 1], queued=1, running=0, current=None, waiting_mp=67.1)
         self.assertEqual((t.mode, t.workers), ('split', [(0, 1)]))
         self.assertEqual(t.caps_gb, {(0, 1): 110.0})
 
         self.assertAlmostEqual(t.saving_s, 913.3 - 684.7, delta=2)
 
     def test_batch_uses_one_card_each(self):
-        t = gp.plan_topology(WS_CARDS, [0, 1], queued=5, running=0, current=None, waiting_mp=67.1)
+        t = gp.plan_topology(CARDS_128GB, [0, 1], queued=5, running=0, current=None, waiting_mp=67.1)
         self.assertEqual((t.mode, t.workers), ('lanes', [(0,), (1,)]))
         self.assertEqual(t.caps_gb, {(0,): 55.0, (1,): 55.0})
 
     def test_running_image_is_never_moved(self):
         cur = gp.Topology('lanes', [(0,), (1,)])
-        self.assertIs(gp.plan_topology(WS_CARDS, [0, 1], queued=1, running=1, current=cur), cur)
+        self.assertIs(gp.plan_topology(CARDS_128GB, [0, 1], queued=1, running=1, current=cur), cur)
 
     def test_short_image_does_not_pay_the_switch(self):
         cur = gp.Topology('lanes', [(0,), (1,)])
-        t = gp.plan_topology(WS_CARDS, [0, 1], queued=1, running=0, current=cur, waiting_mp=9.4)
+        t = gp.plan_topology(CARDS_128GB, [0, 1], queued=1, running=0, current=cur, waiting_mp=9.4)
         self.assertEqual(t.mode, 'lanes')
         self.assertIn('switch', t.reason)
-        self.assertEqual(gp.plan_topology(WS_CARDS, [0, 1], queued=1, running=0, current=None, waiting_mp=9.4).mode,
+        self.assertEqual(gp.plan_topology(CARDS_128GB, [0, 1], queued=1, running=0, current=None, waiting_mp=9.4).mode,
                          'split')
 
     def test_card_without_memory_stays_out(self):
-        cards = [dict(WS_CARDS[0]), dict(WS_CARDS[1], mem_free_gb=6.0)]
+        cards = [dict(CARDS_128GB[0]), dict(CARDS_128GB[1], mem_free_gb=6.0)]
         self.assertEqual(gp.plan_topology(cards, [0, 1], queued=1, running=0, current=None, waiting_mp=54).mode, 'lanes')
 
     def test_the_plan_names_the_cards_under_the_floor(self):
-        cards = [dict(WS_CARDS[0]), dict(WS_CARDS[1], mem_free_gb=14.04)]
+        cards = [dict(CARDS_128GB[0]), dict(CARDS_128GB[1], mem_free_gb=14.04)]
         t = gp.plan_topology(cards, [0, 1], queued=1, running=0, current=None, waiting_mp=54)
         self.assertEqual((t.mode, t.under_floor), ('lanes', [(1, 14.0)]))
-        both = [dict(WS_CARDS[0], mem_free_gb=12.0), dict(WS_CARDS[1], mem_free_gb=6.0)]
+        both = [dict(CARDS_128GB[0], mem_free_gb=12.0), dict(CARDS_128GB[1], mem_free_gb=6.0)]
         self.assertEqual(gp.plan_topology(both, [0, 1], queued=1, running=0, current=None, waiting_mp=54).under_floor,
                          [(0, 12.0), (1, 6.0)])
 
         self.assertEqual(gp.plan_topology(cards, [0, 1], queued=2, running=0, current=None, waiting_mp=54).under_floor, [])
-        self.assertEqual(gp.plan_topology(WS_CARDS, [0, 1], queued=1, running=0, current=None, waiting_mp=54).under_floor, [])
+        self.assertEqual(gp.plan_topology(CARDS_128GB, [0, 1], queued=1, running=0, current=None, waiting_mp=54).under_floor, [])
 
         short = gp.plan_topology(cards, [0, 1], queued=1, running=0, current=None, waiting_mp=54)
         self.assertEqual(short.under_floor, [(1, 14.0)])
@@ -68,36 +68,36 @@ class Policy(unittest.TestCase):
     def test_the_floor_is_the_measured_one(self):
         self.assertEqual(gp.MIN_SPLIT_FREE_VRAM_GB, 19.0)
         self.assertAlmostEqual(gp.MIN_SPLIT_FREE_VRAM_GB - (17005 - 476) / 1024.0, 2.86, places=2)
-        at = [dict(WS_CARDS[0]), dict(WS_CARDS[1], mem_free_gb=19.0)]
+        at = [dict(CARDS_128GB[0]), dict(CARDS_128GB[1], mem_free_gb=19.0)]
         self.assertEqual(gp.plan_topology(at, [0, 1], queued=1, running=0, current=None, waiting_mp=54).mode, 'split')
-        under = [dict(WS_CARDS[0]), dict(WS_CARDS[1], mem_free_gb=18.9)]
+        under = [dict(CARDS_128GB[0]), dict(CARDS_128GB[1], mem_free_gb=18.9)]
         t = gp.plan_topology(under, [0, 1], queued=1, running=0, current=None, waiting_mp=54)
         self.assertEqual((t.mode, t.under_floor), ('lanes', [(1, 18.9)]))
-        old = [dict(WS_CARDS[0]), dict(WS_CARDS[1], mem_free_gb=18.0)]
+        old = [dict(CARDS_128GB[0]), dict(CARDS_128GB[1], mem_free_gb=18.0)]
         self.assertEqual(gp.plan_topology(old, [0, 1], queued=1, running=0, current=None, waiting_mp=54).mode, 'lanes')
 
 
-        ws = [dict(WS_CARDS[0], mem_free_gb=26.6), dict(WS_CARDS[1], mem_free_gb=30.3)]
-        self.assertEqual(gp.plan_topology(ws, [0, 1], queued=1, running=0, current=None, waiting_mp=54).mode, 'split')
+        cards_128gb = [dict(CARDS_128GB[0], mem_free_gb=26.6), dict(CARDS_128GB[1], mem_free_gb=30.3)]
+        self.assertEqual(gp.plan_topology(cards_128gb, [0, 1], queued=1, running=0, current=None, waiting_mp=54).mode, 'split')
 
     def test_the_switch_costs_only_when_a_loaded_engine_must_stop(self):
         lanes = gp.Topology('lanes', [(0,), (1,)])
         kw = dict(queued=1, running=0, current=lanes, waiting_mp=9.4)
-        self.assertEqual(gp.plan_topology(WS_CARDS, [0, 1], **kw).mode, 'lanes')
-        self.assertEqual(gp.plan_topology(WS_CARDS, [0, 1], warm=[], **kw).mode, 'split')
-        self.assertEqual(gp.plan_topology(WS_CARDS, [0, 1], warm=[(0, 1)], **kw).mode, 'split')
-        t = gp.plan_topology(WS_CARDS, [0, 1], warm=[(0,)], **kw)
+        self.assertEqual(gp.plan_topology(CARDS_128GB, [0, 1], **kw).mode, 'lanes')
+        self.assertEqual(gp.plan_topology(CARDS_128GB, [0, 1], warm=[], **kw).mode, 'split')
+        self.assertEqual(gp.plan_topology(CARDS_128GB, [0, 1], warm=[(0, 1)], **kw).mode, 'split')
+        t = gp.plan_topology(CARDS_128GB, [0, 1], warm=[(0,)], **kw)
         self.assertEqual(t.mode, 'lanes')
         self.assertIn('switch', t.reason)
         long = dict(kw, waiting_mp=67.1)
-        self.assertEqual(gp.plan_topology(WS_CARDS, [0, 1], warm=[(0,), (1,)], **long).mode, 'split')
+        self.assertEqual(gp.plan_topology(CARDS_128GB, [0, 1], warm=[(0,), (1,)], **long).mode, 'split')
 
     def test_the_switch_test_is_w2s_measurement(self):
         both_warm = dict(queued=1, running=0, current=gp.Topology('lanes', [(0,), (1,)]), warm=[(0,), (1,)])
-        crop = gp.plan_topology(WS_CARDS, [0, 1], waiting_mp=9.4, **both_warm)
+        crop = gp.plan_topology(CARDS_128GB, [0, 1], waiting_mp=9.4, **both_warm)
         self.assertEqual(crop.mode, 'lanes')
         self.assertIn('less than the 68 s switch', crop.reason)
-        full = gp.plan_topology(WS_CARDS, [0, 1], waiting_mp=67.1, **both_warm)
+        full = gp.plan_topology(CARDS_128GB, [0, 1], waiting_mp=67.1, **both_warm)
         self.assertEqual(full.mode, 'split')
 
         self.assertAlmostEqual(gp.SPLIT_SAVING_S_PER_MP, (913.3 - 684.7) / 67.1, places=1)
@@ -107,11 +107,11 @@ class Policy(unittest.TestCase):
         self.assertLess(173.7 - 127.3, gp.SWITCH_COST_S)
         self.assertLess(240.7 - 190.7, gp.SWITCH_COST_S)
 
-        self.assertEqual(gp.plan_topology(WS_CARDS, [0, 1], waiting_mp=19.0, **both_warm).mode, 'lanes')
-        self.assertEqual(gp.plan_topology(WS_CARDS, [0, 1], waiting_mp=21.0, **both_warm).mode, 'split')
+        self.assertEqual(gp.plan_topology(CARDS_128GB, [0, 1], waiting_mp=19.0, **both_warm).mode, 'lanes')
+        self.assertEqual(gp.plan_topology(CARDS_128GB, [0, 1], waiting_mp=21.0, **both_warm).mode, 'split')
 
-        self.assertEqual(gp.plan_topology(WS_CARDS, [0, 1], waiting_mp=9.4, **dict(both_warm, warm=[])).mode, 'split')
-        self.assertEqual(gp.plan_topology(WS_CARDS, [0, 1], waiting_mp=9.4, **dict(both_warm, warm=[(0, 1)])).mode, 'split')
+        self.assertEqual(gp.plan_topology(CARDS_128GB, [0, 1], waiting_mp=9.4, **dict(both_warm, warm=[])).mode, 'split')
+        self.assertEqual(gp.plan_topology(CARDS_128GB, [0, 1], waiting_mp=9.4, **dict(both_warm, warm=[(0, 1)])).mode, 'split')
 
         self.assertEqual(gp.split_saving_s(67.1, 1), 0.0)
         self.assertGreater(gp.split_saving_s(67.1, 4), gp.split_saving_s(67.1, 2))
@@ -122,15 +122,15 @@ class Policy(unittest.TestCase):
         self.assertEqual((t.mode, t.workers), ('lanes', [(0,)]))
 
     def test_four_cards_two_images(self):
-        cards = [dict(WS_CARDS[0], index=i) for i in range(4)]
+        cards = [dict(CARDS_128GB[0], index=i) for i in range(4)]
         t = gp.plan_topology(cards, [0, 1, 2, 3], queued=2, running=0, current=None, waiting_mp=54)
         self.assertEqual((t.mode, t.workers), ('split', [(0, 1), (2, 3)]))
         t3 = gp.plan_topology(cards[:3], [0, 1, 2], queued=2, running=0, current=None, waiting_mp=54)
         self.assertEqual(t3.workers, [(0,), (1, 2)])
 
     def test_weights_and_balance(self):
-        self.assertEqual(gp.balance_mode(WS_CARDS), 'queue')
-        mixed = [WS_CARDS[0], {'index': 1, 'name': 'NVIDIA GeForce RTX 4080', 'mem_free_gb': 15, 'mem_total_gb': 16, 'sm_count': 76}]
+        self.assertEqual(gp.balance_mode(CARDS_128GB), 'queue')
+        mixed = [CARDS_128GB[0], {'index': 1, 'name': 'NVIDIA GeForce RTX 4080', 'mem_free_gb': 15, 'mem_total_gb': 16, 'sm_count': 76}]
         self.assertEqual(gp.balance_mode(mixed), 'static')
         self.assertEqual(gp.card_weights(mixed), [1.0, round(76 / 170, 4)])
         self.assertEqual(gp.card_weights(mixed, {'NVIDIA GeForce RTX 5090': 0.30, 'NVIDIA GeForce RTX 4080': 0.60}), [1.0, 0.5])

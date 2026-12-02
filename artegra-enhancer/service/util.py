@@ -52,12 +52,16 @@ def _plan_graph(plan):
     if not isinstance(p, dict):
         return p
     # 5.0.2: the engine and the Large-image engine's pixel constants make the pixels too; a stored 5.0.1 plan has neither
-    # and reads as classic, so it still matches the classic plan made now
+    # and reads as classic, so it still matches the classic plan made now. v6: so does a classic plan's Halo Reduction
+    # (beta) (halo_fix; absent = off, so a stored plan without it matches a plan made now without the option)
     banded = p.get('banded')
-    return {'plan': [p.get(k) for k in PLAN_GRAPH_KEYS],
-            'stages': [[s.get(k) for k in STAGE_GRAPH_KEYS] if isinstance(s, dict) else s for s in p.get('stages') or []],
-            'engine': p.get('engine', 'classic'),
-            'banded': None if not isinstance(banded, dict) else {k: banded.get(k) for k in BANDED_PIXEL_KEYS}}
+    out = {'plan': [p.get(k) for k in PLAN_GRAPH_KEYS],
+           'stages': [[s.get(k) for k in STAGE_GRAPH_KEYS] if isinstance(s, dict) else s for s in p.get('stages') or []],
+           'engine': p.get('engine', 'classic'),
+           'banded': None if not isinstance(banded, dict) else {k: banded.get(k) for k in BANDED_PIXEL_KEYS}}
+    if p.get('halo_fix') is not None:
+        out['halo_fix'] = [p['halo_fix']] + [s.get('dehalo_f') for s in p.get('stages') or [] if isinstance(s, dict)]
+    return out
 
 
 def same_plan(a, b):

@@ -8,7 +8,6 @@ matched on what makes its pixels only.
   before the finish), are left out of the match, and so is the machine class, which follows the memory cap. A cap change
   or the banded finish becoming available (wave 3's BXF_AVAILABLE) keeps a valid checkpoint, and a checkpoint written
   before these constants existed is still valid. A finished stage records the tier it was made with.
-- The split itself (check S2): a re-plan at another cap can drop a stage's split_finish while the pixels stay the same, and a
   valid checkpoint is then still used (prompt B only), never deleted.
 
 In process, with the split-stage fixture of tests/test_admission_split.py (banded_runner.run_stage, a stub runner and
@@ -191,7 +190,6 @@ class TheSplitFollowingTheCap(Base):
             self.assertIs(resume[0].kwargs['data']['plan_split_finish'], False)
 
     def test_the_planners_own_re_plan_at_a_lower_cap_resumes_with_prompt_b_only(self):
-        """The same with real plans: the fixture's image split at the workstation's cap and not at a 64 GB PC's."""
         from engine import planner
         classic = planner.plan(1100, 900, 2, ram_cap_gb=59.0)
         high = banded_plan.plan_forced(classic, 122.2).to_dict()

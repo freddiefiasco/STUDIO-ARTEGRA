@@ -1,12 +1,9 @@
-"""Three message fixes of the 5.0.2 release copy review, each a sentence a person reads (handover section 14, 23 Nov 18:35;
-eng:check-2 CHK2-2 and CHK2-3):
+"""Three message fixes of the 5.0.2 release copy review, each a sentence a person reads.
 
-- W4S-C6: the processor-check sentences gave 'about 1 minutes'. bxf_probe.say formats them, and reads '1 minutes' as
+- The processor-check sentences gave 'about 1 minutes'. bxf_probe.say formats them, and reads '1 minutes' as
   '1 minute'; the service formats every one of them through it.
-- CHK2-2: the Large-image RAM refusal compared the need with what an idle computer can free (its memory less PHYS_IDLE_GB) but
   stated the computer's whole memory beside it, so a refused image could read as fitting. It now states the figure the rule
   compares with, rounded down, beside the need rounded up.
-- CHK2-3: when a stopped Large-image engine's Windows Job handle does not close, nothing in the app can end its processes, and
   the card takes no engine until the app restarts. The sentence said 'until it has been closed'; it now says to restart.
 
 Sizes and stubs only."""

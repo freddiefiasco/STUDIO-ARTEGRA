@@ -83,11 +83,20 @@ class G0gTheForceSwitchIsDeveloperOnly(unittest.TestCase):
 
 class TheRegisteredHunkOfRunStage(unittest.TestCase):
     def test_run_stage_differs_from_501_only_by_the_registered_patch(self):
+        """5.0.2's registered patch (run_stage_5_0_2.diff, 5.0.1's text to 5.0.2's, kept in run_stage_5_0_2.txt), then v6's
+        (run_stage_v6.diff: the speed port's post-pass and record, after the Large-image branch has returned; v6b:memory-port,
+        28 Nov 2026; and Halo Reduction (beta)'s classic post-pass and record after it, 29 Nov 2026; and v6 Turbo's branch,
+        engine/turbo_recipe.build in place of Bolt's for a Turbo image, and its recipe record, 30 Nov 2026)."""
         from service.runner import Runner
         old = (FIX / 'run_stage_5_0_1.txt').read_text(encoding='utf8')
+        mid = (FIX / 'run_stage_5_0_2.txt').read_text(encoding='utf8')
         new = inspect.getsource(Runner._run_stage).replace('\r\n', '\n')
-        diff = ''.join(difflib.unified_diff(old.splitlines(True), new.splitlines(True), 'run_stage_5_0_1', 'run_stage_5_0_2', n=1))
+        diff = ''.join(difflib.unified_diff(old.splitlines(True), mid.splitlines(True), 'run_stage_5_0_1', 'run_stage_5_0_2', n=1))
         self.assertEqual(diff, (FIX / 'run_stage_5_0_2.diff').read_text(encoding='utf8'))
+        diff = ''.join(difflib.unified_diff(mid.splitlines(True), new.splitlines(True), 'run_stage_5_0_2', 'run_stage_v6', n=1))
+        self.assertEqual(diff, (FIX / 'run_stage_v6.diff').read_text(encoding='utf8'))
+        self.assertLess(new.index("return banded_runner.run_stage("), new.index('apply_speed_port'))
+        self.assertLess(new.index('apply_speed_port'), new.index('apply_halo_reduction'))
 
     def test_the_fixture_is_501s_run_stage(self):
         text = (FIX / 'run_stage_5_0_1.txt').read_text(encoding='utf8')
@@ -104,7 +113,9 @@ class TheSecondNodePack(unittest.TestCase):
         self.assertTrue(banded['ok'], banded)
         # 5.0.1's tree was 3d8e1feb...; 5.0.2's differs by the registered lean-SAM exception alone (test_engine_identity G0c)
         exc = json.loads((FIX / 'sam_lean_5_0_2.json').read_text(encoding='utf8'))
-        self.assertEqual(classic['tree_sha256'], exc['classic_tree_sha256'])
+        v6 = json.loads((FIX / 'classic_v6.json').read_text(encoding='utf8'))
+        self.assertNotEqual(classic['tree_sha256'], exc['classic_tree_sha256'])        # v6 adds the speed port's registered change
+        self.assertEqual(classic['tree_sha256'], v6['classic_tree_sha256'])
         self.assertNotEqual(classic['tree_sha256'], '3d8e1feb3359a0d1020ffd1fe4468005c7bfc784b1f3545996589eb769674935')
         self.assertNotEqual(banded['tree_sha256'], classic['tree_sha256'])
 

@@ -1,4 +1,4 @@
-"""Proof tooling for the engine's Prove phase (engine design ENGINE-DESIGN.md section 9.1, item B9). DEVELOPER ONLY.
+"""Proof tooling for the engine's Prove phase (engine design section 9.1, item B9). DEVELOPER ONLY.
 
 Nothing here ships: tools/build_release.py copies host, ui, service, engine, node_pack and runtime, and of tools/ only
 tools/verify_models.py (tests/proof/test_not_shipped.py checks this). A developer build (tools/make_dev_build.py) carries it.

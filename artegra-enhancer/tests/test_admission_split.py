@@ -1,4 +1,4 @@
-"""The split finish of a Large-image stage (lever L3r, engine design ENGINE-DESIGN.md 2.8) and its sub-stage checkpoint (2.10):
+"""The split finish of a Large-image stage (lever L3r, engine design 2.8) and its sub-stage checkpoint (2.10):
 the commit-fall check after the old engine has exited, read in the shared Windows Job itself and corrected for the other
 engines' own change, PeakJobMemoryUsed read around the split and recorded (contract l3r_record), and a split stage resuming
 with prompt B only from a complete, valid checkpoint while a damaged one, or one this build cannot reproduce, is refused in
@@ -261,7 +261,7 @@ class TheCommitFallCheck(unittest.TestCase):
 
     def test_another_engine_growing_by_2_gib_during_the_stop_does_not_fail_it(self):
         r, e, job = self.setup()
-        e.on_stop = lambda: job.held.update(other=12.0)                   # two images on the workstation
+        e.on_stop = lambda: job.held.update(other=12.0)
         rec = self.restart(r, e)
         self.assertEqual(rec['commit_check'], 'passed')
         self.assertEqual(rec['commit_fall_gb'], 20.0)                     # only the stopped engine's release is tested

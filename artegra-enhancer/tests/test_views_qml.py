@@ -151,7 +151,7 @@ def test_the_constants_are_the_services_words():
     js = text('format.js')
     assert f'var ENGINE_CLASSIC_LINE = "{media.ENGINE_CLASSIC}"' in js
     assert f'var ENGINE_LARGE_LINE = "{media.ENGINE_LARGE}"' in js
-    assert 'halo' not in js.lower()                       # HALO-FIX.md reads "STATUS: NOT FIXED": no halo line in the app
+    assert 'halo' not in js.lower()                       # the halo record reads "STATUS: NOT FIXED": no halo line in the app
 
 
 def test_every_row_carries_the_engine_and_the_row_reads_it_softly():
@@ -170,7 +170,7 @@ def test_the_caption_names_the_engine():
     viewer = text('CuViewer.qml')
     assert 'F.engineTagOf(String(row.engine)) + " engine"' in viewer
     assert '"with transparency" : "", engineWords])' in viewer
-    assert 'return F.withPlanCard(F.captionNotes(row.notes), planCardLine)' in viewer   # small cards, round 3
+    assert 'return F.withPlanCard(F.captionNotes(row.notes), planCardLine)' in viewer
     assert 'return F.withPlanCard(F.facts([F.size(row.srcW, row.srcH), formatOf(row.name), transparencyWords]), planCardLine)' in viewer
     assert 'String(row.planCard || "")' in viewer
 
@@ -298,7 +298,6 @@ def test_the_queue_rows_engine_binding_without_qt():
     assert 'engineTag: row.isImage && String(row.role("engine", "")) !== "" ? F.engineTagOf(String(row.role("engine", ""))) : ""' in row
 
 
-# --- Small cards, round 2: the time warning of a Classic image that needs more graphics memory than its card has -----------
 # (service/runner.py VRAM_SPILL_NOTE). The service carries it on the plan cards (scales of /api/inputs and /api/plan, as
 # vram_note {on, off}: with and without protected areas) and on the image (item notes); the window draws it on the caption
 # of a waiting image (with its plan card) and of a queued one.
@@ -461,7 +460,6 @@ def test_the_tab_gives_the_waiting_row_the_note_and_plans_again_when_the_cards_c
     assert 'vram_note: v.vram_note || null' in js                   # planFromScales keeps the service's key
 
 
-# --- Small cards, round 3: a waiting image's other notes stay readable beside the time warning ---------------------------
 # The caption draws the first of a waiting image's notes, and the warning comes first (F.inputNotes). 5.0.1 draws the
 # lighter-setting note first on such an image, so the caption now keeps every note after the warning on the same line (the
 # whole line shows on hover when it is cut), and a row without the warning is drawn as before.

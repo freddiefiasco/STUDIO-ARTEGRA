@@ -26,6 +26,13 @@ PKG = 'cu_proof_classic'
 NODE_DEFS = ('_mask_union_np', 'ClaudeV4Finish', 'shadow_toe_u8', 'ClaudeShadowToe', 'ClaudeProtectGate')
 FINISH_KEYS = ('smooth_lo', 'smooth_hi', 'protect_dilate', 'protect_feather', 'islands', 'chroma_clamp', 'quantize_8bit',
                'keep_blacks', 'clamp', 'lf', 'glow', 'fin_b0_hi', 'island_after_lf')
+# v6's speed port F1 adds ClaudeV4Finish `threads` (0 = 5.0.1's code path). The oracle never passes it: F1 is a second
+# implementation of the finish and never its oracle, so the oracle always runs 5.0.1's.
+SPEED_ONLY_KEYS = ('threads',)
+# v6's Halo Reduction (beta) on the classic executor adds ClaudeV4Finish `dehalo` (with the IMAGE `anchor`) and
+# `anchor_factor` ('off' = 5.0.1's code path; node_pack/claude_creative/v4finish_halo.py). The oracle never passes them: it
+# is 5.0.1's finish; a run with the option on is replayed by the node itself (tests/worker/test_halo_classic.py).
+HALO_ONLY_KEYS = ('dehalo', 'anchor_factor')
 
 
 IMAGE_TYPES = ('IMAGE', 'MASK')
@@ -60,7 +67,7 @@ def pack_finish_keys(app):
 def finish_keys_problems(app):
     """Differences between FINISH_KEYS (the values the oracle finish passes on) and the classic pack's own non-image inputs
     of ClaudeV4Finish (empty when equal). A missing key would drop an input on the oracle's side without a trace."""
-    have, want = set(FINISH_KEYS), set(pack_finish_keys(app))
+    have, want = set(FINISH_KEYS), set(pack_finish_keys(app)) - set(SPEED_ONLY_KEYS) - set(HALO_ONLY_KEYS)
     return ([f'the classic finish takes {k!r}, which FINISH_KEYS lacks' for k in sorted(want - have)]
             + [f'FINISH_KEYS names {k!r}, which the classic finish does not take' for k in sorted(have - want)])
 

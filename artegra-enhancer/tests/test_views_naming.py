@@ -25,7 +25,7 @@ CAP = 59.0
 def proven():
     # 8x of 3500 x 2188 is a 490 MP pass, over the 300 MP whole finish: plan it with the banded finish counted, as the
     # planner's own tests do (contract finish_tier, build wave 2; the shipped default stays off until the start-up probe).
-    # Wave-3 merge: the refit refuses 8x of 3500 x 2188 on a 64 GB PC (TARGET-FIT.md), so the Large-image cases below plan
+    # Wave-3 merge: the refit refuses 8x of 3500 x 2188 on a 64 GB PC, so the Large-image cases below plan
     # 6x of 2800 x 3500 (16,800 x 21,000 px, a 353 MP pass), which the refit admits there and the Classic engine cannot make
     with mock.patch.dict(banded_plan.BANDED_PROVEN_MP, PROVEN),             mock.patch.object(banded_plan, 'BXF_AVAILABLE', True, create=True):
         yield

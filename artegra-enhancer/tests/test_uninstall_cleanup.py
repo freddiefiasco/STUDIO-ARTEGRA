@@ -17,6 +17,8 @@ SOURCE = json.loads((ROOT / "runtime" / "source-manifest.json").read_text(encodi
 # The pinned engine source's empty files (git's empty blob), so the tests can lay them down byte for byte.
 EMPTY_SOURCE = sorted(k for k, v in SOURCE.items() if v["blob"] == "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391")
 PLACEHOLDER = "output/_output_images_will_be_put_here"
+# The uninstaller's second option: its label says that the app keeps copies of the images a person added.
+SETTINGS_LABEL = "Also remove settings, logs and the app's copies of your images"
 
 
 @pytest.fixture(autouse=True)
@@ -36,7 +38,7 @@ def fill_state(state):
     (state / "run" / "host.json").write_text("{}")
     (state / "notify" / "toast-1-2-3.txt").write_text("x")
     (state / "media" / "m0123456789ab").mkdir(parents=True)
-    for name in ("source.png", "thumb.jpg", "proxy.jpg"):
+    for name in ("source.png", "alpha.png", "exif.bin", "thumb.jpg", "proxy.jpg", "media.json"):
         (state / "media" / "m0123456789ab" / name).write_bytes(b"app copy")
     (state / "media" / "results" / "j0123456789ab_i001").mkdir(parents=True)
     (state / "media" / "results" / "j0123456789ab_i001" / "view.jpg").write_bytes(b"app view")
@@ -615,7 +617,7 @@ def test_every_action_is_logged(tmp_path):
 def test_the_installer_runs_the_clean_up_only_as_chosen():
     text = (ROOT / "installer" / "ArtegraEnhancer.iss").read_text(encoding="utf-8")
     assert "FilesBox.Checked := False;" in text and "SettingsBox.Checked := False;" in text
-    assert "Also remove downloaded enhancement files (" in text and "'Also remove settings and logs'" in text
+    assert "Also remove downloaded enhancement files (" in text and "'" + SETTINGS_LABEL.replace("'", "''") + "'" in text
     assert "RemoveFiles := HasParam('/REMOVEFILES=1');" in text and "RemoveSettings := HasParam('/REMOVESETTINGS=1');" in text
     usuninstall = text.index("CurUninstallStep = usUninstall")
     assert text.index("--uninstall-cleanup --state", usuninstall) > usuninstall
@@ -623,3 +625,44 @@ def test_the_installer_runs_the_clean_up_only_as_chosen():
     assert mutex < text.index("--quit-running --state", mutex) < usuninstall
     initialize = text[text.index("function InitializeUninstall()"):text.index("procedure CurUninstallStepChanged")]
     assert "Exec(" not in initialize and "MsgBox(" not in initialize       # nothing happens before the person confirms
+
+
+def test_a_plain_uninstall_keeps_the_apps_copies_of_images_and_the_settings_option_removes_them(tmp_path):
+    """what PRIVACY.md and INSTALL.md say. Each added image has a full copy, its EXIF (location included) and
+    previews in the state folder; both options are off by default, so a plain uninstall keeps them (docs/DECISIONS.md);
+    the settings option removes them."""
+    root, data, pictures = make_install(tmp_path)
+    copy = root / "production" / "media" / "m0123456789ab"
+    assert run(root) == 0
+    assert (copy / "source.png").is_file() and (copy / "exif.bin").is_file()
+    assert run(root, "--remove-settings") == 0
+    assert not copy.exists() and not (root / "production" / "media").exists()
+    assert (pictures / "result_cu2x.png").is_file()
+
+
+def test_the_settings_option_removes_the_record_of_a_moved_output_folder(tmp_path):
+    # setup writes output-moved.json when it moves an output folder that can't be used (host/installation.py)
+    root, data, pictures = make_install(tmp_path)
+    (root / "production" / "output-moved.json").write_text("{}")
+    assert run(root, "--remove-settings") == 0
+    assert not (root / "production").exists()
+
+
+def _iss_label():
+    text = (ROOT / "installer" / "ArtegraEnhancer.iss").read_text(encoding="utf-8")
+    return re.search(r"SettingsBox\.Caption := '((?:[^']|'')*)';", text).group(1).replace("''", "'")
+
+
+def test_the_privacy_page_and_the_guides_name_the_copies_the_uninstaller_keeps():
+    """the uninstaller's label, the privacy page, the install guide, the FAQ and the strings list say the same
+    thing: the app keeps copies of the images you add, with their EXIF, until you remove them."""
+    assert _iss_label() == SETTINGS_LABEL
+    privacy = (ROOT / "PRIVACY.md").read_text(encoding="utf-8")
+    keeps = privacy[privacy.index("## What the app keeps on your computer"):privacy.index("## Support details")]
+    for words in ("copy of every image you add", "EXIF", "location", "**" + SETTINGS_LABEL + "**"):
+        assert words in keeps, words
+    assert "**Also remove settings and logs**" not in privacy
+    install = (ROOT / "INSTALL.md").read_text(encoding="utf-8")
+    assert "**" + SETTINGS_LABEL + ".**" in install and "copies" in install[install.index("## Uninstall"):]
+    assert "copies of the images you added" in (ROOT / "docs" / "FAQ.md").read_text(encoding="utf-8")
+    assert SETTINGS_LABEL in (ROOT / "docs" / "STRINGS.md").read_text(encoding="utf-8")

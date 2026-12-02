@@ -174,13 +174,15 @@ class MatchEarlier(PortBase):
         self.assertEqual((sp['speed_stack'], sp['match_earlier'], sp['eta_factor'], sp['pag_fuse'], sp['batch_windows'],
                           sp['fp16_acc_scoped'], sp['noise_prefetch'], sp['window_split']),
                          (True, False, 0.7, True, 2, True, True, False))
+        # Turbo is offered, with its own factor beside the others, which are as they were
+        self.assertEqual(sp['factors'].pop('turbo'), 0.244)
         self.assertEqual(sp['factors'], {'standard': 0.7, 'match_earlier': 0.947, 'fast': None, 'faster': None})
         code, p, _ = self.svc.post('/api/plan', {'width': 2048, 'height': 2048, 'scale': 2})
         self.assertEqual(code, 200, p)
         m = planner.plan(2048, 2048, 2).minutes
         self.assertEqual(p['minutes'], m)
-
-        self.assertEqual(p['finish'], {'match_earlier': False, 'standard': {'minutes': round(m * 0.7, 1), 'factor': 0.7},
+        from tests.service.helpers import without_turbo          # Turbo's own keys beside these
+        self.assertEqual(without_turbo(p['finish']), {'match_earlier': False, 'standard': {'minutes': round(m * 0.7, 1), 'factor': 0.7},
                                        'fast': None, 'fast_refusal': {'reason': 'pending_proof', 'message': 'Bolt is not available. Choose Redux.'},
                                        'single': {'standard': {'minutes': round(m * 0.7, 1), 'factor': 0.7, 'cards': 1},
                                                   'fast': None}})
@@ -200,7 +202,7 @@ class MatchEarlier(PortBase):
         self.assertEqual((sp['speed_stack'], sp['match_earlier'], sp['eta_factor'], sp['pag_fuse'], sp['batch_windows'],
                           sp['fp16_acc_scoped'], sp['noise_prefetch']), (False, True, 0.947, False, 1, False, True))
         code, p, _ = self.svc.post('/api/plan', {'width': 2048, 'height': 2048, 'scale': 2, 'mode': 'standard'})
-        self.assertEqual(p['finish'], {'match_earlier': True, 'standard': {'minutes': round(m * 0.947, 1), 'factor': 0.947},
+        self.assertEqual(without_turbo(p['finish']), {'match_earlier': True, 'standard': {'minutes': round(m * 0.947, 1), 'factor': 0.947},
                                        'fast': None, 'fast_refusal': {'reason': 'pending_proof', 'message': 'Bolt is not available. Choose Redux.'},
                                        'single': {'standard': {'minutes': round(m * 0.947, 1), 'factor': 0.947, 'cards': 1},
                                                   'fast': None}})
@@ -338,19 +340,23 @@ class ModeWithoutARecipe(PortBase):
         self.assertEqual(h['engine']['fast'], {'available': False, 'reason': 'pending_proof',
                                                'message': 'Bolt is not in this version.',
                                                'recipe': 'H8-e8-s25-c5-p3-k+so16+stk', 'version': '1', 'factor': None,
-                                               'factors': None, 'split': False, 'looks': ['Light', 'Default'], 'max_factor': 2})
+                                               'factors': None, 'split': False, 'looks': ['Light', 'Default'], 'max_factor': 2,
+                                               'max_mp': 9.4})      # Bolt's size figure for the window
         self.assertFalse(h['features']['fast'])
         code, c, _ = self.svc.get('/api/controls')
-        self.assertEqual([m['key'] for m in c['modes']], ['standard', 'fast'])
+        self.assertEqual([m['key'] for m in c['modes']], ['standard', 'fast', 'turbo'])       # Turbo offered
         self.assertEqual(c['modes'][1]['text'], 'Quicker, with a slightly different look. Use Redux for finals.')
         mids = self.inputs(2)
         code, e, _ = self.svc.post('/api/jobs', {'client_request_id': '0' * 32, 'media_ids': mids, 'settings': {'mode': 'fast'}})
         self.assertEqual(code, 400, e)
         err = e.get('error', e)
         self.assertEqual((err['code'], err['message']), ('fast_unavailable', 'Bolt is not available. Choose Redux.'))
+        # Turbo is offered. It builds on Bolt's installed recipe, not on Bolt being offered, so
+        # with Bolt held back here a request for it is taken; a build without the ruling refuses it in its own words
+        # (tests/test_v6_turbo.py, Off)
         code, e, _ = self.svc.post('/api/jobs', {'client_request_id': '1' * 32, 'media_ids': mids, 'settings': {'mode': 'turbo'}})
-        self.assertEqual((code, e.get('error', e)['code'], e.get('error', e)['message']),
-                         (400, 'bad_settings', 'Choose a mode: Redux or Bolt.'))
+        self.assertLess(code, 300, e)
+        self.assertEqual(e['effective']['mode'], 'turbo')
         code, e, _ = self.svc.post('/api/plan', {'width': 1024, 'height': 768, 'scale': 2, 'mode': 'fast'})
         self.assertEqual((code, e.get('error', e)['code']), (400, 'fast_unavailable'))
         code, e, _ = self.svc.post('/api/plan', {'width': 1024, 'height': 768, 'scale': 2, 'mode': 'quick'})
@@ -405,7 +411,7 @@ class ModeWithTheStandIn(PortBase):
 
         self.assertEqual(h['engine']['fast'], {'available': True, 'reason': None, 'message': None, 'recipe': 'test-fast',
                                                'version': '0', 'factor': 0.3, 'factors': {'first_stage': 0.3}, 'split': False,
-                                               'looks': ['Light', 'Default'], 'max_factor': 2})
+                                               'looks': ['Light', 'Default'], 'max_factor': 2, 'max_mp': 9.4})
         self.assertTrue(h['features']['fast'])
         self.assertEqual(h['engine']['speed']['factors']['fast'], 0.3)
 
@@ -438,7 +444,8 @@ class ModeWithTheStandIn(PortBase):
 
         code, p, _ = self.svc.post('/api/plan', {'width': 2048, 'height': 2048, 'scale': 2, 'mode': 'fast'})
         m = planner.plan(2048, 2048, 2).minutes
-        self.assertEqual(p['finish'], {'match_earlier': False, 'standard': {'minutes': round(m * 0.7, 1), 'factor': 0.7},
+        from tests.service.helpers import without_turbo
+        self.assertEqual(without_turbo(p['finish']), {'match_earlier': False, 'standard': {'minutes': round(m * 0.7, 1), 'factor': 0.7},
                                        'fast': {'minutes': round(m * 0.3, 1), 'factor': 0.3}, 'fast_refusal': None,
                                        'single': {'standard': {'minutes': round(m * 0.7, 1), 'factor': 0.7, 'cards': 1},
                                                   'fast': {'minutes': round(m * 0.3, 1), 'factor': 0.3, 'cards': 1}}})

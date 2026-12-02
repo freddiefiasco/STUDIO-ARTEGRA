@@ -1,4 +1,4 @@
-"""The secret scans: the file export, and with --history every commit of every branch and tag (QA1-04)."""
+"""The secret scans: the file export, and with --history every commit of every branch and tag."""
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -37,3 +37,28 @@ def test_a_finding_fails_the_run_and_its_value_is_never_printed(capsys):
     assert "a: passed" in out and "b (history): FAILED" in out
     assert fake not in out
     assert run.call_args_list[1].kwargs["cwd"] == Path(".")
+
+
+def test_the_gitleaks_exceptions_are_the_same_in_both_settings_files_and_narrow():
+    """The file scan reads artegra-enhancer/.gitleaks.toml, the history scan the repository root's: they carry the same
+    exceptions. The accessible-name one (v6 boards) passes only a plain image file name given as an accessible name."""
+    import re
+    import tomllib
+    here = tomllib.loads((ROOT / ".gitleaks.toml").read_text(encoding="utf-8"))
+    top = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], cwd=ROOT, text=True).strip())
+    assert tomllib.loads((top / ".gitleaks.toml").read_text(encoding="utf-8")) == here
+    assert here["extend"] == {"useDefault": True}
+    assert all(a["targetRules"] == ["generic-api-key"] for a in here["allowlists"])
+    # v6 with 5.0.2: the accessible-name exception (no paths) and 5.0.2's blind-kit labels (one file only, its paths)
+    (named,) = [a for a in here["allowlists"] if "regexes" in a and "paths" not in a]
+    (kit,) = [a for a in here["allowlists"] if "regexes" in a and "paths" in a]
+    assert kit["paths"] == ["(?:^|/)tools/proof/pairs[.]py$"] and kit["condition"] == "AND"
+    assert named["regexTarget"] == "match" and "paths" not in named
+    (pattern,) = named["regexes"]
+    passes = lambda text: re.search(pattern, text) is not None
+    # The key-like values are built here, so this file holds none for the scanners to find.
+    value = "".join(("Zk3P9q", "Lw2XvB", "7mT4rN", "8sQ1"))
+    assert passes('accessibleName: "Sample05_View-01_REV-D.jpg"')
+    assert not passes(f'accessibleName: "{value}"')
+    assert not passes(f'apiKey: "{value}.jpg"')
+    assert not passes(f'accessibleName: "token={value}/x.jpg"')

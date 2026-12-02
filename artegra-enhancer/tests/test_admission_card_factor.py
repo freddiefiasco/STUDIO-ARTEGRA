@@ -1,4 +1,4 @@
-"""Card-factor deadlines (engine design ENGINE-DESIGN.md 8.1 and 8.3; B14): no smaller card is killed by a deadline built for
+"""Card-factor deadlines (engine design 8.1 and 8.3; B14): no smaller card is killed by a deadline built for
 an RTX 5090, and a 5090 keeps 5.0.1's deadlines to the second. In-process only (Runner with SimpleNamespace stubs; no
 service process, no port). Sizes only."""
 import json
@@ -220,7 +220,7 @@ class RunnerUse(unittest.TestCase):
 
 
 class TheRunStageHunkForTheMergeRole(unittest.TestCase):
-    """The classic deadline line inside Runner._run_stage is the registered G0c hunk: the merge role replaces it (adds file,
+    """
     run_stage_hunk). This builds the replacement in memory, never on disk, and checks the guard's diff would have exactly
     the two registered hunks, and that the new line compiles where it stands."""
     BEFORE = "            deadline = self.deadline_override or (3 * st['minutes'] + 10) * 60\n"

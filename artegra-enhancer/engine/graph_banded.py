@@ -23,7 +23,7 @@ Build wave 2 (5.0.2):
 
 Build wave 3: a plan's capped Brownian cache reaches the fork only on schedules gate G7 compared (G7_SCHEDULES).
 
-Halo Reduction (beta) (HANDOVER-ENGINE-CORE.md 13a): a plan made with the job's option carries the constant halo_fix 'edge3f'
+Halo Reduction (beta): a plan made with the job's option carries the constant halo_fix 'edge3f'
 (engine/banded_plan.py; None otherwise). Its LAST stage's finish node takes 'dehalo' and, for a later pass, the anchor plane
 (a CUPlaneInput of the original at the pass input's frame) and 'anchor_factor', appended after the finish inputs; the service
 passes them (service/banded_runner.halo_of). Every other stage, and every graph of a plan without the option, is the graph

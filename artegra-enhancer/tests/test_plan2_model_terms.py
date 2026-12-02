@@ -77,7 +77,6 @@ class MemoryTerms(unittest.TestCase):
                     self.assertAlmostEqual(pk['phases_up'][ph] - off['phases_up'][ph], want - B.SERVICE_GB)
 
     def test_cannys_private_row_band_working_set(self):
-        # gpu-nodes check G4: +1.85 / +1.93 / +1.95 GiB peak commit at a 32,000 px u8 canvas, 2,100 / 4,200 / 8,400 rows (CPU)
         for rows, got in ((2100, 1.85), (4200, 1.93), (8400, 1.95)):
             st = {'padded_size': (16000, rows // 2), 'render_size': (32000, rows), 'output_size': (32000, rows), 'factor': 2.0,
                   'supersample': 1.0}
@@ -195,7 +194,7 @@ class TallImages(unittest.TestCase):
 
 class PinnedFigures(unittest.TestCase):
     """The figures the planner gives the target rows now (tests/fixtures/plan2_sizing.json, written by the plan package's
-    wp/3-plan/sizing.py), under the tests' override and the fail-closed default: each admitted row's splits, fresh engines,
+    sizing script), under the tests' override and the fail-closed default: each admitted row's splits, fresh engines,
     upper and expected figures and minutes, each refused row's reason. With node tables: tests/test_plan3_sizing.py."""
 
     def test_the_pinned_figures(self):

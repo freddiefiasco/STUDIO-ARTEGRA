@@ -1,5 +1,5 @@
 """The Large-image engine's planner (engine/banded_plan.py; engine design sections 2.1, 2.8, 3.1, 6): which plans it takes,
-its registered memory model (gate G9: the design's sizing, design-2-evidence/plan_final2.py, reproduced to 0.1 GiB), the
+its registered memory model (gate G9: the design's sizing, reproduced to 0.1 GiB), the
 worker-restart split of the finish (L3r), and the refusals. Sizes only.
 
 Build wave 2: these are the banded exact finish's figures, so this module sets banded_plan.BXF_AVAILABLE = True for its own
@@ -29,7 +29,7 @@ def setUpModule():
 def tearDownModule():
     _BXF.stop()
 
-# plan_final2-output.txt, "Revised: L1 + L2 + L3r, 4 B/Rpx, Brownian cache uncapped (until G7 passes)":
+# "Revised: L1 + L2 + L3r, 4 B/Rpx, Brownian cache uncapped (until G7 passes)":
 # (w, h, factor, machine): (expected GiB, its phase, upper GiB, its phase, VRAM GiB, split per stage, ships on the upper bound)
 SIZING = {
     (3500, 2188, 4, 'pc64'): (36.8, 'finish', 41.2, 'finish', 16.0, '--', True),
@@ -65,7 +65,7 @@ def raw_stages(w, h, factor):
 
 
 def design(st, mc, split, capped=False):
-    """The design's registered model (plan_final2.py): the banded exact finish, without the wave-2 terms."""
+    """The design's registered model: the banded exact finish, without the wave-2 terms."""
     return B.stage_peaks(st, mc, split, brownian_capped=capped, tier='bxf', terms=False)
 
 
@@ -144,7 +144,7 @@ class WhichPlansItTakes(unittest.TestCase):
             p = planner.plan(3500, 2188, 4, ram_cap_gb=59.0)          # 5.0.1 refuses for memory on 64 GB
             self.assertEqual(p.engine, 'banded')
             self.assertEqual([(s.factor, s.supersample) for s in p.stages], [(2.0, 2.0), (2.0, 1.0)])
-            self.assertEqual(planner.plan(3500, 2188, 4, ram_cap_gb=122.2).engine, 'classic')   # the workstation runs it
+            self.assertEqual(planner.plan(3500, 2188, 4, ram_cap_gb=122.2).engine, 'classic')
             self.assertEqual(planner.plan(2048, 2048, 2, ram_cap_gb=59.0).engine, 'classic')
             self.assertEqual(planner.plan(3500, 2188, 8, ram_cap_gb=122.2).engine, 'banded')  # 28,000 px, over 16,384
             self.assertFalse(planner.plan(3500, 2188, 8, ram_cap_gb=59.0).ok)                  # neither fits a 64 GB PC
@@ -187,7 +187,7 @@ class WhichPlansItTakes(unittest.TestCase):
 
     def test_the_switches_that_would_move_classic_plans_are_off(self):
         self.assertFalse(B.UNLIGHTEN)
-        self.assertFalse(B.MAX_SAID_BES_TAKES_CAPPED)
+        self.assertFalse(B.BES_TAKES_CAPPED)
         self.assertFalse(B.OFFER_AFTER_OOM)
         self.assertFalse(B.BOLT_BANDED)
 

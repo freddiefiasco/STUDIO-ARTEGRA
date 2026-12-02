@@ -2,14 +2,13 @@
 differing values for it, on the same libraries and CPU class, and only on the band geometry G1 measured; every other op, and
 every pass outside that geometry, runs as the classic call, whole, on mapped planes (T7).
 
-The tables (engine/bxf/g1_table.py TABLES, written by tools/gate_g1.py: one per environment G1 measured, such as this
-workstation on two runtimes and each render node's runtime) each record the environment they were measured in. load() applies
+The tables (engine/bxf/g1_table.py TABLES, written by tools/gate_g1.py: one per environment G1 measured, such as the 128 GB PC
+on two runtimes and each test PC's runtime) each record the environment they were measured in. load() applies
 the one whose environment is exactly the running one: torch, numpy and scipy versions, the CPU capability torch and numpy
 dispatch on, and the processor. A local table (engine/bxf/selfprobe.py, gate G1u, run on the person's own CPU) applies the same
 way: alone where no committed table matches, or on top of the matching one, where every op it measured differing reads whole.
 Anywhere else, and for any op a table does not name, the verdict is 'whole'.
 
-Band-invariance is never assumed beyond what G1 measured (bxf-chk-1). Libraries choose their kernels by size: torch's conv2d,
 for one, takes oneDNN only for an input of more than 20,480 elements and its native loop below, and the two sum differently, so
 a banded conv on a small band can differ from the whole call although it is exact on every larger band. Each banded op
 therefore carries its measured domain, and a lookup names the pass's geometry (a Geometry):

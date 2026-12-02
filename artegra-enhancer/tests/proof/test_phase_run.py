@@ -345,7 +345,6 @@ class PhaseRun(unittest.TestCase):
             self.assertNotEqual(side['run']['stages'][0]['graph_sha256'],
                                 harness.graph_sha(harness.classic_graph(SMALL[0])[0]))
 
-    # --- the split finish (L3r) at the workstation's cap ---------------------------------------------------------------
 
     def test_a_split_stage_runs_part_b_on_a_fresh_worker(self):
         plan = harness.forced_plan(SMALL, 122.2)
@@ -377,7 +376,7 @@ class PhaseRun(unittest.TestCase):
         self.check_split_fresh_chain(rep)
 
     def check_split_fresh_chain(self, rep):
-        """Build wave 4: CHAIN at the workstation's cap splits both stages and its second sets fresh_worker, so the second
+        """
         pass restarts before A (the worker that ran part B of the first has run a prompt) and before B."""
         plan = harness.forced_plan(CHAIN, 122.2)
         self.assertEqual([(s.split_finish, s.fresh_worker) for s in plan.stages], [(True, False), (True, True)])   # premise

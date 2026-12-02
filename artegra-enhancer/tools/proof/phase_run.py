@@ -15,11 +15,9 @@ launcher(executor, run_dir) starts a fresh worker and returns an engine object w
 comfy_launcher() makes one for a real ComfyUI worker (the product's command plus the proof packs; tools/proof/harness.py).
 The oracle finish and the derived gate run in a fresh process of `python` (the worker runtime's interpreter: torch, scipy).
 
-A Large-image stage whose forced plan splits its finish (L3r, the stage's split_finish: every stage at the workstation's cap)
 runs as the service runs it: prompt A (ending in CUPlaneCheckpoint) on the current worker, then that worker is stopped and a
 fresh one is launched (run dir <work>/bes/restart<n>) for prompt B (CUPlaneInput of A's planes and the finish), and the fresh
 worker carries on into the next stage. A Large-image stage whose plan sets fresh_worker (every pass after the first since
-plan-chk3-2; contracts.restart) starts in a fresh worker too (run dir <work>/bes/restart<n>) when the current one has run a
 prompt, as the service restarts its engine before such a pass: the previous pass's finish retention is not carried into a
 pass whose bound counts none (registration.worker_layout; build wave 4). The report lists every worker with the (stage,
 part) segments it ran and its own Job peak (runs[executor]['workers']); the memory mark holds the segments to the plan's
@@ -264,7 +262,6 @@ FRESH_NOT_STOPPED = ('the worker of the previous pass did not stop, so pass {k} 
 def _run_executor(ex, name, stages, plan, rd, launcher, source_u8, options, timeout_s, base_params=None):
     """One executor's run of the pair's stages, in order, each stage feeding the next. A BES stage runs as the service runs
     it (service/banded_runner.run_stage, contracts.restart; registration.worker_layout): a stage whose plan sets
-    fresh_worker (every pass after the first since plan-chk3-2) starts in a fresh worker when the current one has run a
     prompt (its log and Job peak read, then it is stopped; a worker that does not stop fails the stage in plain words and
     the chain stops), with the stage's inputs prepared in the new worker's input folder; a fresh worker needs no restart.
     A stage whose plan splits its finish (L3r) runs prompt A on the current worker; that worker is stopped; a fresh worker
@@ -388,7 +385,7 @@ def base_params(seed=None):
 
 def run_side(name, stages, cap, source_u8, work, launcher, executor, options='base', seed=None,
              prompt_timeout_s=6 * 3600, store=True):
-    """One executor's run of a pair, kept for a later comparison (compare_runs): for the workstation's rows, where the
+    """
     classic reference (W1c, W2c) and the Large-image run (W1b, W2b) run hours apart, and for a classic seed-B run (W1s,
     W2s). Each stage's every intermediate is dumped as in run_pair. Returns the side record (JSON-able); with store, also
     written to <work>/<executor>/side.json. Nothing is retried; a failure is a result."""

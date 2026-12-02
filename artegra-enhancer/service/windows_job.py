@@ -433,7 +433,7 @@ class WindowsJobProcess:
         """Kill the whole tree and close the handles; idempotent and safe from several threads at once (the second caller
         waits for the first and gets the same cleanup record).
 
-        5.0.2 (eng:check CHK-3, W4S-F1): the cleanup record is written in every case, also when the close raises (the error
+        5.0.2 (eng:check): the cleanup record is written in every case, also when the close raises (the error
         is raised again after it), so a later close returns what this one did instead of a record that knows nothing.
         It says whether the Job handle was closed: job_handle 'closed' (CloseHandle(job) succeeded: the Job is
         kill-on-close and the handle is never inherited or shared, so every process in it ends with it), 'close_failed'

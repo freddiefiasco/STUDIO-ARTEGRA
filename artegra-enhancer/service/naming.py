@@ -1,9 +1,18 @@
 """The names people read for the two modes. The API, stored jobs, settings and graphs keep the ids "standard" and
 "fast": Redux is the API mode "standard" and Bolt is "fast"."""
 
-MODE_LABELS = {'standard': 'Redux', 'fast': 'Bolt'}
-MODE_TEXT = {'standard': '', 'fast': 'Quicker, with a slightly different look. Use Redux for finals.'}
+MODE_LABELS = {'standard': 'Redux', 'fast': 'Bolt', 'turbo': 'Turbo'}
+MODE_TEXT = {'standard': '', 'fast': 'Quicker, with a slightly different look. Use Redux for finals.',
+             # v6 Turbo's job line; the API id stays "turbo"
+             'turbo': 'Drafts and large batches. Fastest; small texture and colour differences.'}
 CHOOSE_MODE = 'Choose a mode: Redux or Bolt.'
+CHOOSE_MODE_TURBO = 'Choose a mode: Redux, Bolt or Turbo.'
+
+
+def choose_mode():
+    """The sentence for a mode the service does not know: Turbo is named only while it is offered (its switch on)."""
+    from service import engine_options
+    return CHOOSE_MODE_TURBO if engine_options.turbo_proven() else CHOOSE_MODE
 
 
 def mode_label(mode):

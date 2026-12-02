@@ -1,4 +1,4 @@
-"""5.0.2 build wave 3, the finish record against the plan and the sidecar (BUILD-WAVE-3 service item 4; contracts.g1u): after
+"""5.0.2 build wave 3, the finish record against the plan and the sidecar (contracts.g1u): after
 each Large-image stage the finish record's whole passes (the UI planes' or the output plane header's 'finish') are compared
 with the stage's bxf_whole_passes; a local pass run whole that the plan did not count is a warning event bxf_whole_mismatch
 with both lists, in the timings and the sidecar (the image is not failed). The sidecar gains engine.cpu_capability,

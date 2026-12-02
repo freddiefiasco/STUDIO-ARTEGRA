@@ -1,5 +1,5 @@
 """SAM 3.1 text-prompt detection with the masks of ComfyUI's SAM3_Detect, in a fraction of its graphics memory (Artegra
-Enhancer 5.0.2; Max, 20 Nov 2026: "Fold into 5.0.2").
+Enhancer 5.0.2).
 
 ComfyUI's SAM3_Detect (comfy_extras/nodes_sam3.py, ComfyUI 0.42.4) asks the detector for every query mask upsampled to the
 whole input on the card (comfy/ldm/sam3/detector.py, SAM3Detector.forward with orig_size: F.interpolate of the

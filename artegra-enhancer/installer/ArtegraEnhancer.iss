@@ -1,12 +1,12 @@
-; Guided per-user installation of Artegra Enhancer (Beta), including verified Redux and Bolt AI files, and its uninstaller.
+; Guided per-user installation of Artegra Enhancer (Beta), including verified Redux, Bolt and Turbo AI files, and its uninstaller.
 #ifndef AppVersion
-  #define AppVersion "5.0.2-beta.2"
+  #define AppVersion "6.0.0-beta.1"
 #endif
 #ifndef FileVersion
-  #define FileVersion "5.0.2b2"
+  #define FileVersion "6.0.0b1"
 #endif
 #ifndef VersionInfo
-  #define VersionInfo "5.0.2.102"
+  #define VersionInfo "6.0.0.101"
 #endif
 #ifndef SourceDir
   #define SourceDir "..\dist\ArtegraEnhancer"
@@ -52,7 +52,7 @@ CloseApplications=yes
 RestartApplications=no
 [Messages]
 WelcomeLabel1=Welcome to Artegra Enhancer (Beta)
-WelcomeLabel2=Enhance your images on your own computer.%n%nSetup installs the app and prepares everything needed for Redux and Bolt enhancement. Keep an internet connection available and allow about 40 GB of free space.%n%nYou can keep the recommended settings. Setup takes care of the rest.
+WelcomeLabel2=Enhance your images on your own computer.%n%nSetup installs the app and prepares everything needed for Redux, Bolt and Turbo enhancement. Keep an internet connection available and allow about 40 GB of free space.%n%nYou can keep the recommended settings. Setup takes care of the rest.
 LicenseLabel=Read the software and model terms before you continue.
 LicenseAccepted=I accept the software and model terms
 LicenseNotAccepted=I do not accept the terms
@@ -68,6 +68,15 @@ Name: desktopicon; Description: "Create a desktop shortcut"; GroupDescription: "
 Source: "{#SourceDir}\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 [InstallDelete]
 Type: files; Name: "{app}\SetupRuntime.exe"
+; The app's code folders are replaced whole, so no file an earlier or later version left stays beside this one's
+; (5.0.x installed over v6 kept v6's extra node-pack files, and its manifest check then stopped the engine for good;
+; Repair cannot fix that). Only what [Files] ships again is removed: models, settings and the runtime setup makes live
+; elsewhere or are set up again.
+Type: filesandordirs; Name: "{app}\node_pack"
+Type: filesandordirs; Name: "{app}\engine"
+Type: filesandordirs; Name: "{app}\service"
+Type: filesandordirs; Name: "{app}\host"
+Type: filesandordirs; Name: "{app}\ui"
 ; The alpha's shortcuts, by their exact names, so an upgrade leaves no stale ones.
 Type: files; Name: "{userprograms}\Artegra Enhancer\Artegra Enhancer.lnk"
 Type: files; Name: "{userprograms}\Artegra Enhancer\Uninstall Artegra Enhancer.lnk"
@@ -152,7 +161,7 @@ end;
 
 function UpdateReadyMemo(Space, NewLine, MemoUserInfoInfo, MemoDirInfo, MemoTypeInfo, MemoComponentsInfo, MemoGroupInfo, MemoTasksInfo: String): String;
 begin
-  Result := 'Artegra Enhancer (Beta)' + NewLine + Space + 'Redux and Bolt enhancement' + NewLine + NewLine +
+  Result := 'Artegra Enhancer (Beta)' + NewLine + Space + 'Redux, Bolt and Turbo enhancement' + NewLine + NewLine +
     'AI files' + NewLine + Space + StoragePage.Values[0] + NewLine + NewLine +
     'Setup downloads and checks the required files automatically.' + NewLine +
     'Downloads resume if your connection is interrupted.';
@@ -357,7 +366,8 @@ begin
     SettingsBox.Top := ScaleY(84);
     SettingsBox.Width := Form.ClientWidth - ScaleX(32);
     SettingsBox.Height := ScaleY(20);
-    SettingsBox.Caption := 'Also remove settings and logs';
+    // The app keeps a copy of every image added to the list (with its EXIF) until this option removes it.
+    SettingsBox.Caption := 'Also remove settings, logs and the app''s copies of your images';
     SettingsBox.Checked := False;
     ContinueButton := TNewButton.Create(Form);
     ContinueButton.Parent := Form;

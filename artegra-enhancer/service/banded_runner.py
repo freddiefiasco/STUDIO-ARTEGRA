@@ -12,10 +12,10 @@ A stage:
 4. validates the output plane's header, size and hash without decoding it, and renames it stage{k}.u8.
 The result file is written from the last plane by the streamed writers (service/plane_io.py); the viewer keeps the plane.
 
-Halo Reduction (beta) (HANDOVER-ENGINE-CORE.md 13a): on a plan made with the job's option (plan constant halo_fix 'edge3f'),
-the LAST stage's finish runs round 2's clamp (halo_of); a later last stage first writes its anchor plane, the original input
+Halo Reduction (beta): on a plan made with the job's option (plan constant halo_fix 'edge3f'),
+the LAST stage's finish runs the clamp (halo_of); a later last stage first writes its anchor plane, the original input
 resampled to the stage input (Pillow's bilinear, banded) and reflect-padded as the stage input is (make_anchor: the bytes of
-round 2's images.halo_anchor), into the stage's plane folder, also when the stage resumes with prompt B. Its planes and the
+images.halo_anchor), into the stage's plane folder, also when the stage resumes with prompt B. Its planes and the
 anchor are counted in the stage's disk check and the physical-memory rule (engine/bxf/memory DEHALO_*)."""
 import json
 import math
@@ -36,11 +36,11 @@ from service import engine_options, images, memory_policy, plane_io
 PAD_BAND = 1152
 GIB = float(1 << 30)
 FINISH_ROWS_GB = 0.2            # a Large-image result's alpha and writer row buffers (part of the 1.2 GiB service term, 6.1)
-CLASSIC_FINISH_BPO = 13.0       # a classic result's service memory while it is written (ENGINE-FACTS 2.5: 12-13 B per output px)
+CLASSIC_FINISH_BPO = 13.0       # a classic result's service memory while it is written (12-13 B per output px)
 
 
 def finishing_gb(plan, fmt):
-    """The service memory (GiB) of an image writing its result (admission, ENGINE-DESIGN 2.10): a Large-image result's row
+    """The service memory (GiB) of an image writing its result (admission): a Large-image result's row
     buffers plus, for JPEG, the whole-image encode's transient (plane_io.jpeg_transient_bytes); a classic result's 13 B per
     output pixel."""
     W, H = (int(v) for v in plan.get('output_size') or (0, 0))
@@ -49,12 +49,10 @@ def finishing_gb(plan, fmt):
     return CLASSIC_FINISH_BPO * W * H / GIB
 
 
-# --- physical memory beside commit (A5; ENGINE-DESIGN 2.3 and 6; judge P5) ---------------------------------------------
 # A Large-image stage keeps its pixels in planes on the work disk. While RAM is free they sit in the file cache, which
 # Windows counts as available physical memory (GlobalMemoryStatusEx's ullAvailPhys includes the standby list), so a running
 # image's planes read as free. Admission therefore counts each Large-image image's planes itself, from the planes each phase
-# of each stage reads or writes (the plane contract, BUILD-WAVE-2 contracts.planes; engine/planes.py), in bytes per
-# padded-input (I), render (R) and output (O) pixel, at its worst phase (check S1: not only the phase that binds the stage's
+# of each stage reads or writes (the plane contract; engine/planes.py), in bytes per
 # commit, its binding_phase, whose planes can be far fewer):
 # - plan_planes_gb: the most planes any phase touches (the lone-image rule and the queue-time refusal);
 # - plan_worst_gb: the most commit and planes at one phase, 1.05 x the phase's registered upper bound (banded_plan.stage_peaks
@@ -74,7 +72,6 @@ def finishing_gb(plan, fmt):
 #             and a freed plane is never read or written again, so those bytes cost disk only: banded_plan.DISK_O,
 #             planes.live_bytes and disk_need count all 310 B, this rule counts the 130 B the finish still touches. It counts
 #             planes, not resident memory, which is elastic (about 250 B per px with memory free, about 80 under pressure).
-#             Ruled at the wave-3 merge over the finish package's 310, which counted the freed files too.
 # O is the stage's finish-plane pixels (banded_plan.finish_px: the padded output, never fewer than the output's), which the
 # init, creative, structure and scratch planes are sized by. No phase counts more than the stage's live planes
 # (planes.live_bytes, its disk figure) and the masks.
@@ -97,7 +94,6 @@ PHYS_WAIT_APPS = ('Waiting for memory: the {w:,} × {h:,} px result needs about 
                   'start, counting its Large-image work files. Close other memory-heavy apps.')
 PHYS_WAIT_OTHERS = ('Waiting for memory: another image is using the system memory (RAM) that the {w:,} × {h:,} px result '
                     'needs for its Large-image work files. It starts when that one finishes.')
-# 5.0.2 wave 3 (S3): a Classic engine image held beside a running Large-image image has no Large-image work files of its own
 PHYS_WAIT_OTHERS_CLASSIC = ("Waiting for memory: another image's Large-image work files are using the system memory (RAM) "
                             'that the {w:,} × {h:,} px result needs. It starts when that one finishes.')
 PHYS_REFUSED = ('The {w:,} × {h:,} px result needs about {gb:.0f} GB of free system memory (RAM) to start, counting its '
@@ -148,7 +144,6 @@ def _plan_field(plan, key, default=None):
 
 def plan_planes_gb(plan, masks=0):
     """GiB of the most planes any phase of any stage of a Large-image plan reads or writes (0.0 for a classic plan): not
-    only the phase that binds the stage's commit, whose planes can be far fewer (check S1: decode touches 13 R + 6 O, the
     finish 3 I + 130 O since the wave-3 merge, and the masks)."""
     if _plan_field(plan, 'engine', 'classic') != 'banded':
         return 0.0
@@ -201,7 +196,6 @@ def physical_refusal(plan, need_gb, planes_gb, total_gb):
         return None
     w, h = _size(plan)
     # the rule compares the need with total - PHYS_IDLE_GB, so the sentence states that figure, rounded down, beside the need
-    # rounded up: a refused image never reads as fitting (5.0.2 release copy review, eng:check-2 CHK2-2)
     return PHYS_REFUSED.format(w=w, h=h, gb=math.ceil(gb), free=int(math.floor(float(total_gb) - PHYS_IDLE_GB)),
                                total=float(total_gb))
 
@@ -215,7 +209,7 @@ def physical_problem(plan, need_gb, planes_gb, running, memory, worst_gb=None):
     - With nothing running: the free physical memory must hold this image's planes besides 5.0.1's lone-image share and
       the room for Windows.
     - With others running: every image's worst figure together must fit the computer's physical memory (two images at
-      once on the workstation only when both fit), and the free memory must hold this image's worst figure and the
+      once on the 128 GB PC only when both fit), and the free memory must hold this image's worst figure and the
       others' planes, which read as free (file cache) and are added back."""
     if not memory or memory.get('avail_phys_gb') is None:
         return None
@@ -277,9 +271,8 @@ def _frac(v):
 def run_stage(r, w, ctx, job, params, k, n, it):
     """One Large-image stage (Runner._run_stage's banded branch). r: the Runner.
 
-    5.0.2 (ENGINE-DESIGN 2.10): a stage whose prompt-A planes are on disk, complete and valid for this build
+    5.0.2: a stage whose prompt-A planes are on disk, complete and valid for this build
     (checkpoint.json: the same constants, sizes, graph and hashes) resumes with prompt B only, also when a re-plan has since
-    dropped the stage's split (check S2); a checkpoint this build cannot reproduce is refused in plain words and the pass is
     made again from its input, as the plan says. The live preview starts from a proxy of
     the stage input of at most 2048 px made in bands from the input plane (never a whole-image copy)."""
     from service.runner import ItemFailure, MultiCardWorker
@@ -345,7 +338,6 @@ def run_stage(r, w, ctx, job, params, k, n, it):
         return graph, info
 
     start, info_a, want = 0, None, None
-    # A valid checkpoint is used whatever the plan now says about the split (check S2): split_finish follows the memory
     # cap and the finish tier (banded_plan.split_needed), and a re-plan when the image is queued again or given new settings
     # can drop it while service.util.same_plan holds and the work folder is kept. Prompt B then runs in a fresh engine as a
     # split stage's does (L3r is pixel-neutral, G2r), within the plan's bound (a split stage's peaks are at most the
@@ -378,7 +370,7 @@ def run_stage(r, w, ctx, job, params, k, n, it):
     # (fresh_worker: the previous finish's retention is not counted) or when the engine was started with another local G1u
     # table than the planner's (CU_BXF_LOCAL_TABLE); never for a fresh engine or a stage that resumes with prompt B
     before = restart_before(r, w, ctx, k, n, st) if start == 0 else None
-    previous, ctx.restart_previous = getattr(ctx, 'restart_previous', None), None   # 5.0.2 wave 4 (check W4S-C1)
+    previous, ctx.restart_previous = getattr(ctx, 'restart_previous', None), None   # 5.0.2 wave 4
     if before is None and start == 0:
         before = previous             # the fallback's restart before this image's first prompt (why 'previous_job')
     hist = None
@@ -427,7 +419,7 @@ ANCHOR_PLANE = 'anchor.plane'
 def halo_of(plan, k, n):
     """Halo Reduction (beta) for stage k of n: None unless the plan counted it (constant halo_fix) and k is the last stage,
     else {'dehalo': the plan's mode, 'anchor_factor': None for a first pass, else the stage's output px per original px
-    (its factor x its input width / the job's input width, as round 2's runner computes it)}."""
+    (its factor x its input width / the job's input width, as the runner computes it)}."""
     fix = (plan.get('banded') or {}).get('halo_fix')
     if fix is None or k != n - 1:
         return None
@@ -440,7 +432,7 @@ def halo_of(plan, k, n):
 def make_anchor(original, st, path, run_id, band=PAD_BAND):
     """A later last pass's anchor plane at `path`: the original input (H x W x 3 u8) resampled to the stage input size with
     Pillow's bilinear (engine/lanczos_bands.resize, banded: the whole call's bytes) and reflect-padded to the padded size
-    (pad_plane), as round 2's images.halo_anchor makes it whole. Its working planes are removed. Returns the path."""
+    (pad_plane), as images.halo_anchor makes it whole. Its working planes are removed. Returns the path."""
     from PIL import Image
     path = Path(path)
     iw, ih = (int(v) for v in st['input_size'])
@@ -488,7 +480,7 @@ def check_banded_classes(w):
     if isinstance(missing, (list, tuple)) and missing:
         raise ItemFailure(CLASSES_MISSING, event='banded_classes_missing',
                           data={'missing': sorted(str(c) for c in missing), 'gpu': getattr(w, 'gpu', None)}, keep_work=True)
-COMMIT_SPARE_GB = 1.0            # what the stopped engine may leave in the Job and still pass (ENGINE-DESIGN 2.8, L3r step 3)
+COMMIT_SPARE_GB = 1.0            # what the stopped engine may leave in the Job and still pass (L3r step 3)
 COMMIT_EPS_GB = 0.05             # the check waits for the stopped engine's whole commit to leave the Job, within this
 COMMIT_SETTLE_S = 60.0           # the longest it waits: Windows takes a process's commit back a little after it exits
 COMMIT_POLL_S = 0.05
@@ -497,7 +489,7 @@ L3R_EXTRA = ('job_commit_before_gb', 'job_commit_after_gb', 'other_engines_commi
 
 
 class JobCounters:
-    """The commit counters of the split finish (L3r, ENGINE-DESIGN 2.8), read from the Windows Jobs themselves (current
+    """The commit counters of the split finish, read from the Windows Jobs themselves (current
     commit, never a historical peak; service/windows_job.py):
     - job_commit_gb(): the committed memory of the shared Job of all engines now (every engine process and every child of
       one, and commit Windows has not yet taken back from a process that exited); None when there is no shared Job (the fake
@@ -688,11 +680,10 @@ RELEASE_TEXT = ('The Large-image engine on {where} was stopped after its image, 
 RELEASE_MEMORY_TEXT = ('The Large-image engine on {where} did not give all its memory back when it was stopped after its '
                        'image')
 RELEASE_FAILED_TEXT = 'The Large-image engine on {where} could not be stopped after its image: {error}'
-# 5.0.2 wave 4 (check W4S-C1): a stop that failed so that the worker still holds the process (it may be alive with the
+# 5.0.2 wave 4: a stop that failed so that the worker still holds the process (it may be alive with the
 # image's Large-image memory): the engine is kept out of use until it is closed (workers.Worker.hold_kept, _close_marked)
 RELEASE_KEPT_TEXT = ('The Large-image engine on {where} could not be stopped after its image, so no other image or preview '
                      'runs in it until it has been closed.')
-# 5.0.2 (eng:check CHK-3; release copy review CHK2-3): the stop's Job handle did not close, so its processes may live on and
 # nothing in the app can end them: no engine starts on those cards until the app restarts (workers.LOST_CARDS)
 RELEASE_LOST_TEXT = ('The Large-image engine on {where} could not be stopped after its image. No other image or preview '
                      'runs on {where} until you restart Artegra Enhancer.')
@@ -701,7 +692,7 @@ RELEASE_UNCONFIRMED = 'not every engine process could be confirmed ended'
 
 
 def job_handle_of(cleanup):
-    """eng:check CHK-3: what a stop's Job close did with the Job handle (windows_job.WindowsJobProcess.close): 'closed',
+    """eng:check: what a stop's Job close did with the Job handle (windows_job.WindowsJobProcess.close): 'closed',
     'close_failed' or 'none'; None when the stop gave no Job record (the fake engine, or a stop that raised twice)."""
     if not isinstance(cleanup, dict):
         return None
@@ -761,16 +752,16 @@ def release_engine(r, w, ctx, why='large_image_ended', counters=None, settle_s=N
     (contracts.restart_record): gpus, job, item, why ('large_image_ended'), commit_before_gb and commit_after_gb (the shared
     Job's), commit_fall_gb (None when unmeasured), and stopped_worker_last_commit_gb (the engine's own commit before the
     stop), other_engines_commit_before_gb / _after_gb, commit_check ('passed', 'failed' or 'unmeasured') and
-    commit_wait_s, and stopped (check W4S-C1): True only when the worker holds no process any more and the stop's Job
+    commit_wait_s, and stopped: True only when the worker holds no process any more and the stop's Job
     reported every process ended. The image has ended, so memory that stays is a warning (banded_engine_release_memory),
     never a failure, and a stop that raises is logged and the engine killed; the commit is read whenever the process went.
 
-    When neither the stop nor the kill worked and the worker still holds the process (check W4S-C1), the engine may still
+    When neither the stop nor the kill worked and the worker still holds the process, the engine may still
     be alive with this image's memory, so it is not released into use: it keeps its mark, it is kept out of use (Worker.
     hold_kept: state 'failed' with the start back-off) and the record says stopped False with RELEASE_KEPT_TEXT, logged as
     an error; its next start closes it first or refuses (Worker._close_marked), and stopped_after_large stays unset. A stop
     whose Job reported a process still running leaves no handle to close: stopped False, and the record's job_handle
-    (eng:check CHK-3, W4S-F1; the Job close's own record, job_handle_of) says what the close did with the Job handle.
+    (eng:check; the Job close's own record, job_handle_of) says what the close did with the Job handle.
     'closed': the Job is kill-on-close, so its tree ended with the handle; ended_by_job_close True, RELEASE_FAILED_TEXT
     with RELEASE_UNCONFIRMED, the commit fall says what came back, and the engine is released as before. 'close_failed':
     its processes may still run with this image's memory and nothing holds a handle to end them, so it is never a silent
@@ -806,10 +797,10 @@ def release_engine(r, w, ctx, why='large_image_ended', counters=None, settle_s=N
         except Exception as e2:
             r.log.error('banded_engine_release_failed', RELEASE_FAILED_TEXT.format(where=where, error=e2), job=ctx.jid,
                         item=ctx.iid, data={'gpus': gpus, 'error': str(e2), 'kill': True})
-    held = holds_process(w)       # check W4S-C1: not w.alive(), which reads False for a process it cannot poll
+    held = holds_process(w)       # not w.alive(), which reads False for a process it cannot poll
     ended = not (isinstance(cleanup, dict) and cleanup.get('all_owned_processes_terminated') is False)
     rec['stopped'] = not held and ended
-    # eng:check CHK-3 (W4S-F1): what the stop's Job close did (windows_job.WindowsJobProcess.close), so the record tells a
+    # eng:check: what the stop's Job close did (windows_job.WindowsJobProcess.close), so the record tells a
     # tree the kill-on-close Job ended from one whose Job handle did not close
     handle = job_handle_of(cleanup)
     lost = not held and not ended and handle == 'close_failed'
@@ -841,7 +832,7 @@ def release_engine(r, w, ctx, why='large_image_ended', counters=None, settle_s=N
                     rec.update(commit_fall_gb=_gb(fall), commit_check='failed')
     except Exception:             # the record is for the proof; it never stops the image
         pass
-    if held:                      # check W4S-C1: never released into use while it may be alive with this image's memory
+    if held:                      # check: never released into use while it may be alive with this image's memory
         text = RELEASE_KEPT_TEXT.format(where=where)
         try:
             if getattr(w, 'banded_kept', None) is None:      # Worker.stop keeps a marked engine whose stop raised
@@ -850,7 +841,7 @@ def release_engine(r, w, ctx, why='large_image_ended', counters=None, settle_s=N
             pass
         r.log.error(RELEASED_EVENT, text, job=ctx.jid, item=ctx.iid, data=rec)
         return rec
-    if lost:                      # eng:check CHK-3: the Job handle did not close, so its processes may still run with this
+    if lost:                      # eng:check: the Job handle did not close, so its processes may still run with this
         text = RELEASE_LOST_TEXT.format(where=where)    # image's memory: no new engine on these cards until the app restarts
         try:
             mark = getattr(w, 'mark_lost', None)
@@ -878,7 +869,7 @@ def release_engine(r, w, ctx, why='large_image_ended', counters=None, settle_s=N
 
 
 def restart_previous(r, w, ctx, k, n):
-    """The fallback guard (BUILD-WAVE-4 service scope; check W4S-C1): before an image's first prompt, in Runner._run_item
+    """The fallback guard: before an image's first prompt, in Runner._run_item
     before its engine start, an engine that still carries a Large-image mark from an earlier image thread (its stop after
     that image failed, or any path that left the mark) is stopped and started again by restart_worker, with its commit-fall
     check and its sentences (RESTART_BEFORE_TEXT, RESTART_BEFORE_FAILED, RESTART_BEFORE_MEMORY). Logged as event
@@ -1121,7 +1112,7 @@ def record_split(r, ctx, k, n, w, rec, counters=None):
     return fields
 
 
-# --- the sub-stage checkpoint (ENGINE-DESIGN 2.10) --------------------------------------------------------------------
+# --- the sub-stage checkpoint --------------------------------------------------------------------
 CHECKPOINT_FILE = 'checkpoint.json'
 CHECKPOINT_VERSION = 1
 CHECKPOINT_MISSING = 'missing'
@@ -1262,7 +1253,7 @@ def _make_input_plane(src, in_path, st, k, jid, iid):
     return in_plane
 
 
-# --- the live preview (ENGINE-DESIGN 2.10, D8) --------------------------------------------------------------------------
+# --- the live preview --------------------------------------------------------------------------
 LIVE_PROXY_SIDE = 2048
 
 

@@ -1,5 +1,5 @@
 {
- "about": "5.0.2 registered exception to the identity rule (Max, 20 Nov 2026: \"Fold into 5.0.2\"): a protect-on stage whose padded input is above engine/planner.SAM_STOCK_MAX_MP takes ClaudeSAM3DetectLean in place of SAM3_Detect, with the same inputs and node ids. \"graphs\" and \"plans\" are the ones of the identity grid it changes; every other graph is byte for byte as 5.0.1 built it. Written by tests/fixtures/g0_identity.py --exception-out.",
+ "about": "5.0.2 registered exception to the identity rule: a protect-on stage whose padded input is above engine/planner.SAM_STOCK_MAX_MP takes ClaudeSAM3DetectLean in place of SAM3_Detect, with the same inputs and node ids. \"graphs\" and \"plans\" are the ones of the identity grid it changes; every other graph is byte for byte as 5.0.1 built it. Written by tests/fixtures/g0_identity.py --exception-out.",
  "classic_tree_sha256": "6109362d1b76fa4c426c2e5d4d10e2ff90f1a5d5742185b150b9d86606670684",
  "counts": {
   "graphs": 60,
@@ -94,7 +94,7 @@
  },
  "lean_class": "ClaudeSAM3DetectLean",
  "new_files": {
-  "node_pack/claude_creative/sam_lean.py": "3d3094aa830d8d799a6b29028321f2d2b65ca6ed09a97ba66ec0e6c104cc48b6"
+  "node_pack/claude_creative/sam_lean.py": "905375ac6dfd77bd7271a943989ea902a0939f2b30c0621a7c673ac0f1d1c6b1"
  },
  "other_graphs": [],
  "plans": [

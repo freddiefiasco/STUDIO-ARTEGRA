@@ -7,7 +7,6 @@ G1 classes each op of the finish on the CPU classes it ran on (engine/bxf/g1_tab
 libraries or the CPU capability change, the BXF cannot assume an op is band-invariant: this probe runs every op G1 classes
 (every probe of tools/gate_g1.py but the process pool, under the same names; tests/worker/test_bxf_selfprobe.py checks the two
 definitions give the same values) band against whole, bit for bit, through the BXF's own band executor on memory-mapped planes,
-at exactly the shapes the finish will look up (plan(); fin-chk-1):
   - at 8,192 px and at every --width given: each finish stage's width of the plan (a stage of another width reads whole);
   - for each band budget given (--band-gb, the plan's; default every registered budget), at the band height the executor
     picks for each call of each pass at that width (engine/bxf/memory.lookups: its bytes per pixel and reach), with a plane of

@@ -4,7 +4,7 @@
   answers at each class's default cap with that class's committed node table, as the service plans once the processor check
   has run.
 - The Large-image size limits the text names (about 213 MP on a 64 GB PC; 131 MP, the most a workstation run reached) are
-  engine/banded_plan.BANDED_PROVEN_MP, and by Max's rule (banded_plan.class_limit_mp) the 128 GB PC takes the 64 GB PC's
+  engine/banded_plan.BANDED_PROVEN_MP, and by the RAM rule (banded_plan.class_limit_mp) the 128 GB PC takes the 64 GB PC's
   figure: 4x of a 2800 x 3500 render (157 MP) is made on both, and the texts that list the limits state the rule.
 - The work-drive figures (about 46 GB at 4x of a 3500 x 2188 render, about 80 GB for an 8x result of about 213 MP) are the
   plans' own.
@@ -74,7 +74,7 @@ class TheNamedLimits(unittest.TestCase):
     def test_the_size_limits_are_the_release_figures(self):
         self.assertEqual(round(B.BANDED_PROVEN_MP['pc64']), 213)
         self.assertEqual(int(B.BANDED_PROVEN_MP['ws128']), 131)
-        self.assertEqual(round(B.class_limit_mp('ws128')), 213)                  # Max's rule
+        self.assertEqual(round(B.class_limit_mp('ws128')), 213)                  # the RAM rule
         for rel in ('README.md', 'KNOWN-ISSUES.md', 'CHANGELOG.md', 'docs/RELEASE-NOTES.md', 'docs/FAQ.md'):
             text = read(rel)
             self.assertIn('213 MP', text, rel)

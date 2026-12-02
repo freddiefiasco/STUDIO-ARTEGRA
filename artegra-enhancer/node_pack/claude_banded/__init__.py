@@ -1,4 +1,4 @@
-"""The Large-image engine's nodes (Artegra Enhancer 5.0.2; engine design ENGINE-DESIGN.md section 2.2).
+"""The Large-image engine's nodes (Artegra Enhancer 5.0.2; engine design section 2.2).
 
 A second package beside claude_creative, with its own manifest (node_pack/MANIFEST-banded.json): the classic pack and its
 manifest stay byte-identical, so a classic result's recorded tree hash is 5.0.1's. These nodes reuse classic functions by

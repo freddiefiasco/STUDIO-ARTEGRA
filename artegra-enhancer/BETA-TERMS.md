@@ -1,6 +1,6 @@
 # Beta evaluation notice
 
-*Draft for Max's legal review. The final terms are still to be agreed.*
+*Draft for the owner's legal review. The final terms are still to be agreed.*
 
 Artegra Enhancer (Beta) is provided for evaluation under LICENSE.txt, without a warranty or support commitment. Review generated images before using them in production.
 

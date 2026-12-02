@@ -156,11 +156,11 @@ class DumpSpecs(unittest.TestCase):
         self.assertEqual(harness.graph_sha(harness.prompt_graph(g, spec)), before)
 
 
-WS_CAP = 122.2                  # the 128 GB machine class: the forced plan splits every stage's finish (L3r)
+CAP_128GB = 122.2                  # the 128 GB machine class: the forced plan splits every stage's finish (L3r)
 
 
 class SplitFinish(unittest.TestCase):
-    """At the workstation's cap the forced plan sets split_finish on every stage, and the BES stage is then two prompts, as
+    """
     service/banded_runner.run_stage makes them: A ends in CUPlaneCheckpoint, B reads A's planes and finishes."""
 
     def test_the_finish_gate_plane_is_named_only_where_the_finish_exposes_one(self):
@@ -181,14 +181,14 @@ class SplitFinish(unittest.TestCase):
 
     def _splits(self):
         for name, stages in harness.PAIRS.items():
-            ws, node = harness.forced_plan(stages, WS_CAP), harness.forced_plan(stages, CAP)
-            self.assertTrue(ws.ok and node.ok, name)
-            self.assertEqual([harness.bes_parts(s) for s in ws.stages], [('A', 'B')] * len(stages), name)
+            plan_128gb, node = harness.forced_plan(stages, CAP_128GB), harness.forced_plan(stages, CAP)
+            self.assertTrue(plan_128gb.ok and node.ok, name)
+            self.assertEqual([harness.bes_parts(s) for s in plan_128gb.stages], [('A', 'B')] * len(stages), name)
             self.assertEqual([harness.bes_parts(s) for s in node.stages], [(None,)] * len(stages), name)
 
     def test_parts_a_and_b_name_what_the_one_prompt_names(self):
         for name, stages in harness.PAIRS.items():
-            plan = harness.forced_plan(stages, WS_CAP)
+            plan = harness.forced_plan(stages, CAP_128GB)
             for st in stages:
                 one, oinfo = harness.bes_graph(st, plan, 'w/p', 'w/p/input.plane', 'r')
                 a, ainfo = harness.bes_graph(st, plan, 'w/p', 'w/p/input.plane', 'ra', part='A')
@@ -217,7 +217,7 @@ class SplitFinish(unittest.TestCase):
     def test_the_parts_are_the_service_s_own_graphs(self):
         from engine import graph_banded as gb
         st = harness.PAIRS['k4'][0]
-        plan = harness.forced_plan([st], WS_CAP)
+        plan = harness.forced_plan([st], CAP_128GB)
         for part in ('A', 'B'):
             mine, _ = harness.bes_graph(st, plan, 'w/p', 'w/p/input.plane', 'r', part=part)
             svc, _ = gb.build_product('w/p/input.plane', *st.padded, harness.stage_params(st), 'cu_j_i_s0', 'w/p', 'r',
@@ -226,7 +226,7 @@ class SplitFinish(unittest.TestCase):
 
     def test_a_part_graph_with_the_wrong_ending_is_refused(self):
         st = harness.PAIRS['k4'][0]
-        plan = harness.forced_plan([st], WS_CAP)
+        plan = harness.forced_plan([st], CAP_128GB)
         a, ainfo = harness.bes_graph(st, plan, 'w/p', 'w/p/input.plane', 'r', part='A')
         b, binfo = harness.bes_graph(st, plan, 'w/p', 'w/p/input.plane', 'r', part='B')
         with self.assertRaises(ValueError):

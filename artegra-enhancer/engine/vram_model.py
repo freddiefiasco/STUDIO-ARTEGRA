@@ -1,4 +1,4 @@
-"""Graphics-memory model of a stage, and the graphics-card classes (Artegra Enhancer 5.0.2; engine design ENGINE-DESIGN.md
+"""Graphics-memory model of a stage, and the graphics-card classes (Artegra Enhancer 5.0.2; engine design
 sections 6.4, 8.1 and 8.3; build item B14). Sizes only: nothing here changes a plan, a graph or a pixel.
 
 The CLASSIC pre-check (8.3). 5.0.1 starts every plan it accepts and lets the stock SAM step (400 B per input pixel), the
@@ -14,7 +14,7 @@ in. classic_vram_gb(stage, profile) is the largest of the stage's graphics-memor
 The service (service/runner.py) compares it with the card's total less the desktop share and 1 GiB, for cards of 24 GiB or
 less only. A card over 24 GiB is never checked: it behaves as 5.0.1.
 
-Small cards (the product owner, 26 Nov 2026: "it needs to facilitate more and more nvidia cards, not less"). 5.0.1 refuses no plan for
+Small cards. 5.0.1 refuses no plan for
 graphics memory: a step that does not fit the card spills into shared memory. So on a checked card:
 - the SAM step follows the card (card_sam_lean): a pass whose stock SAM moment is over the card's usable memory takes the
   lean SAM node, whatever its size (above planner.SAM_STOCK_MAX_MP every card takes it, as before);
@@ -28,13 +28,13 @@ Large-image plans until the 8 GB emulation (R5) passes. A card takes the limit o
 among those R5 is registered to emulate and the RTX 5090's (banded_class_gb): 10 and 11 GB cards are in the 8 GB class.
 
 Measured figures carry their source; the Balanced profile's resident shares are PROVISIONAL until R5 measures them
-(ENGINE-DESIGN.md 8.1: "Balanced's resident share from R5")."""
+(engine design 8.1: "Balanced's resident share from R5")."""
 GIB = float(1 << 30)
 G = 1e6 / GIB                       # GiB per (byte per pixel x MP)
 
 # --- the classic model -------------------------------------------------------------------------------------------------
-SAM_STOCK_BPI = 400.0               # all 200 query masks upsampled to the pass input (fp16), ENGINE-FACTS 2.3
-SAM_KEPT_BPI = 11.0                 # the refine of one kept object, ENGINE-FACTS 2.3
+SAM_STOCK_BPI = 400.0               # all 200 query masks upsampled to the pass input (fp16)
+SAM_KEPT_BPI = 11.0                 # the refine of one kept object
 SAM_KEPT_OBJECTS = 1                # max_detections 1; one SAM node runs at a time
 SAM_LEAN_BPI = 13.0                 # the lean node: only the kept mask at the pass input (eng:sam-501)
 PRE_BPI = 12.0                      # the whole `pre` (float32 RGB) on the card for the x4 model
@@ -42,23 +42,23 @@ DAT_TILE_GB = (512 * 512 * 3) * 4 * 4 * 384.0 / GIB      # ClaudeUpscaleModelTil
 BLUR_BPR = 36.0                     # ImageBlur: input 12 + reflect-padded 12 + conv output 12
 HINT_BPR = 6.0                      # one ControlNet's full-canvas hint (fp16 RGB) on the card
 HINTS_AT_KS2 = 2                    # the structure pass runs with the tile and line ControlNets
-LATENT_BPR = 4.0                    # the sampler state on the card (ENGINE-DESIGN 6.1, D5)
+LATENT_BPR = 4.0                    # the sampler state on the card
 WINDOW_GB = 0.75                    # one 1024 px window of a batch: the reference P3 plateau above the fit (17.3 at R 157 MP)
 
 # Resident shares (GiB) by memory profile: at the SAM moment, at the x4 model and blur, and at the samplers.
 #   reference: S0b's SAM-step intercept (13.823 GiB, a warm worker with the SDXL set loaded) and the classic sampler fit
 #              (13.5 GiB; engine/banded_plan.V0); the x4 model and the blur run with the same set resident.
 #   balanced (--lowvram, every card of 24 GiB or less under Auto): the weights stream; what stays is the CUDA context and
-#              the model of the moment. PROVISIONAL until R5 measures it: the SAM set loaded completely (SAM3.1 990 MB + its
-#              CLIP 675 MB, ENGINE-FACTS 2.3) + a 0.5 GiB context; 2.0 GiB at the samplers.
+#              the model of the moment. PROVISIONAL until R5 measures it: the SAM set loaded completely (SAM3.1 990 MB + its CLIP 675 MB)
+# + a 0.5 GiB context; 2.0 GiB at the samplers.
 RESIDENT_GB = {
     'reference': {'sam': 13.823, 'x4': 13.823, 'blur': 13.823, 'samplers': 13.5},
     'balanced': {'sam': 0.5 + 1665e6 / GIB, 'x4': 0.5 + 43e6 / GIB, 'blur': 0.5, 'samplers': 2.0},
 }
 BALANCED_MEASURED = False           # R5 replaces the balanced shares with measured ones
 
-CHECKED_UP_TO_GB = 24.0             # the pre-check applies to cards of 24 GiB or less (Max: "Safer 8-24 GB")
-DESKTOP_SHARE_GB = 1.5              # other processes on the card (RAM-MEASURE.md: 1.2, 2.2 and 3.4 GiB on the test machines;
+CHECKED_UP_TO_GB = 24.0             # the pre-check applies to cards of 24 GiB or less
+DESKTOP_SHARE_GB = 1.5              # other processes on the card (measured: 1.2, 2.2 and 3.4 GiB on the test machines;
                                     # the desktop of a one-card PC); PROVISIONAL until R5 records small-card desktops
 SPARE_GB = 1.0                      # and 1 GiB to spare (8.1, 8.3)
 

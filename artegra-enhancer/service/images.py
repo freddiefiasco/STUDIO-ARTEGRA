@@ -359,6 +359,19 @@ def load_alpha(path):
         return im.convert('L').copy()
 
 
+def halo_anchor(original, input_size, padded_size):
+    """v6 Halo Reduction (beta) on the classic executor (images.halo_anchor): the reference a
+    later LAST pass's finish takes instead of its own input (the previous pass's output, which carries that pass's rims):
+    the ORIGINAL job input resampled to this pass's input size with Pillow's bilinear (every weight >= 0: it never leaves
+    the original's range) and padded as the pass input is (pad_reflect). original: HxWx3 uint8; input_size, padded_size:
+    (w, h). Returns uint8 (ph, pw, 3). The Large-image engine writes the same bytes as a plane (banded_runner.make_anchor)."""
+    iw, ih = int(input_size[0]), int(input_size[1])
+    a = np.ascontiguousarray(np.asarray(original)[..., :3], dtype=np.uint8)
+    if (a.shape[1], a.shape[0]) != (iw, ih):
+        a = np.asarray(Image.fromarray(a).resize((iw, ih), Image.BILINEAR))
+    return pad_reflect(a, padded_size)
+
+
 def pad_reflect(arr, size):
     """Pad an HxWxC array on the right and bottom to size=(w, h) by reflection (numpy 'reflect': the edge pixel is not
     repeated). The planner pads by less than one pad unit and inputs are at least 64 px, so reflection always fits."""

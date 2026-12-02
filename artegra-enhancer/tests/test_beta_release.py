@@ -14,20 +14,20 @@ ISS = (ROOT / "installer" / "ArtegraEnhancer.iss").read_text(encoding="utf-8")
 
 
 def test_one_version_everywhere():
-    assert config.VERSION == "5.0.2-beta.2"
-    assert tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"] == "5.0.2b2"
-    assert build_release.versions() == ("5.0.2b2", "5.0.2-beta.2", "5.0.2.102")
-    assert '#define AppVersion "5.0.2-beta.2"' in ISS and '#define FileVersion "5.0.2b2"' in ISS
+    assert config.VERSION == "6.0.0-beta.1"
+    assert tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]["version"] == "6.0.0b1"
+    assert build_release.versions() == ("6.0.0b1", "6.0.0-beta.1", "6.0.0.101")
+    assert '#define AppVersion "6.0.0-beta.1"' in ISS and '#define FileVersion "6.0.0b1"' in ISS
     assert "OutputBaseFilename=ArtegraEnhancer-{#FileVersion}-Setup" in ISS
     lock = (ROOT / "uv.lock").read_text(encoding="utf-8")
-    assert re.search(r'name = "artegra-enhancer-pilot"\nversion = "5\.0\.2b2"', lock)
+    assert re.search(r'name = "artegra-enhancer-pilot"\nversion = "6\.0\.0b1"', lock)
 
 
 def test_the_download_links_point_at_this_release():
-    tag = "artegra-enhancer-v5.0.2-beta.2"
+    tag = "artegra-enhancer-v6.0.0-beta.1"
     for doc in ("README.md", "INSTALL.md"):
         text = (ROOT / doc).read_text(encoding="utf-8")
-        assert f"/releases/download/{tag}/ArtegraEnhancer-5.0.2b2-Setup.exe" in text, doc
+        assert f"/releases/download/{tag}/ArtegraEnhancer-6.0.0b1-Setup.exe" in text, doc
         assert "0.1.0-alpha.4/" not in text and "0.1.0a4-Setup" not in text, doc
 
 
@@ -43,15 +43,16 @@ def test_the_name_a_person_sees():
 
 
 def test_the_upgrade_from_the_alpha_keeps_everything():
-    # Same AppId, folder and data key; the consent fingerprint (models.manifest.json + LICENSE.txt) is unchanged, so
-    # the app does not ask an alpha user to accept again and the models are checked, not downloaded again.
+    # Same AppId, folder and data key. The consent fingerprint (models.manifest.json + LICENSE.txt) changed once in v6:
+    # Turbo's model file joined the catalogue, so an upgrade asks
+    # once for the terms and downloads that file; the other models are checked, not downloaded again.
     assert "AppId={{2B6628CA-E890-46BF-A894-E5D1E004707F}" in ISS
     assert "DefaultDirName={localappdata}\\Programs\\ArtegraEnhancer" in ISS
     assert "SetPreviousData(PreviousDataKey, 'AIDataDirectory', StoragePage.Values[0]);" in ISS
     assert hashlib.sha256((ROOT / "LICENSE.txt").read_bytes()).hexdigest() == \
         "3a3c23ce8580575ddb6b2dcf32468594c0ff16aa125ec6f5cb49e1de03a9ca1a"
     assert hashlib.sha256((ROOT / "models.manifest.json").read_bytes()).hexdigest() == \
-        "a5e384ee6a7d931eade37728cb171d5aeab01215ad88a6ecf6349b4888f685b7"
+        "297164e31cc41d17ade492bad103e2c4bf3a23fb9a69f66c0bde1f14c4a64975"
     assert (config.APP_NAME, config.ORGANIZATION) == ("Artegra Enhancer", "Studio Artegra")
 
 
@@ -121,5 +122,5 @@ def test_no_alpha_wording_is_left_where_people_read_it():
 
 def test_the_beta_terms_are_shipped_and_marked_for_review():
     terms = (ROOT / "BETA-TERMS.md").read_text(encoding="utf-8")
-    assert "Draft for Max's legal review" in terms
+    assert "Draft for the owner's legal review" in terms
     assert "BETA-TERMS.md" in build_release.PUBLIC_MATERIAL

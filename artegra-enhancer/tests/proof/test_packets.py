@@ -20,15 +20,15 @@ def records():
     """One record per row kind, built from the build's own planner."""
     cl = packets.classic_plan(3500, 2188, 2, 59.0)                             # a classic 2x (R0-like, C1-like)
     bes = packets.forced(cl, 59.0)                                             # its forced Large-image plan
-    ws = packets.classic_plan(3500, 2188, 4, 122.2)                           # the workstation's classic 4x
-    wsb = packets.forced(ws, 122.2)                                            # split at every stage
+    pc128 = packets.classic_plan(3500, 2188, 4, 122.2)
+    pc128b = packets.forced(pc128, 122.2)                                            # split at every stage
     out = {
         'phase': packets.row_record('P-pair', 'phase', BUILD, {
             'classic': packets.plan_record(cl, 59.0, 'classic'), 'bes': packets.plan_record(bes, 59.0, 'bes')}),
         'service': packets.row_record('S-case', 'service', BUILD, {
             'classic_a': packets.plan_record(cl, 59.0, 'classic'), 'bes_a': packets.plan_record(bes, 59.0, 'bes'),
             'classic_b': packets.plan_record(cl, 59.0, 'classic', seed=20261120)}),
-        'ws': packets.row_record('W-pair', 'phase', BUILD, {'bes': packets.plan_record(wsb, 122.2, 'bes')},
+        '128gb': packets.row_record('W-pair', 'phase', BUILD, {'bes': packets.plan_record(pc128b, 122.2, 'bes')},
                                  window=packets.window_check(1_000_000.0, 200.0, 1_000_000.0 + 12 * 3600)),
         'cpu_finish': packets.row_record('F-rerun', 'cpu_finish', BUILD, {
             'rerun': packets.finish_rerun_record(3.0, 2, 'the stage\'s own output')}),
@@ -72,17 +72,17 @@ class Stable(unittest.TestCase):
         self.assertNotEqual(cl['graph_sha256_per_pass'], r['service']['runs']['classic_b']['graph_sha256_per_pass'])
         self.assertEqual(cl['graph_sha256_per_pass'][0],
                          harness.graph_sha(harness.classic_graph(harness.PAIRS['k4'][0])[0]))
-        ws = r['ws']['runs']['bes']
-        self.assertEqual([sorted(p) for p in ws['graph_sha256_per_pass']], [['A', 'B'], ['A', 'B']])
-        self.assertTrue(all('parts' in s for s in ws['stages']))
-        self.assertTrue(r['ws']['buildable'])
+        pc128 = r['128gb']['runs']['bes']
+        self.assertEqual([sorted(p) for p in pc128['graph_sha256_per_pass']], [['A', 'B'], ['A', 'B']])
+        self.assertTrue(all('parts' in s for s in pc128['stages']))
+        self.assertTrue(r['128gb']['buildable'])
         # build wave 4: the registered workers of the multi-pass run, by the restart rule; each worker's bound is the
         # largest of its own segments' (a fresh pass carries no previous finish's retention)
-        self.assertEqual([s['fresh_worker'] for s in ws['stages']], [False, True])
-        self.assertEqual([w['segments'] for w in ws['workers']], [[[0, 'A']], [[0, 'B']], [[1, 'A']], [[1, 'B']]])
-        self.assertEqual([w['worker_peak_upper_gb'] for w in ws['workers']],
-                         [s['parts'][p]['worker_peak_upper_gb'] for s in ws['stages'] for p in ('A', 'B')])
-        self.assertIn('fresh_worker', ws['worker_layout_rule'])
+        self.assertEqual([s['fresh_worker'] for s in pc128['stages']], [False, True])
+        self.assertEqual([w['segments'] for w in pc128['workers']], [[[0, 'A']], [[0, 'B']], [[1, 'A']], [[1, 'B']]])
+        self.assertEqual([w['worker_peak_upper_gb'] for w in pc128['workers']],
+                         [s['parts'][p]['worker_peak_upper_gb'] for s in pc128['stages'] for p in ('A', 'B')])
+        self.assertIn('fresh_worker', pc128['worker_layout_rule'])
         self.assertNotIn('workers', cl)                                   # a classic run has one engine
 
     def test_finish_tier_is_recorded_as_the_build_has_it(self):

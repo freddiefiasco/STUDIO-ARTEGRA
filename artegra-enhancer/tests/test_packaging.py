@@ -113,7 +113,7 @@ def test_installer_terms_include_exact_required_model_notices_and_snapshots():
     text = setup_terms(root)
     catalogue = json.loads((root / "models.manifest.json").read_text(encoding="utf-8-sig"))
     for model in catalogue["models"]:
-        required = model.get("required_for_standard") or model["id"] == "hyper-sdxl-8steps-cfg"
+        required = model.get("required_for_standard") or model.get("required_for_fast") or model.get("required_for_turbo")
         if required:
             assert model["acceptance_notice"] in text
             assert model["model_card_url"] in text

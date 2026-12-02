@@ -1,4 +1,4 @@
-"""DEVELOPER BUILDS ONLY: the graphics-memory cap of the small-card emulation R5 (engine design ENGINE-DESIGN.md 8.1; gate G0g's
+"""DEVELOPER BUILDS ONLY: the graphics-memory cap of the small-card emulation R5 (engine design 8.1; gate G0g's
 build-channel guard).
 
 ComfyUI's --reserve-vram changes only its own model-management arithmetic: SAM masks, kornia tiles, the DAT and VAE tile

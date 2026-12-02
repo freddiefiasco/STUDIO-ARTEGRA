@@ -230,7 +230,7 @@ def modal_pages():
 
 
 def clicked_control_behind_pages():
-    """AUD-02 with the mouse, as a person works: a click on Mode, Scale, Look or a row of the image list gives that control
+    """
     the keyboard; a click on the header's Settings or About button does not move it. Keys pressed on the page must not
     reach the control behind it, and the uninstall question over Settings hands the keys back to Settings."""
     yield ("wait", connected, 60)
@@ -336,7 +336,7 @@ def clicked_control_behind_pages():
 
 
 def clicked_control_behind_setup():
-    """AUD-02 behind the engine-stopped page: the person had clicked Mode, or a waiting row of the image list, when the
+    """
     app's own engine stopped. Keys pressed on that page must not reach the control. Try again (a click) carries on."""
     yield ("wait", connected, 60)
     js("window.minimumWidth = 0; window.minimumHeight = 0; window.width = 1280; window.height = 800")

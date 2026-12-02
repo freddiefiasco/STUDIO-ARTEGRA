@@ -1,11 +1,9 @@
 """Admission, deadlines and the Large-image stage flow through a real service on the fake engine (engine design
-ENGINE-DESIGN.md 2.8, 2.10, 8.1, 8.3; gates G8 and B14): graphics-memory refusals with their reasons on 8, 12, 16 and 24 GB
+engine design 2.8, 2.10, 8.1, 8.3; gates G8 and B14): graphics-memory refusals with their reasons on 8, 12, 16 and 24 GB
 cards and none on 32 GB; the Large-image VRAM classes; the card factor from the class table and then from spot's timing
 record; the split finish's restart path and its record; resume from the sub-stage checkpoint of each pass and the refusal
 of a damaged one, at 32,000 px. Sizes and synthetic images only.
 
-WRITTEN, NOT RUN in the admission package's worktree (it starts services on the test ports; the merge role runs it first).
-Until the merge role regenerates node_pack/MANIFEST-banded.json (claude_banded gains dev_vram.py), the banded pack does not
 verify in a package worktree and the Large-image tests here fail at the pack check by design."""
 import json
 import unittest

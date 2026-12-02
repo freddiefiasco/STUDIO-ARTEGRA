@@ -10,13 +10,13 @@ from pathlib import Path
 from unittest import mock
 
 from engine import controls, planner
-from service import engine_options, memory_policy, settings
+from service import build_channel, engine_options, memory_policy, settings
 from service.media import LIGHTER_FOR_MEMORY, plan_text, ram_refusal
 from service.util import same_plan
 
 PC_RAM_GIB = 61.56        # a 64 GB PC as Windows reports it (one RTX 5090)
-WS_RAM_GIB = 127.37       # a 128 GB workstation (two RTX 5090s)
-PC_CAP, WS_CAP = settings.default_ram_cap_gb(PC_RAM_GIB), settings.default_ram_cap_gb(WS_RAM_GIB)
+RAM_GIB_128GB = 127.37
+PC_CAP, CAP_128GB = settings.default_ram_cap_gb(PC_RAM_GIB), settings.default_ram_cap_gb(RAM_GIB_128GB)
 
 _spec = importlib.util.spec_from_file_location('beta_planner', Path(__file__).parent / 'fixtures' / 'beta_planner_5_0_0b1.py')
 beta = importlib.util.module_from_spec(_spec)
@@ -56,7 +56,7 @@ class TheBetaPlanIsKept(unittest.TestCase):
         """What the Beta ran (planned within its default cap) plans the same stages at the new default cap, so the same
         graph and pixels, and is never refused or lightened."""
         ran = {}
-        for total in (47.7, PC_RAM_GIB, WS_RAM_GIB):      # the Beta ran nothing on 16 or 32 GB
+        for total in (47.7, PC_RAM_GIB, RAM_GIB_128GB):      # the Beta ran nothing on 16 or 32 GB
             old_cap, new_cap = beta_cap(total), settings.default_ram_cap_gb(total)
             self.assertGreaterEqual(new_cap, old_cap)
             ran[total] = 0
@@ -120,7 +120,7 @@ class StepDown(unittest.TestCase):
                 if not full.ok:
                     continue
                 for cap in sorted({full.peak_ram_gb, round(full.peak_ram_gb - 0.1, 1), round(full.peak_ram_gb + 0.1, 1),
-                                   40.0, 50.0, PC_CAP, WS_CAP}):
+                                   40.0, 50.0, PC_CAP, CAP_128GB}):
                     p = planner.plan(w, h, f, ram_cap_gb=cap)
                     checked += 1
                     if full.peak_ram_gb <= cap:
@@ -160,7 +160,7 @@ class BoltAndMemory(unittest.TestCase):
 
     def test_the_tray_and_start_give_the_same_reason(self):
         for w, h in GRID:
-            for cap in (20.0, 30.0, 45.0, PC_CAP, WS_CAP):
+            for cap in (20.0, 30.0, 45.0, PC_CAP, CAP_128GB):
                 tray, queue = self.reasons(w, h, cap)
                 self.assertEqual(tray, queue, (w, h, cap))
 
@@ -177,7 +177,7 @@ class BoltAndMemory(unittest.TestCase):
     def test_an_image_bolt_cannot_take_anywhere_says_size_at_every_cap(self):
         # 3072 x 3072 (9.4 MP) is over Bolt's size whatever the memory: its full plan is already lighter than 2
         self.assertLess(planner.plan(3072, 3072, 2).stages[0].supersample, 2.0)
-        for cap in (20.0, 40.0, 45.0, PC_CAP, WS_CAP, None):
+        for cap in (20.0, 40.0, 45.0, PC_CAP, CAP_128GB, None):
             self.assertEqual(self.reasons(3072, 3072, cap), ('size', 'size'), cap)
         for cap in (20.0, 45.0, PC_CAP, None):
             self.assertEqual(self.reasons(2800, 3500, cap), ('size', 'size'), cap)
@@ -234,9 +234,9 @@ class StartingAnImage(unittest.TestCase):
 
     def test_an_idle_engine_on_another_card_is_stopped_only_when_its_memory_is_needed(self):
         a, b = object(), object()
-        self.assertEqual(memory_policy.idle_engines_to_stop(90.0, [], WS_CAP, [(a, 30.0), (b, 5.0)]), [a, b])
-        self.assertEqual(memory_policy.idle_engines_to_stop(50.0, [], WS_CAP, [(a, 30.0)]), [])
-        self.assertEqual(memory_policy.idle_engines_to_stop(80.0, [], WS_CAP, []), [])
+        self.assertEqual(memory_policy.idle_engines_to_stop(90.0, [], CAP_128GB, [(a, 30.0), (b, 5.0)]), [a, b])
+        self.assertEqual(memory_policy.idle_engines_to_stop(50.0, [], CAP_128GB, [(a, 30.0)]), [])
+        self.assertEqual(memory_policy.idle_engines_to_stop(80.0, [], CAP_128GB, []), [])
 
     def test_a_plan_at_the_cap_leaves_windows_room_on_a_64_gb_pc(self):
         # a plan at the cap measures at most cap / margin, so at least 4 GiB of the RAM stays for Windows and the app
@@ -244,7 +244,7 @@ class StartingAnImage(unittest.TestCase):
 
     def test_a_second_image_waits_in_plain_words(self):
         memory = {'avail_phys_gb': 100.0, 'commit_available_gb': 200.0, 'commit_growth_gb': 0.0}
-        why = memory_policy.admission_problem(70.0, [60.0], WS_CAP, memory)
+        why = memory_policy.admission_problem(70.0, [60.0], CAP_128GB, memory)
         self.assertEqual(why, 'Waiting for memory: another image is using the memory this one needs. It starts when '
                               'that one finishes.')
 
@@ -282,10 +282,9 @@ class UpgradingFromTheBeta(unittest.TestCase):
 
 
 class ReleaseTargets(unittest.TestCase):
-    """The release targets (19 Nov 2026), at the default cap of a 64 GB PC with one RTX 5090 and of the 128 GB workstation."""
 
     def test_3500_x_2188_at_2x_runs_in_redux_and_bolt_at_full_quality(self):
-        for cap in (PC_CAP, WS_CAP):
+        for cap in (PC_CAP, CAP_128GB):
             for w, h in ((3500, 2188), (2188, 3500)):
                 p = planner.plan(w, h, 2, ram_cap_gb=cap)
                 self.assertEqual([s.supersample for s in p.stages], [2.0], (w, h, cap))
@@ -295,22 +294,66 @@ class ReleaseTargets(unittest.TestCase):
                 self.assertIsNone(engine_options.fast_refusal(eff, bolt_info(), p.to_dict()), (w, h, cap))
 
     def test_2800_x_3500_at_2x_runs_in_redux_as_the_beta_planned_it(self):
-        for cap in (PC_CAP, WS_CAP):
+        for cap in (PC_CAP, CAP_128GB):
             p = planner.plan(2800, 3500, 2, ram_cap_gb=cap)
             self.assertEqual([s.supersample for s in p.stages], [1.5], cap)
             self.assertIsNone(ram_refusal(p, cap), cap)
 
     def test_1280_x_1600_at_4x_runs_in_redux_at_full_quality(self):
-        for cap in (PC_CAP, WS_CAP):
+        for cap in (PC_CAP, CAP_128GB):
             p = planner.plan(1280, 1600, 4, ram_cap_gb=cap)
             self.assertEqual([s.supersample for s in p.stages], [2.0, 2.0], cap)
             self.assertIsNone(ram_refusal(p, cap), cap)
 
-    def test_the_largest_jobs_need_the_workstation(self):
+    def test_the_largest_jobs_need_the_128gb_pc(self):
         for w, h, f in ((3500, 2188, 4), (1280, 1600, 6), (1280, 1600, 8)):
-            pc, ws = planner.plan(w, h, f, ram_cap_gb=PC_CAP), planner.plan(w, h, f, ram_cap_gb=WS_CAP)
+            pc, plan_128gb = planner.plan(w, h, f, ram_cap_gb=PC_CAP), planner.plan(w, h, f, ram_cap_gb=CAP_128GB)
             self.assertIn('GB of memory', ram_refusal(pc, PC_CAP), (w, h, f))
-            self.assertIsNone(ram_refusal(ws, WS_CAP), (w, h, f))
+            self.assertIsNone(ram_refusal(plan_128gb, CAP_128GB), (w, h, f))
+
+
+class SpeedPortMemory(unittest.TestCase):
+    """v6: the speed port's memory term (3.3 + 0.03 x output MP GB until PE2) is charged only on a stage that runs the port,
+    and the port never changes a stage: the supersample is plan_501's, so a stage that fits only without the term keeps
+    its pixels and runs without the port (v6b:memory-port, 28 Nov 2026)."""
+
+    def test_the_term_is_added_only_where_the_port_runs(self):
+        a = planner.plan(2048, 2048, 2, ram_cap_gb=PC_CAP)
+        b = planner.plan(2048, 2048, 2, ram_cap_gb=PC_CAP, speed_port=True)
+        self.assertEqual(stages(a), stages(b))
+        self.assertIs(b.stages[0].speed, True)
+        term = planner.speed_term_gb(4096 * 4096 / 1e6)
+        self.assertAlmostEqual(term, 3.3 + 0.03 * 16.777216)
+        self.assertAlmostEqual(b.peak_ram_gb, round(planner.stage_peak(a.stages[0]) + term, 1), places=6)
+        self.assertEqual(b.to_dict()['stages'][0]['speed'], True)
+        self.assertTrue(all('speed' not in st for st in a.to_dict()['stages']))
+
+    def test_the_port_steps_off_before_the_supersample_does(self):
+        base = planner.plan(3500, 2188, 2)
+        term = planner.speed_term_gb(7000 * 4376 / 1e6)
+        cap = round(base.peak_ram_gb + term / 2, 1)          # fits without the port, not with it
+        p = planner.plan(3500, 2188, 2, ram_cap_gb=cap, speed_port=True)
+        self.assertEqual(stages(p), stages(base))              # same supersample: no pixel changes
+        self.assertIs(p.stages[0].speed, False)
+        self.assertFalse(p.ram_limited)
+        self.assertEqual(p.peak_ram_gb, base.peak_ram_gb)
+
+    def test_the_port_never_changes_a_plan_5_0_1_makes(self):
+        for w, h in GRID[::3]:
+            for f in controls.SCALES:
+                for cap in (PC_CAP, CAP_128GB, 40.0):
+                    a = planner.plan(w, h, f, ram_cap_gb=cap)
+                    b = planner.plan(w, h, f, ram_cap_gb=cap, speed_port=True)
+                    self.assertEqual((a.ok, stages(a), a.ram_limited), (b.ok, stages(b), b.ram_limited), (w, h, f, cap))
+                    if b.ok:
+                        self.assertLessEqual(b.peak_ram_gb, max(a.peak_ram_gb, cap), (w, h, f, cap))
+
+    def test_make_plan_asks_for_the_port_only_while_it_may_run(self):
+        from service.media import make_plan
+        with mock.patch.object(engine_options, 'SPEED_PORT_PROVEN', False), mock.patch.dict(os.environ, {'CU_SPEED_PORT': ''}):
+            self.assertTrue(all('speed' not in st for st in make_plan(2048, 2048, 2, PC_CAP).to_dict()['stages']))
+        with mock.patch.object(build_channel, 'CHANNEL', 'dev'), mock.patch.dict(os.environ, {'CU_SPEED_PORT': '1'}):
+            self.assertEqual([st['speed'] for st in make_plan(2048, 2048, 2, PC_CAP).to_dict()['stages']], [True])
 
 
 if __name__ == '__main__':

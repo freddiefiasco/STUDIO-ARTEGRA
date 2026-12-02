@@ -920,7 +920,7 @@ Rectangle {
                     CuRecess {
                         width: 480; height: 300
                         title: "The models cannot be reached"
-                        text: "The upscaler's models on the studio NAS cannot be reached. Check the NAS is on, then try again."
+                        text: "The upscaler's models cannot be reached."
                         actionText: "Try again"; actionKind: "tile"; secondText: "Details"
                     }
                 }

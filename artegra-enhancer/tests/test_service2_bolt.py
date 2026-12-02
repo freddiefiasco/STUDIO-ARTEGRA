@@ -67,7 +67,7 @@ class ThePlannedMode(unittest.TestCase):
 
     def test_the_queue_and_requeue_paths_pass_the_effective_mode(self):
         r = bare()
-        r._check_mode = lambda eff, plan=None: None
+        r._check_mode = lambda eff, plan=None, wait=True: None          # v6: _plan_for passes wait=False
         r._vram_refusal = lambda plan, protect=True, cards=None, mode=None: None
         r._physical_refusal = lambda plan, params: None
         stub = Forced()

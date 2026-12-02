@@ -1,5 +1,4 @@
 """Features that are not part of this product stay out: no file name or content carries them, and the window loads
-only the enhancement tab. Their names are not kept in the repository: the maintainer's untracked
 .local/private-terms.txt lists them with the private terms (see tools/public_scan.py). Without that file, as in CI,
 the two word checks are skipped and the check of what the window loads still runs."""
 import subprocess
@@ -46,9 +45,18 @@ def test_the_public_content_scan_refuses_them_too():
         assert public_scan.check_blob("x.qml", ("import " + word.capitalize() + "View").encode())
 
 
-def test_the_window_loads_only_the_enhancement_tab():
+def test_the_window_loads_only_the_enhancement_workspace():
+    # v6 (screens, version 1): the window is the v6 workspace, built from ui/qml/screens on ui/qml/ae. The guard's
+    # intent is unchanged: the window loads nothing by name at run time (no Loader), imports only its own two folders,
+    # and the screens hold no view of another feature. The v5 tab's files stay until the integrate role retires them
+    #; the window no longer loads them.
     main = (ROOT / "ui" / "qml" / "Main.qml").read_text(encoding="utf-8")
-    assert "CreativeUpscalerView {" in main and "Loader" not in main
+    assert "Workspace {" in main and "Loader" not in main
+    imports = sorted(line.strip() for line in main.splitlines() if line.startswith("import "))
+    assert imports == ['import "ae"', 'import "screens"', 'import "screens/logic.js" as L', "import QtQuick", "import QtQuick.Window"]
+    for path in sorted((ROOT / "ui" / "qml" / "screens").glob("*.qml")):
+        text = path.read_text(encoding="utf-8")
+        assert "Loader" not in text and "creative/" not in text, path.name
     view = (ROOT / "ui" / "qml" / "CreativeUpscalerView.qml").read_text(encoding="utf-8")
     assert view.count("Loader {") == 1 and "creative/CreativeUpscalerTab.qml" in view
     qml = sorted(p.relative_to(ROOT / "ui" / "qml").as_posix() for p in (ROOT / "ui" / "qml").glob("*.qml"))

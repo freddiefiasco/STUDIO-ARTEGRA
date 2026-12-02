@@ -1,14 +1,14 @@
 """Halo Reduction (beta)'s clamp (node_pack/claude_banded/bxf/dehalo.py, in its row bands) read by the halo tools' metric
 (halo_metric.py, through tools/proof/halo_grid.load) on synthetic cards: a 2x and a 4x output whose edges carry rims (a
 sharpened bicubic with grain, the shape of a rendered halo). With the clamp the rims read lower (rim_max p90 and p50) on the
-same edges, and a clean output (no rim) keeps its reading. Acutance is round 2's robust A2 (acut2.py of the round-2 tools,
-CU_HALO2_TOOLS; round 1's mean 10-90 rise reads the removed overshoot itself as a softer edge, HALO-FIX.md D3): the 30-70 %
+same edges, and a clean output (no rim) keeps its reading. Acutance is the robust A2 (acut2.py,
+CU_HALO2_TOOLS; the mean 10-90 rise reads the removed overshoot itself as a softer edge, the halo record D3): the 30-70 %
 rise's median is unchanged (rule 2's A1 floor, 0.003 px) at 2x and 4x and the 10-90 % rise's at 2x (A3, 0.010 px); at 4x
-the 10-90 % median on this card grows by about 0.05 px, over A3's floor, which is round 2's own sub-floor-tail finding at 4x
-(HALO-FIX.md D-K) on a harsher stand-in, so here it is pinned below 0.10 px, not passed. This is the measure round 2 used, on
-synthetic edges only (the real-render evidence and its limits are HALO-FIX.md's); the pixels themselves are round 2's:
+the 10-90 % median on this card grows by about 0.05 px, over A3's floor, a sub-floor-tail finding at 4x
+(the halo record D-K) on a harsher stand-in, so here it is pinned below 0.10 px, not passed. This is the measure, on
+synthetic edges only (the real-render evidence and its limits are the halo record's); the pixels themselves are tested in
 tests/worker/test_halo_reduction.py. Needs the halo tools' own interpreter (numpy, scipy, opencv, Pillow, scikit-image);
-skipped unless CU_HALO_TOOLS names round 1's tools folder (and the A2 test unless CU_HALO2_TOOLS names round 2's):
+skipped unless CU_HALO_TOOLS names the tools folder (and the A2 test unless CU_HALO2_TOOLS names its own):
     CU_HALO_TOOLS=<folder> CU_HALO2_TOOLS=<folder> python -B -m unittest tests.proof.test_halo_reduction_metric"""
 import importlib.util
 import math

@@ -2,7 +2,7 @@
 cu_service.py is listed once, and every listed file exists. Its recorded hashes are the files as 5.0.0-beta.1 released them;
 the layers 5.0.1 and 5.0.2 mark the files a later release changed, so a file without such a layer must still be byte for byte
 what 5.0.0-beta.1 released, and a file new after 5.0.0-beta.1 carries its release's layer and no hashes until that release
-records them. A package that adds or changes a file there is red here until the merge role updates the map."""
+"""
 import hashlib
 import json
 import unittest
@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAP = ROOT / 'docs' / 'SOURCE-MAP.json'
 SCOPE_DIRS = ('engine', 'service', 'node_pack', 'ui/qml')
 SCOPE_FILES = ('cu_service.py',)
-LATER = {'5.0.1', '5.0.2'}
+LATER = {'5.0.1', '5.0.2', 'v6'}       # v6 (v6b:memory-port): the layer of v6's own changes
 
 
 def in_scope():
@@ -42,7 +42,7 @@ class TheSourceMap(unittest.TestCase):
 
     def test_a_file_new_after_5_0_0_beta_1_has_its_release_layer_and_no_hashes_yet(self):
         for e in entries():
-            if e['merge'] in ('5.0.1 (new)', '5.0.2 (new)'):
+            if e['merge'] in ('5.0.1 (new)', '5.0.2 (new)', 'v6 (new)'):
                 self.assertIn(e['merge'].split()[0], e['layers'], e['path'])
                 for k in ('source_sha256', 'final_v5_sha256', 'public_sha256'):
                     self.assertIsNone(e[k], (e['path'], k))

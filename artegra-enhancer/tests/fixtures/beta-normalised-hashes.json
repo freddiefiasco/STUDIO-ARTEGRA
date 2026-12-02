@@ -7,7 +7,7 @@
   },
   {
    "path": "engine/banded_plan.py",
-   "sha256": "e48633312a7694bac2913848f8c957969e5ddfbbdabaeaaeb23f9c674749e425"
+   "sha256": "88fd5e3e4771772b2299f395b68253cd2681edf77d8a4e50553736b6678cc0be"
   },
   {
    "path": "engine/bands.py",
@@ -78,6 +78,10 @@
    "sha256": "ee34ebbca816f0bb66c14da8bf02b853b577ac9c755f3387459a7d40aa35a5fb"
   },
   {
+   "path": "engine/executor.py",
+   "sha256": "31a93bed56a87acc01ee12b2494918f83f5121ab247f75f8f9333b41d522f7bf"
+  },
+  {
    "path": "engine/fast_recipe.py",
    "sha256": "516c890e6fc9702a6431afb6bdf1947da375b11140d48caeeeabece9e9e2c8b6"
   },
@@ -87,7 +91,7 @@
   },
   {
    "path": "engine/graph_v5t.py",
-   "sha256": "af0eeacf71668f16332f9606e3d0807992e3235e87307d4e65113bb19e87d86c"
+   "sha256": "17b0f81236ef3d8827731d3682e90a5b378ea11f5361470806d3815cb4436fe6"
   },
   {
    "path": "engine/lanczos_bands.py",
@@ -99,7 +103,11 @@
   },
   {
    "path": "engine/planner.py",
-   "sha256": "4022bc07c7781f508a34d27edd55f85d2e200a9a6ac330f4e0d0a18e9dd21fb0"
+   "sha256": "4f2e5e2426af045fa77b069fc5929ceec2894fb974c428eb8c0ebf1aad085c87"
+  },
+  {
+   "path": "engine/proof_gates.py",
+   "sha256": "5c9b9cbe0b08dc30b81c4ee5f531fe8143fbd49bba19a3f0e2854d29094b6eba"
   },
   {
    "path": "engine/run_order.py",
@@ -110,16 +118,20 @@
    "sha256": "a475e7630f108b7ccb3b4a7cfc881f74b533120746d41f046b10dc5240a64bb5"
   },
   {
+   "path": "engine/turbo_recipe.py",
+   "sha256": "10bbdb0bdbf5cceeeb0240e792226b10db4235c18b7383099c3a9f10c14bc0d0"
+  },
+  {
    "path": "engine/vram_model.py",
    "sha256": "8152eda44f5a9f8596f818065dc1d616e513b79b9e7d0b09dcd731cbc86b60ba"
   },
   {
    "path": "node_pack/MANIFEST-banded.json",
-   "sha256": "b87262fd81275e1f5c91afdd8d9a27dd0d1f9acb304a5a1d7d9c483163ec7270"
+   "sha256": "a128c8650ab497681c3fe0e046189ca48498ae745902aa50ac3c123848a7c4ab"
   },
   {
    "path": "node_pack/MANIFEST.json",
-   "sha256": "e23b48be2813cdf9f80a271888f3ae7927be26ddc1aafc656691f00267cd9b54"
+   "sha256": "79e124513dea7bc6509b5c08c07d35caca3c1870a17da7162d9c78a64605071b"
   },
   {
    "path": "node_pack/claude_banded/LICENSE.txt",
@@ -135,7 +147,7 @@
   },
   {
    "path": "node_pack/claude_banded/bxf/dehalo.py",
-   "sha256": "09650d3869fedce4919007ec738894dcaa4e6ed4e8babf62468bb3ae7efe1d86"
+   "sha256": "d8c8b71e7cfa1419ce25b31b1eedad57369a95fc4bcb1066c9b3db3322e9109f"
   },
   {
    "path": "node_pack/claude_banded/bxf/finish.py",
@@ -175,7 +187,11 @@
   },
   {
    "path": "node_pack/claude_creative/__init__.py",
-   "sha256": "aa4ea924542679d313ac6c00942466fb2e7108239e0394060ed4f5ab6b6bc9fc"
+   "sha256": "660434d257cd1573b7f5b2c844d7d2253f09a70ad262f720273e13a2f0c57b99"
+  },
+  {
+   "path": "node_pack/claude_creative/dat_fast.py",
+   "sha256": "1db2991ac4bf2f6da2389f359c8f6a26ad7688634aaf0051304a5fa1558105d7"
   },
   {
    "path": "node_pack/claude_creative/imageops.py",
@@ -206,16 +222,24 @@
    "sha256": "144090c12ce2961021acc4dfd386ab317fdded1dfdb27d3178e991d45f0e5331"
   },
   {
+   "path": "node_pack/claude_creative/v4finish_halo.py",
+   "sha256": "1f630c9016db5c8c2afaa25d7073376fac2b0db186c284a6e592a9a783e5366e"
+  },
+  {
+   "path": "node_pack/claude_creative/v4finish_par.py",
+   "sha256": "8e6d68c021c61a206b4043dd57d878085c5ed77cae173f7a0aa38bfdcf30007e"
+  },
+  {
    "path": "service/__init__.py",
    "sha256": "7f0e8e6a4b0a9edc56588d326c8f44053b344277abc29239ec8e68e01a52c9e3"
   },
   {
    "path": "service/api.py",
-   "sha256": "b9caad59494b4eba2baa280cdbc2b487267b0936836439eb79fd4d7452143c68"
+   "sha256": "1adee18243944bfe0dfda07a5527205843d5626b1fbe24aafe59bb732f686145"
   },
   {
    "path": "service/app.py",
-   "sha256": "d0d3d30a370d8a0bdccb312610d908300e162b7a7bc2227012f26da561f794ef"
+   "sha256": "6615ce42e51877497eeefd7c16c883867617e81e00f9573ddfbf0a4953ae81cb"
   },
   {
    "path": "service/banded_runner.py",
@@ -227,7 +251,7 @@
   },
   {
    "path": "service/bxf_probe.py",
-   "sha256": "323cdd91d6dc890074105479a9b43a7d3dd7e4d4e3d13aa792cf305d3eafcb22"
+   "sha256": "a6e3dfd5ae15bd0e741e94d87f0c1c6376f1e9f7c98651c82d54837c7d6ecf62"
   },
   {
    "path": "service/card_factor.py",
@@ -235,7 +259,7 @@
   },
   {
    "path": "service/comfy.py",
-   "sha256": "f194dbb038ac2e12e228406ffacd5622bcc577a6935d07f2417bbce3a8c0da71"
+   "sha256": "1442830cb54e778045f96b94e42933d8218b8008ec7550c362c90458f81a7902"
   },
   {
    "path": "service/comfy_main.py",
@@ -247,7 +271,7 @@
   },
   {
    "path": "service/engine_options.py",
-   "sha256": "b828148dfb51decab14db49bf975307b79681c194f450a81c79d5e505c207c4d"
+   "sha256": "ed76adb439daf3258380299ceb0d093ee53d470cfe8dbc3427f9d79c5a9769ec"
   },
   {
    "path": "service/errors.py",
@@ -255,23 +279,23 @@
   },
   {
    "path": "service/fake_comfy.py",
-   "sha256": "77644e7ec87564539b755e7447f485cbfc97d630e54b0a11a7276f416adf63b6"
+   "sha256": "9e4f8c885fc8c935c3e9ae051f2bca2a436074d8edbaad8c2bba8919bce0d491"
   },
   {
    "path": "service/gpu_policy.py",
-   "sha256": "9983647c3add56d2b27f51fdac56696a14e551634e1bbbb05482763aec526553"
+   "sha256": "e0eccf13bed51e48feec775502186ecd566041af7a726a7876c264ee0811f461"
   },
   {
    "path": "service/images.py",
-   "sha256": "bba43e3883eee9a9c69323f313153e0481084bafdac08191a3e35e03e8279bc8"
+   "sha256": "79037db3178094a1b5355804abc946332326bb8229fe3a4d982636096e607ad4"
   },
   {
    "path": "service/lifecycle.py",
-   "sha256": "aec57483f5727401c2f601d86f02246e6e3a2e3909e074beb0ae4b0f9941bf32"
+   "sha256": "bd70eedd9a9dfcee1816269b8c6bdec4378219ec6385771319fc57bf6fa555b1"
   },
   {
    "path": "service/live.py",
-   "sha256": "96682518e988748abdb4db11c5acc25e7d9d7f7fedd1854823f0763d2ecff670"
+   "sha256": "bf9e4febfb9de6a7679380117b340c9e49e6c8b3a3b5159dbc11d74ba3fba1e5"
   },
   {
    "path": "service/logs.py",
@@ -283,7 +307,7 @@
   },
   {
    "path": "service/media.py",
-   "sha256": "1dfa984470f1b48755e4fb5dfca8273cb37e5820b723b9bcf56f4fa1f8a3c34a"
+   "sha256": "7276aecad914cc7a8ad8836740158f08fdc0c3728c410ce4070e7e43fdaa8077"
   },
   {
    "path": "service/memory_policy.py",
@@ -291,7 +315,7 @@
   },
   {
    "path": "service/naming.py",
-   "sha256": "0c24ea9fe49658e8cc4528e2f77ead531778e29d2396fb46e14891936beec720"
+   "sha256": "ea034c135175c24ca909dc4fc28491b829bb88ec1d3119559519309ea32ff64d"
   },
   {
    "path": "service/notify.py",
@@ -307,7 +331,7 @@
   },
   {
    "path": "service/runner.py",
-   "sha256": "c2260facbfd2e9af824e9d7206d3f82d46d3de9cca73780156bc139c4c3420e8"
+   "sha256": "86db79ca80aa66058a4fdb40fe971c646cc6858df348849008b120df708cf1ec"
   },
   {
    "path": "service/settings.py",
@@ -315,11 +339,15 @@
   },
   {
    "path": "service/store.py",
-   "sha256": "9ef26735385bfce8366bcb894c1bcb74208f77eb7d5eceafb350834a75c319ea"
+   "sha256": "a1aa6f094ac6ffe045334c74dd7de95ea2e7e75edabc6f3ed32132faa824293e"
+  },
+  {
+   "path": "service/ui_facts.py",
+   "sha256": "605b36126fe4d2721f55fa3680e97da8df08f342c33625249666cc3ee73fd07e"
   },
   {
    "path": "service/util.py",
-   "sha256": "35bb59f264b416df6aebead30fe541ac56c7eca552acbf6e495b451ecc5cad44"
+   "sha256": "d82235c39c079bebe9661bc40155a3aa8f63187577fd2cd2b69333d39d46f263"
   },
   {
    "path": "service/windows_job.py",
@@ -327,7 +355,7 @@
   },
   {
    "path": "service/workers.py",
-   "sha256": "00a89249276232f0b1098b8f502a37d7a395bf097e2d85604e2dcdd629d8aa74"
+   "sha256": "0fc3c937d58ec9a7b23fbdc145719b8a896ab8feacb91317b06beb0bcf5a9c2d"
   },
   {
    "path": "service/wsclient.py",

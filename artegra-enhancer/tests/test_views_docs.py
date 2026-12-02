@@ -34,7 +34,7 @@ CARDS_PLACEHOLDER = '<the graphics cards from the proof record>'          # KNOW
 
 # The Large-image engine's memory grows with the output (engine/banded_plan.py stage_peaks: the sampler state per render
 # pixel, the X_up term per render MP and the finish terms per output pixel), so no text may say that it follows the band, the
-# chunk or the tile rather than the image (Max's rule: nothing dressed up as more than it is).
+# chunk or the tile rather than the image (the rule: nothing is described as more than it is).
 _UNIT = r'(?:bands?|chunks?|tiles?|strips?|windows?)'
 _DEPENDS = (r'(?:follows?|track(?:s|ed)?|depends?(?: only)? on|scales? with|(?:is |are )?set by|(?:is |are )?bounded by|'
             r'(?:is |are )?capped by|(?:is |are )?limited (?:by|to)|stays? (?:within|inside))')
@@ -189,7 +189,7 @@ def test_the_engine_start_section_describes_the_wired_probe():
 
 @draft_only
 def test_the_recorded_copy_findings_are_acted_on():
-    """S4 (wp/2-service/copy-review-1.txt and -2.txt): the findings in this package's release text."""
+    """S4: the findings in this package's release text."""
     every = ' '.join(b for rel in DOCS for b in drafts(read(rel)))
     assert 'keeps its sizes' not in every                                          # 'Bolt keeps its sizes' was unclear
     assert 'as 5.0.1 does' not in every                                            # the Large-image engine is new
@@ -266,7 +266,7 @@ def test_no_text_says_the_memory_follows_the_band_rather_than_the_image():
 
 
 def test_larger_outputs_need_more_memory_as_the_release_notes_say():
-    """The release notes' memory sentence is the planner's: on the 128 GB workstation the Large-image plan's memory rises
+    """
     with the output (276, 490 and 1,024 MP), and on a 64 GB PC a 32,000 x 32,000 px result does not fit and is refused
     before it starts (5.0.1's own refusal is the answer)."""
     from unittest import mock

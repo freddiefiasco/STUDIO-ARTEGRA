@@ -1,4 +1,4 @@
-"""The node pack's detailed-preview decoder lookup names no network location (QA1-02).
+"""The node pack's detailed-preview decoder lookup names no network location.
 
 The decoder is found where the app's workers register it (vae_approx in the models folder) or where
 CLAUDE_LIVE_TAESD points. With neither, the fallback is empty: loading '' fails at once, the failure is recorded and

@@ -91,7 +91,7 @@ Item {
         readonly property int smaller: caption.viewer ? caption.viewer.retrySmaller : 0
         readonly property bool inStandard: caption.failed && caption.tab !== null && typeof caption.tab.retryInStandard === "function"
                                            && caption.tab.retryInStandard(caption.row, smaller > 0 ? smaller : undefined)
-        // Beta layer (audit AUD-06): out of memory, with Save GPU memory not yet in use, offers that first.
+        // Beta layer: out of memory, with Save GPU memory not yet in use, offers that first.
         readonly property bool lessMemory: !inStandard && caption.failed && caption.tab !== null
                                            && typeof caption.tab.lessMemoryHelps === "function" && caption.tab.lessMemoryHelps(caption.row)
         text: !caption.hasRow ? "" : inStandard ? "Try again in Redux" : lessMemory ? "Try again with Save GPU memory"

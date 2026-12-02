@@ -28,7 +28,7 @@ TIER3_GB, TIER3_BPO, TIER3_BPI = 1.8, 480.0, 72.0
 BXF_GB, BXF_BPO, BXF_BPI = 0.75, 64.0, 72.0
 POOL_PROC_GB = 0.4                      # one pool process: its interpreter, numpy and scipy (engine/banded_plan.POOL_PROC_GB)
 NARROW_W = 5600                         # below this output width lf.dm (the s = 4 torch conv) may run whole on a small band
-# Wave 3 measured the bound at the production values (fin3-mem-a, fin3-mem-b on the render node class: the Job peak commit
+# Wave 3 measured the bound at the production values (fin3-mem-a, fin3-mem-b on the test PC class: the Job peak commit
 # of the finish and its pool processes at 3 GiB / 2 and 6 GiB / 4 processes, and 2 GiB / 1, with protect and release masks on,
 # on the release bar's finish planes from 30.6 to 490 MP; tier 3 at 32,000 px wide stages of 1,200 and 2,400 rows with every
 # branch, and of 600 and 320 rows whose scenes, the base tile's top 300 and 160 pre rows, hold no floor, litter or sky gaps
@@ -41,7 +41,7 @@ MARGIN_WAVE3 = 1.10
 RAISED = {}
 
 # The finish's work disk (wave 3; the planner's disk figure engine/banded_plan.DISK_O and the service's disk check
-# engine/planes.live_bytes count it, applied by the merge role from the finish package's adds.bound_raises; the service's
+# engine/planes.live_bytes count it; the service's
 # physical-memory rule counts only the live part of the scratch, service/banded_runner.FINISH_LIVE_BPO): SCRATCH_BPO bytes
 # per finish-plane pixel (the stage's padded finish plane, W x H) of the BXF's scratch folder, an upper bound of its sampled
 # real size in every wave-3 run (297.5 on 2x stages from 30.6 to 490 MP at every band budget and process count, 238.0 on a
@@ -52,19 +52,18 @@ RAISED = {}
 # more: count it over the finish plane.
 SCRATCH_BPO, STAGE_PLANES_BPO = 298, 12
 
-# Halo Reduction (beta), the per-job option of the last pass's finish (node_pack/claude_banded/bxf/dehalo.py; HANDOVER-ENGINE-
-# CORE.md 13a), counted only for a stage that runs it (a plan made with the option: its last stage's dehalo_f, the clamp's
+# Halo Reduction (beta), the per-job option of the last pass's finish (node_pack/claude_banded/bxf/dehalo.py), counted only for a stage that runs it (a plan made with the option: its last stage's dehalo_f, the clamp's
 # output px per original px). It runs after every other pass of the finish, in row bands of a registered height each read
 # with the clamp's reach above and below (dehalo_reach), one band at a time:
 # - DEHALO_BPP: private bytes per pixel of the rows one band call reads. Measured as the process's peak commit above its
 #   inputs, one band call per fresh process, on dense synthetic edges (every pixel near an edge of geometry): the post clamp
 #   87.8-88.3 B, the final clamp (its luma and both opponent chroma clamps) 122.6-124.7 B at f 2, 4 and 8 (traced peaks
-#   87.5-124.2; the role's development record, research/v5-engine-20261119/halo-port). Counted at 200 (1.6 x);
+#   87.5-124.2). Counted at 200 (1.6 x);
 # - DEHALO_PLANES_BPO / DEHALO_PLANES_BPI: its scratch planes per finish-plane px (the reference, the clamped luma, its
 #   change and the two results of the final clamp: 4 + 4 + 4 + 12 + 12) and per input px (the source's luma and opponent
 #   chroma, 4 + 4 + 4), all counted live together (an upper bound of the Workspace's added count) and on disk;
 # - DEHALO_ANCHOR_BPI: a later pass's anchor plane (u8 3 per padded input px) and the horizontal pass of its resize (u8 3);
-# - DEHALO_S_PER_READ_MP: both clamps' seconds per megapixel read (measured 0.82-1.78 s on the workstation's CPU on the
+# - DEHALO_S_PER_READ_MP: both clamps' seconds per megapixel read (measured 0.82-1.78 s on the test PC's CPU on the
 #   same dense edges; counted at 3.0, 1.7 x).
 DEHALO_BPP = 200.0
 DEHALO_PLANES_BPO, DEHALO_PLANES_BPI = 36, 12
@@ -126,7 +125,7 @@ EW = ('np.hypot', 'ufunc exp f32', 'ufunc exp toe f32', 'ufunc tanh f32', 'ufunc
       'matmul 3x3 f32', 'v4.luma', 'v4.rgb2lab', 'v4.lab2rgb', 'v4.hsv', 'v4.warm_gate', 'v4.smooth01', 'v4.to_u8')
 
 # Every local call of the BXF, by pass: ((bytes per output pixel of its band call, its reach in rows, the ops it names besides
-# EW), ...); a pass with two calls (clamped: the lead and the mm clamp) lists both. Iteration-numbered passes are written with
+# EW), ...); a pass with two calls (clamped: the first call and the mm clamp) lists both. Iteration-numbered passes are written with
 # <it>. Recorded from the finish itself in every option case (tests/worker/test_bxf_memory.py checks this table against the
 # calls the finish makes). The band executor's decision for a call needs all three: its height comes from its bytes per pixel
 # and reach (engine/bxf/local.Runner.would_band), and G1's domain is keyed on that height and the smallest band it reads.
@@ -309,7 +308,6 @@ def finish_commit_gb(output_size, input_size, band_gb, processes, tier, whole_op
     (table: what engine/bxf/g1.load() returns for the worker; whole_passes_for) and, in addition, every one named through
     whole_ops (op names run whole: the passes that call them, the whole-plane ops among them, and the output when to_u8 or the
     toe is among them; on a narrow stage lf.dm). Without a table only whole_ops counts; a planner must pass the table, because
-    a table's verdicts alone (its classed-whole ops) do not say where its measured domain ends (fin-chk-1). The calls run one
     at a time, so the whole transient is the largest of them, not their sum; a band over the budget counts at its size.
     dehalo_f: the stage runs Halo Reduction (beta) with this f; its band (dehalo_band_gb) counts where it is the larger."""
     from .. import bands

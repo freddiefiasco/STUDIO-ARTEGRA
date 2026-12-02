@@ -1,8 +1,6 @@
 """5.0.2 build wave 2: what the merge of the five packages relies on, checked in process (sizes only).
 
 - The real-service split tests (tests/service/test_banded_service.py, test_admission_service.py and
-  test_integ_large_image.py) run 8x of 4000 x 160 on the workstation class and expect every pass split into prompt A and a
-  finish in a fresh engine. On the workstation class a stage splits when its finish phase binds its upper bound
   (banded_plan.split_needed). With the plan package's wave-2 model terms merged, 4000 x 64 (the wave-1 size) keeps its
   first passes whole, so the tests moved to a size whose every stage splits under either finish tier.
 - The test launcher's CU_TEST_BXF_AVAILABLE (tests/qa/launch_service.py) plans a real-service test as if the banded exact
@@ -19,14 +17,14 @@ from engine import banded_plan, controls, fast_recipe, graph_banded, planner
 
 ROOT = Path(__file__).resolve().parents[1]
 DEV_SIZES = {'ws128': 2000.0, 'pc64': 2000.0, 'pc48': 2000.0}        # the real-service tests' CU_TEST_DEV_CHANNEL
-WS_CAP = 122.2
+CAP_128GB = 122.2
 
 
 class TheRealServiceSplitTestsPremise(unittest.TestCase):
     def test_8x_of_4000_x_160_splits_every_pass_on_the_workstation_under_either_tier(self):
         for bxf in (False, True):
             with self.subTest(bxf_available=bxf), mock.patch.object(banded_plan, 'BXF_AVAILABLE', bxf):
-                p = banded_plan.plan_banded(4000, 160, 8, WS_CAP, proven=DEV_SIZES)
+                p = banded_plan.plan_banded(4000, 160, 8, CAP_128GB, proven=DEV_SIZES)
                 self.assertTrue(p.ok, p.reason)
                 self.assertEqual(p.output_size, (32000, 1280))
                 self.assertEqual(p.banded['machine_class'], 'ws128')
@@ -36,10 +34,9 @@ class TheRealServiceSplitTestsPremise(unittest.TestCase):
                     self.assertEqual(banded_plan.stage_peaks(s, 'ws128', False)['up'][1], 'finish')
 
     def test_the_wave_1_size_no_longer_splits_every_pass(self):
-        """Why the tests moved: 8x of 4000 x 64 keeps at least one pass whole on the workstation under either tier."""
         for bxf in (False, True):
             with self.subTest(bxf_available=bxf), mock.patch.object(banded_plan, 'BXF_AVAILABLE', bxf):
-                p = banded_plan.plan_banded(4000, 64, 8, WS_CAP, proven=DEV_SIZES)
+                p = banded_plan.plan_banded(4000, 64, 8, CAP_128GB, proven=DEV_SIZES)
                 self.assertTrue(p.ok, p.reason)
                 self.assertFalse(all(s.split_finish for s in p.stages))
 
@@ -70,10 +67,10 @@ class TheTestLaunchersFinishSwitch(unittest.TestCase):
 class TheForcedBoltPlanBuildsWithTheShippedRecipe(unittest.TestCase):
     def test_plan_forced_in_bolt_mode_builds_its_large_image_graph(self):
         self.assertEqual(f"{fast_recipe.RECIPE['name']}@{fast_recipe.RECIPE['version']}", graph_banded.BOLT_RECIPE)
-        classic = planner.plan(1280, 960, 2, ram_cap_gb=WS_CAP)
+        classic = planner.plan(1280, 960, 2, ram_cap_gb=CAP_128GB)
         self.assertTrue(classic.ok)
         self.assertEqual(classic.engine, 'classic')
-        p = banded_plan.plan_forced(classic, WS_CAP, mode='fast')
+        p = banded_plan.plan_forced(classic, CAP_128GB, mode='fast')
         self.assertTrue(p.ok, p.reason)
         self.assertEqual(p.banded['mode'], 'bolt')
         self.assertEqual(p.banded['recipe'], graph_banded.BOLT_RECIPE)

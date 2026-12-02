@@ -1,5 +1,4 @@
-"""Small-card admission (engine design ENGINE-DESIGN.md 8.1 and 8.3; B14): the classic graphics-memory model against
-ENGINE-FACTS 2.3's measured terms, no Classic refusal on any card (26 Nov 2026: a plan that does not fit a card of 24 GiB or
+"""Small-card admission (engine design 8.1 and 8.3; B14): the classic graphics-memory model against
 less runs as in 5.0.1, with a note; nothing at all on a 32 GB card, which behaves exactly as 5.0.1), and the Large-image
 engine's VRAM classes. In-process (Runner with
 SimpleNamespace stubs; no service process). Sizes only."""
@@ -45,7 +44,6 @@ def plan_of(*stages, engine='classic', size=(4000, 4000), factor=2):
 
 
 class TheClassicModelAgainstTheMeasurements(unittest.TestCase):
-    """ENGINE-FACTS 2.3 and S0b: the model is an upper bound of what was measured on a warm RTX 5090 (reference profile)."""
 
     def test_the_sam_moment(self):
         for I, measured_peak in ((30.6, 23.9), (32.8, 25.7)):          # P0 peak (worker share), stock SAM
@@ -88,7 +86,7 @@ class TheClassicModelAgainstTheMeasurements(unittest.TestCase):
 
 
 class ClassicPlansAreNeverRefused(unittest.TestCase):
-    """Small cards (the product owner, 26 Nov 2026: "it needs to facilitate more and more nvidia cards, not less"): 5.0.1 refuses no plan
+    """Small cards: 5.0.1 refuses no plan
     for graphics memory, so 5.0.2 refuses no Classic plan for it. On a card of 24 GB or less the SAM step follows the card
     (vram_model.card_sam_lean), and a plan that still does not fit runs, partly in shared memory, with a note
     (tests/test_small_cards.py)."""

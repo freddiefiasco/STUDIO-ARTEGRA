@@ -586,11 +586,11 @@ def geometry_edges(Yref, gx, gy, coh, f, c_edge, coh_min, len_min, coord64=False
 
 
 def _gpool(x, s, oy=0, H_full=None):
-    """Gaussian blur of sigma s (s > 8) through a pooled grid ANCHORED TO THE WHOLE IMAGE (halo round 2): cells of
+    """Gaussian blur of sigma s (s > 8) through a pooled grid ANCHORED TO THE WHOLE IMAGE: cells of
     q = int(s // 4) px start at the image's row 0 and column 0, so a full-width band of rows [oy, oy + h) of an image of
     H_full rows gives the whole image's values on its rows wherever the band carries edge_profile_clamp_reach() rows of
     real image above and below. (g() starts its grid at the array's own first row and zooms back to the array's own size,
-    so a band of it differs from the whole image everywhere: round 1's D6.)
+    so a band of it differs from the whole image everywhere.)
     Cells past the image's last row or column repeat it (as g()'s 'edge' padding); a band's partial cells at a cut are left
     out. Cell means are summed in a fixed order (rows, then columns, float64), the grid is blurred by gaussian_filter
     (sigma s / q) and read back bilinearly at every pixel centre, clamped to the end cells."""
@@ -636,7 +636,7 @@ def _gpool(x, s, oy=0, H_full=None):
 
 def edge_profile_clamp_reach(f, p=None):
     """Rows of real image a band of edge_profile_clamp(..., smooth='pooled') must carry above and below its own rows for its
-    values to equal the whole image's (halo round 2; strip-exact). The sum of every step's reach: the orientation and edge
+    values to equal the whole image's (strip-exact). The sum of every step's reach: the orientation and edge
     test, the component test (a component of >= L px has >= L px within L - 1 px of each of its pixels, so labelling a band
     with that margin decides it exactly), the zone dilations, the tangent means, the envelope's min / max, the pooled tone
     and texture fields (cells of 3f px, blurred over 4 sigma), and a margin of 8 rows."""
@@ -694,7 +694,7 @@ def edge_profile_clamp(Y2, Yref, f, p=None, Yenv=None, smooth='g', oy=0, H_full=
     thin-line test, while Yref still gives where the edges of geometry are and their direction (a later pass: the edges
     of the original, the envelope of the previous pass's own output).
     Returns float32 luma of the same shape; with no edge of geometry it is Y2 itself, bit for bit.
-    smooth: 'g' (round 1: the tone offset and texture level through g()) | 'pooled' (round 2: through _gpool, whose grid is
+    smooth: 'g' (the tone offset and texture level through g()) | 'pooled' (through _gpool, whose grid is
     anchored to the whole image, so the clamp is exact in bands: edge_profile_clamp_bands). oy, H_full: with 'pooled', the
     first row of Y2 in the whole image and the whole image's rows (a band); every other step is local."""
     if smooth not in ('g', 'pooled'):
@@ -768,7 +768,7 @@ def edge_profile_clamp(Y2, Yref, f, p=None, Yenv=None, smooth='g', oy=0, H_full=
 def post(D, Y, Yq, Y2, zone, Q, ar='plain', kb=0.75, kb_pre=False, chroma='mul', ar_min=200, dehalo=None, dehalo_smooth='g',
          dctx=None):
     """dehalo: None (5.0.1) or (Yref, f): edge_profile_clamp after keep_blacks (so the darks it restores are held too).
-    dehalo_smooth: the clamp's smooth fields ('g' round 1, 'pooled' round 2), or 'r3' (round 2 revision: edge_profile_clamp3
+    dehalo_smooth: the clamp's smooth fields ('g', 'pooled'), or 'r3' (edge_profile_clamp3
     with dehalo = (Yref, f, source luma, source RGB, guard); its luma change is left in dctx['dY'] for the final clamp)."""
     Y2 = Y2.copy()
     if ar:
@@ -808,16 +808,16 @@ def post(D, Y, Yq, Y2, zone, Q, ar='plain', kb=0.75, kb_pre=False, chroma='mul',
 
 
 # ---------------------------------------------------------------------------------------------------------------------------
-# Halo round 2 revision (halo2:fix-2, 21 Nov 2026; halo2:check D1, D3, D4): the 'edge3' clamp.
-# - Grain (D1): round 2 removed a pixel's excess in the share in which it is common along the edge, so a pixel under a
+# The 'edge3' clamp.
+# - Grain (D1): the unrevised clamp removed a pixel's excess in the share in which it is common along the edge, so a pixel under a
 #   strong rim was set to the bound, which is smooth along the edge: its grain was lost and a smooth band appeared. Here the
 #   along-edge mean's excess E is removed as an OFFSET (smooth along the edge), and each pixel keeps its own along-edge
 #   high-pass h (pixel - tangent mean) up to kh x the local texture level (+ the allowance); only the part of h beyond that
 #   (a bead of the halo, as 5.0.1's rims carry) goes, fading in with E.
-# - Guard (D4): round 2's guard keeps every lift (drop) on a ridge (valley) of the BILINEAR reference, whose flanks are
+# - Guard (D4): the guard keeps every lift (drop) on a ridge (valley) of the BILINEAR reference, whose flanks are
 #   wider than the line, so an overshoot beside a thin line is kept with it. 'fringe' holds the guard only where the
 #   source's own pixel is on the line (nearest sampling of the source at the pixel and at +-r along the normal); 'srcwin'
-#   (round 1's r1sw) bounds a guarded pixel at the source's own pixels within the window; 'fringe_srcwin' both. The
+#   (the r1sw) bounds a guarded pixel at the source's own pixels within the window; 'fringe_srcwin' both. The
 #   service's policy is DEHALO3_GUARD (halo2:fix-2's measurement: r1sw costs thin-line contrast).
 # - Chroma (D3): the final output's opponent chroma (R' - Y', B' - Y') goes through the same clamp against the source's
 #   local chroma envelope, where and in the proportion that the luma halo was removed (post + final), so a restored dark
@@ -948,7 +948,7 @@ def _clamp_channel(A2, Aenv, g, p, oy=0, H_full=None, guard='bil', Ysrc=None, se
 
 
 def edge_profile_clamp3(Y2, Yref, f, p=None, oy=0, H_full=None, Ysrc=None, guard='bil'):
-    """The halo fix, round 2 revision: edge_profile_clamp's envelope, tone offset, allowance and zone (pooled fields, the
+    """The 'edge3' clamp: edge_profile_clamp's envelope, tone offset, allowance and zone (pooled fields, the
     original as reference), with the grain kept (an offset smooth along the edge, the pixel's own along-edge high-pass up to
     kh x the texture level) and the thin-line guard `guard` (DEHALO3_GUARDS). Ysrc: the source luma at its OWN resolution
     (the pass input for a first pass, the anchor at its own frame for a later pass), for the guards other than 'bil'.
@@ -1061,7 +1061,7 @@ def protect_gate(protect, H, W, dil=12, feather=4.0, release=None):
 
 
 def to_u8(out):
-    """The offline stack's 8-bit write (reports/v4-analysis/lead/v4stack.py::main)."""
+    """The offline stack's 8-bit write."""
     return (np.clip(out, 0, 1) * 255 + .5).astype(np.uint8)
 
 
@@ -1133,9 +1133,9 @@ def chroma_mm(O, Q, hue_deg=10.0, rlo=0.9, rhi=1.18, rpad=2.5, neutral=4.0, s=2.
 
 
 def lf_hyb_min(mix, ref, robust=0.06, y0=0.10, y1=0.30):
-    """Copied from reports/v4-analysis/lead/r2/r2build.py lf_hyb_min (lead plan revision 2; not imported because importing r2build
-    re-points v4stack.OUT). On dark pixels take whichever of the additive and the gain LF result has lower chroma: the gain fixes the
-    additive navy tint on crushed leaves (S2), the additive form avoids the gain's saturation lift on dark warm wood (S4 chair leg)."""
+    """On dark pixels take whichever of the additive and the gain LF result has lower chroma:
+    the gain fixes the additive navy tint on crushed leaves (S2),
+    the additive form avoids the gain's saturation lift on dark warm wood (S4 chair leg)."""
     a = lf_add(mix, ref, robust); m = lf_mul(mix, ref, robust)
     ca, cm = a.max(-1) - a.min(-1), m.max(-1) - m.min(-1)
     sel = (1 / (1 + np.exp(-(ca - cm) / 0.01)))[..., None]          
@@ -1329,27 +1329,23 @@ def v4_finish(creative, structure, init, pre, protect=None, *, smooth=(0.3, 0.6)
               release=None, island_after_lf=False, dehalo=None, anchor=None, anchor_factor=None):
     """Offline v4 finish, bit-exact: v4stack.main(variant v4n) for protect=None, v4build variant v4b with the MK2 term union as
     protect. smooth = map smoothstep (v4c: (0.2, 0.5)); islands / chroma_clamp switch the island revert and the post-FIN clamp
-    (v4stack variant options 'islands' / 'hc'). Returns float32 HxWx3 in [0, 1]; to_u8() gives the offline PNG pixels.
-    v4e options (defaults keep v4b): keep_blacks 'pre_narrow' (v4n) | 'render' (v3g render-keyed: S1 p1 +.011 -> +.0034 vs CV);
     clamp 'lead' (warm-tight chroma_hc2) | 'mm' (mismatch-aware chroma_mm: no PRE colours painted onto redrawn vegetation).
     v4e = smooth (0.2, 0.5), keep_blacks 'render', clamp 'mm' (offline: v4build v4d_nohc + v4mods.chroma_mm).
-    v4f options (defaults keep v4b): lf 'hyb' (lead hybrid LF) | 'hybmin' (min-chroma hybrid LF, lead r2 lf_hyb_min); clamp
-    'agree5' (lead r2 clamp_r2 mode agree5); glow None | 'skygaps' (lead r2 csc_sky mode gaps, rim 5, tol .03, dil 4; 'none' = None).
     v4f = V4F = smooth (0.2, 0.5), keep_blacks 'render', lf 'hybmin', clamp 'agree5', glow 'skygaps' (offline: v4build v4f_nohc ->
     8-bit PNG -> v4final.py). Each later stage reads what its offline tool reads: 'mm' and 'agree5' clamp the 8-bit pre-clamp image
     (v4mods / v4final read the saved PNG), 'agree5' in v4final's overlapping strips with the glow on its float output (one process,
     as v4final); after 'lead', 'mm' or no clamp the glow reads that stage's 8-bit result (r2glow.py on the saved PNG).
     v6 halo fix (20 Nov 2026): dehalo None | 'off' (5.0.1, bit for bit) | 'edge' (edge_profile_clamp in post, after keep_blacks).
     With dehalo on, the large-scale blurs (g, sky_gaps) also read their last row and column (zoom mode 'nearest'): no bright
-    or dark last row on frames whose side is a multiple of the pool factor (round 2, halo:check D5).
+    or dark last row on frames whose side is a multiple of the pool factor.
     Its reference is the bilinear of `anchor` (the ORIGINAL job input at this pass's input frame, for a later pass) at output
     size with f = anchor_factor (output px per original px), else the bilinear of pre with f = output / pre. 'edge_preenv'
     (the service's mode for a later pass): with an anchor, the edges come from the anchor and the envelope from pre.
-    Halo round 2 (21 Nov 2026; the service gives these to the LAST pass only, every earlier pass runs 5.0.1's finish):
+    The service gives these to the LAST pass only, every earlier pass runs 5.0.1's finish:
     'edge2' = 'edge' with the clamp's smooth fields on a grid anchored to the whole image (exact in bands) and 5.0.1's zoom
-    mode (the border fix is its own change, border/fix); 'edge2f' = 'edge2' and the same clamp once more on the finish's
+    mode (the border fix is its own change); 'edge2f' = 'edge2' and the same clamp once more on the finish's
     final output (after the chroma clamp and the sky-glow cap, before the toe), with the same reference.
-    Round 2 revision (halo2:fix-2, 21 Nov 2026; last pass only, as round 2): 'edge3' = 'edge2' with edge_profile_clamp3 (the
+    'edge3' = 'edge2' with edge_profile_clamp3 (the
     grain kept, the thin-line guard DEHALO3_GUARD: 'first' for a pass whose input is the original, 'later' with an anchor);
     'edge3f' = 'edge3' and _final_clamp3 on the final output (luma, then the chroma of every pixel the clamps changed)."""
     if (keep_blacks not in ('pre_narrow', 'render') or clamp not in ('lead', 'mm', 'agree5') or lf not in ('hyb', 'hybmin')
@@ -1458,7 +1454,7 @@ def v4_finish(creative, structure, init, pre, protect=None, *, smooth=(0.3, 0.6)
 
 
 def _final_clamp(out, ref):
-    """Halo round 2, 'edge2f': the round-2 clamp once more on the finish's final RGB (after the chroma clamp and the sky-glow
+    """'edge2f': the round-2 clamp once more on the finish's final RGB (after the chroma clamp and the sky-glow
     cap, which can lift an edge's overshoot again), with the reference the post clamp used; the luma change is added to
     every channel. ref None: out unchanged (every other mode)."""
     if ref is None:

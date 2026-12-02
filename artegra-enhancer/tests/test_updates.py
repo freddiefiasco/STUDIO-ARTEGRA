@@ -21,14 +21,14 @@ def answer(name):
 def test_the_beta_is_up_to_date_against_todays_list():
     result = updates.check(answer=answer("as-of-2026-11-17.json"))
     assert result["state"] == "current"
-    assert result["message"] == "Artegra Enhancer (Beta) 5.0.2 Beta 2 is up to date."
+    assert result["message"] == "Artegra Enhancer (Beta) 6.0.0 Beta 1 is up to date."
 
 
 def test_this_release_is_up_to_date_while_5_0_1_beta_1_is_the_latest_on_github():
     # GitHub's list on 27 November 2026, before 5.0.2 is published
     result = updates.check(answer=answer("as-of-2026-11-27.json"))
     assert (result["state"], result["latest"]) == ("current", "5.0.1-beta.1")
-    assert result["message"] == "Artegra Enhancer (Beta) 5.0.2 Beta 2 is up to date."
+    assert result["message"] == "Artegra Enhancer (Beta) 6.0.0 Beta 1 is up to date."
     # and against the list of 19 November, when 5.0.0 Beta 1 was the latest
     result = updates.check(answer=answer("as-of-2026-11-19.json"))
     assert (result["state"], result["latest"]) == ("current", "5.0.0-beta.1")
@@ -44,7 +44,7 @@ def test_this_release_is_up_to_date_while_5_0_2_beta_1_is_the_latest_on_github()
     beta_1 = with_release("artegra-enhancer-v5.0.2-beta.1", json.loads(answer("as-of-2026-11-27.json")))
     result = updates.check(answer=json.dumps(beta_1))
     assert (result["state"], result["latest"]) == ("current", "5.0.2-beta.1")
-    assert result["message"] == "Artegra Enhancer (Beta) 5.0.2 Beta 2 is up to date."
+    assert result["message"] == "Artegra Enhancer (Beta) 6.0.0 Beta 1 is up to date."
 
 
 def test_5_0_2_beta_1_and_5_0_1_beta_1_are_offered_this_release_once_it_is_published():
@@ -69,11 +69,32 @@ def test_5_0_0_beta_1_is_offered_this_release_once_it_is_published():
     assert updates.check(answer=json.dumps(published))["state"] == "current"
 
 
+def test_this_release_is_up_to_date_while_5_0_2_beta_2_is_the_latest_on_github():
+    # GitHub's list on 1 December 2026, with 5.0.2 Beta 2 published as the latest release (put together from
+    # as-of-2026-11-27.json and the two 5.0.2 publication records, not fetched)
+    result = updates.check(answer=answer("as-of-2026-12-01.json"))
+    assert (result["state"], result["latest"]) == ("current", "5.0.2-beta.2")
+    assert result["message"] == "Artegra Enhancer (Beta) 6.0.0 Beta 1 is up to date."
+
+
+def test_every_published_beta_is_offered_this_release_once_it_is_published():
+    today = json.loads(answer("as-of-2026-12-01.json"))
+    tag = "artegra-enhancer-v6.0.0-beta.1"
+    published = [{"tag_name": tag, "name": "Artegra Enhancer (Beta) 6.0.0", "draft": False, "prerelease": False,
+                  "html_url": updates.RELEASES_URL + tag}] + today
+    for current in ("5.0.2-beta.2", "5.0.2-beta.1", "5.0.1-beta.1", "5.0.0-beta.1"):
+        assert updates.check(current=current, answer=json.dumps(published)) == {
+            "state": "available", "message": "Artegra Enhancer (Beta) 6.0.0 Beta 1 is available.",
+            "latest": "6.0.0-beta.1",
+            "url": "https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/tag/artegra-enhancer-v6.0.0-beta.1"}, current
+    assert updates.check(answer=json.dumps(published))["state"] == "current"
+
+
 def test_a_newer_beta_is_offered_with_its_release_page():
     result = updates.check(answer=answer("with-beta-2.json"))
-    assert result == {"state": "available", "message": "Artegra Enhancer (Beta) 5.0.2 Beta 3 is available.",
-                      "latest": "5.0.2-beta.3",
-                      "url": "https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/tag/artegra-enhancer-v5.0.2-beta.3"}
+    assert result == {"state": "available", "message": "Artegra Enhancer (Beta) 6.0.0 Beta 2 is available.",
+                      "latest": "6.0.0-beta.2",
+                      "url": "https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/tag/artegra-enhancer-v6.0.0-beta.2"}
 
 
 def test_drafts_foreign_tags_and_unparsable_versions_are_skipped_and_a_foreign_link_is_not_used():
@@ -96,7 +117,8 @@ def test_answers_without_a_release_fail_plainly(data):
 
 def test_version_order():
     order = ["0.1.0-alpha.4", "5.0.0-beta.1", "5.0.0-beta.2", "5.0.0-beta.10", "5.0.0-rc.1", "5.0.0", "5.0.1-alpha.1",
-             "5.0.1-beta.1", "5.0.1-beta.2", "5.0.1", "5.0.2-beta.1", "5.0.2-beta.2", "5.0.2-beta.3", "5.0.2"]
+             "5.0.1-beta.1", "5.0.1-beta.2", "5.0.1", "5.0.2-beta.1", "5.0.2-beta.2", "5.0.2-beta.3", "5.0.2",
+             "6.0.0-beta.1", "6.0.0-beta.2", "6.0.0"]
     keys = [updates.parse_version(v) for v in order]
     assert keys == sorted(keys) and len(set(keys)) == len(keys)
     assert updates.parse_version("5.0.0-nightly.1") is None and updates.parse_version("v5.0.0") is None
@@ -107,7 +129,7 @@ def test_display_names():
     assert updates.display_version("5.0.0-rc.1") == "5.0.0 Release candidate 1"
     assert updates.display_version("5.0.0-alpha.4") == "5.0.0 Alpha 4"
     assert updates.display_version("5.0.0") == "5.0.0"
-    assert updates.display_version(VERSION) == "5.0.2 Beta 2"
+    assert updates.display_version(VERSION) == "6.0.0 Beta 1"
 
 
 def test_the_request_names_the_app_and_nothing_else():

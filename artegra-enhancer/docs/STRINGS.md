@@ -5,8 +5,8 @@ Every sentence follows Studio Artegra's copy policy: plain words, sentence case,
 ## Names
 
 - Artegra Enhancer (Beta)
-- Version 5.0.2 Beta 2
-- Redux (the API mode `standard`) and Bolt (`fast`)
+- Version 6.0.0 Beta 1
+- Redux (the API mode `standard`), Bolt (`fast`) and Turbo (`turbo`)
 
 ## Header and pages
 
@@ -22,8 +22,8 @@ Every sentence follows Studio Artegra's copy policy: plain words, sentence case,
 - Check GitHub for a newer version. Nothing is downloaded or installed until you choose to.
 - Check for updates
 - Checking for updates…
-- Artegra Enhancer (Beta) 5.0.2 Beta 2 is up to date.
-- Artegra Enhancer (Beta) 5.0.2 Beta 2 is available. (with **Download**, which opens the release page in the browser)
+- Artegra Enhancer (Beta) 6.0.0 Beta 1 is up to date.
+- Artegra Enhancer (Beta) 6.0.0 Beta 1 is available. (with **Download**, which opens the release page in the browser)
 - Couldn't reach GitHub. Check your connection and try again.
 
 ## Uninstall
@@ -36,7 +36,7 @@ Every sentence follows Studio Artegra's copy policy: plain words, sentence case,
 - The uninstaller could not start. Use Installed apps in Windows Settings to remove the app.
 - Installer: Uninstall %1? Your enhanced images are never removed. Next, you can choose whether to also remove the downloaded enhancement files and your settings.
 - Installer: This removes the app. Your enhanced images are never removed.
-- Installer: Also remove downloaded enhancement files (about 21 GiB) · Also remove settings and logs
+- Installer: Also remove downloaded enhancement files (about 21 GiB) · Also remove settings, logs and the app's copies of your images
 - Installer: Artegra Enhancer (Beta) is still running. Close it, then try again.
 
 ## Modes
@@ -47,6 +47,8 @@ The image controls keep the enhancement tab's existing wording with the new name
 - Bolt upscales 2× only. Choose Redux for 4× and above.
 - Bolt offers Light and Default only. Choose Redux for Strong, Heavy, Extreme or Custom.
 - Bolt works on images up to about 9 MP. Choose Redux for larger images.
+- Bolt upscales 2× and 4× only. Choose Redux for 6× and 8×. — v6, only while Bolt runs at 4× (engine_options.BOLT_4X_PROVEN with its rows B4-2 and B4-32; off in this build)
+- Bolt works on images up to about 9 MP at 2× and about 2 MP at 4×. Choose Redux for larger images. — v6, the same condition
 - Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit.
 - Bolt needs more memory for this image than this computer has.
 - Too large for Bolt on this computer: runs in Redux. · Too large for Bolt on this computer. · Images too large for Bolt run in Redux.
@@ -83,6 +85,306 @@ The image controls keep the enhancement tab's existing wording with the new name
 - Artegra Enhancer could not start. Run the installer again to repair it. Your images and enhancement files are kept.
 - Validation and connection errors in host/config.py and host/app.py name the missing folder, incomplete runtime, stopped engine or log action.
 
+## v6 early interface lane (27 Nov 2026)
+
+Every figure below comes from the service's answers (`/health`, `/api/inputs`, `/api/controls`); with a figure the service
+does not send, the words leave it out.
+
+Changed (old, then new, then why):
+- "over 9 MP" becomes "over 9.4 MP", and "Over 9 MP: runs in Redux" becomes "Over 9.4 MP: runs in Redux". Bolt's size
+  figure is the service's (`engine.fast.max_mp`, 9.375 said to one decimal). The band's tooltip says whole MP, rounded
+  down, so "over 9 MP" stays true of every image it counts.
+- "N images are over 9 MP and run in Redux." becomes "N images are too large for Bolt and run in Redux." when Bolt refuses
+  any of them for this computer's memory (they are not over the figure).
+- Halo Reduction (beta)'s tooltip while the service does not list the switch: "Softens bright and dark outlines along
+  edges. May lighten the sides of thin dark lines at 4×." becomes "Softens bright and dark outlines along edges." The
+  caveat's scale is the listing's.
+- "The engine is starting. The first start takes about 3 min. You can add images now." becomes "The engine is starting.
+  You can add images now." when no figure is known; with the service's figure it says "about N min".
+- On a card that works in smaller pieces by design (up to 24 GB on Auto), the band no longer says "2× may fail on GPU N";
+  its tooltip ends with the service's card sentence.
+- The import page: "PNG, JPEG, TIFF, WebP or BMP." becomes "PNG, JPEG, TIFF, WebP or BMP. Results up to 150 MP."
+- When the planner refuses every image (a 32 GB PC today): "Add images to upscale more" becomes "No image is ready to
+  upscale" and "Every image is too large for 2×" (short "Too large for 2×"), with the planner's own sentence in the
+  tooltip and the commit's reason.
+- While the host still holds the service and its answers pause: "The engine stopped." becomes "Reconnecting to the
+  engine… N s" for 60 s, then "The engine stopped." with Restart engine.
+- A start the service refused (models missing): "The engine stopped." becomes the service's sentence with Try again, and
+  "Repair installation…" in More where a repair can run.
+- Preferences > Graphics: "For 16 GB cards and very large images. Slower." becomes "For cards up to 24 GB and very large
+  images. Slower." ("For smaller cards and very large images. Slower." when the service sends no figure).
+- On a one-card computer the split switch is off and disabled, with "This computer has one graphics card."
+- A failed image's status sentence is the service's own (`error.text`), with its advice, figures and part: "GPU 2 ran
+  out of graphics memory during the detail pass." becomes, for example, "The graphics card ran out of memory. Close other
+  programs that use it, then try again." or "The engine ran out of system memory (limit 29.3 GB). Close other programs,
+  then try again." The cell keeps the deck's short words ("Failed: out of memory", "Failed: drive full", "Failed"),
+  chosen by the service's `error.code`.
+- A card that failed to start, which the service tries again by itself with no limit: "GPU 1 could not start. Retrying
+  (1 of 3)." and "GPU 1 is off for this batch. GPU 2 carries on." become "GPU 1 could not start. Trying again." (short "Trying
+  GPU 1 again"); the band's tooltip "GPU 1 is off for this batch. GPU 2 carries on alone." becomes "GPU 1 could not start
+  and is being tried again. GPU 2 carries on alone until it starts." A count is said only with the service's `retry_limit`; "Retry" is a Never word.
+- A failed image's recoveries are only the ones that change something; plain "Try again" when nothing else is left; Try
+  again at the smallest scale and Use 2× are built from the service's scales, disabled with "This image is already at
+  2×." at that scale.
+- "Upscaling N images." is said once the service has taken the images, for the images it took.
+
+New:
+- "GPU N has G GB of graphics memory, so it works in smaller pieces. Results can differ slightly and take longer. The time
+  is not measured on such cards yet." (the service's card sentence, in the band's and the mode rows' tooltips)
+- "Uses a lighter setting to fit this computer's memory." (the planner's note, in the scale line; 5.0.1's words);
+  "N of M use a lighter setting to fit this computer's memory." for several images; "It uses a lighter setting to fit
+  this computer's memory." when the service sends the flag without its note.
+- "Lighter setting: To fit this computer's memory" (Made with)
+- "Runs in Redux" (the table's cell for an image Bolt refuses for memory) and "Too large for Bolt on this computer: runs
+  in Redux." (its status sentence, 5.0.1's words); "N of M too large for Bolt stay in Redux." (the mode row's line)
+- "Finals." and "Drafts." alone, or with only the figures the service sent; "Not recorded" (Made with, a record with no
+  scale); "JPEG" or "PNG" alone (Before's Format when the depth was not read)
+- "Use both GPUs for one image is now off for the next images. Turn it on again in Preferences." (after Try again on one
+  card) and "Try again on one card could not change the setting. <the service's message>"
+- "N is saved as it is: its colour profile could not be read." / "N are saved as they are: their colour profiles could
+  not be read." (Save copies, a copy whose colour profile could not be read)
+
+## v6 integration (28 Nov 2026)
+
+The changes (`v6b:integrate`), each from a service answer; old, then new, then why:
+- The band's tooltip "N images are over 9 MP and run in Redux." becomes "N images are over 9.4 MP and run in Redux.": one
+  figure for Bolt's size wherever the window says it, as the mode row and the table's cell say it. The service's own
+  refusal sentence still says "up to about 9 MP".
+- A start the service refuses for one settings group, beside images it took: "Upscaling 1 image." alone becomes
+  "Upscaling 1 image. 1 could not start. <the service's sentence>"; the refused images' rows say "Not started" with the
+  service's sentence until they are changed or started. A start refused whole still says the service's sentence
+  alone.
+- An image chosen in a mode the service says cannot be used (its files missing; not while they are checked): its row says
+  "Runs in Redux", and its sentence is "Bolt can't be used, so it runs in Redux." (new).
+- A Bolt image that failed because Bolt could not make it (code mode_unavailable): its first recovery is "Try again in
+  Redux" (the Beta's words), not "Try again".
+- Made with, new row: "Engine" with "Large-image" or "Classic" (5.0.2's "Engine: Large-image" / "Engine: Classic") for a
+  run on an engine other than the arrangement's default (`/health engine.arrangement` default_engine): the Large-image
+  engine under 5.0.2's arrangement, the Classic engine taking a plan instead under REPLACE, with the service's reason in
+  its tooltip. A run on the default engine adds no row, so the record stays whole on a short panel.
+- The import page's "Results up to 150 MP." becomes the machine class's figure from `/health limits.max_output_mp`:
+  "Results up to 157 MP." on a 48 GB PC and "Results up to 213 MP." on 64 and 128 GB PCs (the Large-image engine's proven
+  size, never less with more memory). A 32 GB PC keeps 150. Open: until
+  5.0.2's processor check has run on a PC, its planner refuses the Large-image sizes there with the Classic engine's
+  words (the largest supported output is about 150 MP, or a memory figure), so the import page's figure is the class's
+  and a single image's answer can say less.
+
+## v6 integration fix (29 Nov 2026)
+
+The integration fix's changes (`v6b:integrate-fix`), old, then new, then why:
+- Made with, on a short panel (under 600 px of panel body: 1280 x 800, 1366 x 768 and smaller): the optional rows
+  (Description, Halo Reduction (beta), Matched, Lighter setting, Engine) share one line. Two or more become "Also" with
+  "<n> details"; one whose words take more than a line becomes "Also" with its name ("Lighter setting", "Description").
+  The tooltip and accessible name say every row as "<label>: <value>." and the engine with its reason in 5.0.2's form,
+  "Engine: Classic (<the service's reason>)." A roomy panel draws each row as before (the Engine row beside any other
+  optional row put "Upscale again…" under the cost band at 1280 x 800).
+- The import page's "Results up to N MP." is the largest output the planner accepts on this computer now
+  (`/health limits.max_output_mp`, a whole MP, with the accepted image as `limits.witness`): with a finish table, the
+  machine class's proven size ("Results up to 213 MP." on 64 and 128 GB PCs, "Results up to 156 MP." on a 48 GB PC, whose
+  proof is 2800 × 3500 at 4×); before 5.0.2's processor check on a PC whose processor no table covers, what runs there
+  without one ("Results up to 70 MP." on a 64 GB PC, 41 on 48 GB, 175 on a 128 GB PC's cap, 11 on a 32 GB PC). It
+  replaces the class figure said whatever the table ("Results up to 213 MP." stood beside a 4× of 3500 × 2188
+  refused at about 86 GB on the same 64 GB PC). Each image's own answer still decides.
+- A size the planner refuses that only 5.0.2's processor check could lift, on a PC whose processor no table covers yet:
+  the plan card's refusal (`/api/inputs scales[s].reason`, with `scales[s].probe`) gains one sentence, and the window
+  asks for the check for a size the person chose; it runs when the app is free, and the image is planned again once it
+  lands (the check's finding: before, the window could never reach the check). New, after the planner's own
+  sentence:
+  - The app measures this computer's processor for the Large-image engine when it is free (up to about <m> minutes), and this size may fit after that.
+  - The Large-image engine is still reading this computer's runtime (up to about <m> minutes after the app starts), and this size may fit after that.
+  The scale stays choosable for such an image (its row says "Too large for 4×" with the sentence).
+- An image queued while the check runs (or while the Large-image engine reads its runtime): its row's status says
+  "Waiting for the processor check" ("Waiting for a check" where the cell is short; "Waiting for the engine" for the
+  runtime read), its sentence and the status row say the service's own words (5.0.2's "Waiting for the processor check:
+  … within about <m> minutes."), not a bare "Queued" (new).
+- A start the service refuses for an image whose last run failed, stopped or was taken out of the batch: its row says
+  "Not started" with the service's sentence, as for an image that never ran, until it is changed or started (it kept
+  "Failed: out of memory", "Stopped at detail 40 %." or a bare "Not started").
+
+## v6 integration, second attempt (29 Nov 2026)
+
+The window's follow-ups (`v6b:integrate`, attempt 2), old, then new, then why:
+- Made with, Halo Reduction (beta): "On" whenever the job's setting was on, then "On" only where the plan ran the clamp
+  (a Large-image plan, or a Classic plan with `halo_fix`), else "Not applied", with the service's note as the tooltip
+  ("Halo Reduction (beta) was not applied to this image: with it, the last pass needs about <N> GB of memory, more than
+  this computer's limit. The image is upscaled without it." or 5.0.2's HALO_CLASSIC_NOTE). The version row's "Halo" word
+  follows the same rule. (Since the memory port, the setting reads on for an image that ran without the clamp.)
+- Preferences > Disk use: "The app's logs and records <N>. Your results are not counted." -> "Logs, records and the app's
+  copies of your images <N>." (the state folder holds the copies of every added image and the viewer copies of results:
+  PRIVACY.md).
+- Preferences > Uninstall: "You choose whether the models and your settings go too." -> "You choose whether the models,
+  your settings and the app's copies of your images go too." The prompt: "You can keep or remove the downloaded models and
+  your settings." -> "You can keep or remove the downloaded models, your settings and the app's copies of your images."
+  (the uninstaller's own option: "Also remove settings, logs and the app's copies of your images").
+- Closing with a paused batch: the title "Still upscaling <n> images" -> "The batch is paused"; the message "<d> of <n>
+  done. Finish in the background carries the batch on; Close keeps it paused for the next start."; the choices "Keep
+  open", "Finish in the background" and "Close" (the first choice; the service keeps the pause for the next start; a
+  longer label for it pushed "Keep open" out of the prompt, DRAWN-dialog-fit). Finish in the background now
+  carries a paused batch on.
+- Resume, for the images it could not carry on (/api/resume `not_resumed`): "<name> could not carry on after the pause:
+  <the service's reason>" for one ("A paused image" when its row is not in the list), "<n> paused images could not carry on. Each row says why." for more.
+- Save support details: "Diagnostic bundle saved. Review it before sharing." -> "Support details saved. Review them before
+  you share them."; "The diagnostic bundle could not be saved. Choose a writable folder and try again." -> "The support
+  details could not be saved. Choose a folder you can write to and try again." Said as a toast where it was asked (setup:
+  under the button), never in the engine's status line; the file dialog starts in Documents with
+  "artegra-support-<yyyymmdd-hhmm>.zip".
+- Uninstall that cannot start: the same two sentences as before ("Uninstall works in an installed copy. Use Installed apps
+  in Windows Settings." / "The uninstaller could not start. Use Installed apps in Windows Settings to remove the app."),
+  now said as a toast, and Preferences opens again.
+- The row menu's Remove on a row being added back by Undo: "A running image stays until it finishes or stops." -> "This
+  image is being added back to the list."
+- Setup's last words when the run kept or moved the output folder: "Everything is ready. Opening your workspace…" ->
+  "Everything is ready. " + the notice (host/installation.py OUTPUT_KEPT or OUTPUT_MOVED). A moved folder's message is also
+  said once as a toast when the window next opens (output-moved.json).
+- The host's output folder check: "The output folder isn't available. Choose another save location in Settings." -> "Your
+  output folder isn't available. Reconnect its drive, or choose another folder in Preferences."
+- The service's refusal of a path that is not absolute: "Use a full path (using the file or folder picker.jpg)." -> "Use a
+  full path, or choose the file or folder with the picker." (a stray ".jpg" since 13 Nov).
+- Made with, Engine: the roomy row's tooltip says the reason as a sentence ("Bolt on the Large-image engine is not
+  proven yet." from the executor's "Bolt on the Large-image engine is not proven yet"); a Large-image run under 5.0.2's
+  arrangement now has 5.0.2's reason, "This size is beyond the Classic engine on this computer." The folded row keeps
+  5.0.2's form, "Engine: Large-image (this size is beyond the Classic engine on this computer)."
+- Made with, folded on a short panel: "Halo Reduction (beta): Not applied (its last pass did not fit this computer's
+  memory)." or "... (the engine that ran this image did not apply it)."; the roomy row's tooltip is the service's note.
+
+## v6 integration fix, second round (30 Nov 2026)
+
+The integration fix's second round (`v6b:integrate-fix`, the integration check's findings), old, then new,
+then why:
+- The cost band's "<scale> may fail on GPU <n>" and its tooltip "GPU <n> has <N> GB of graphics memory free." keep their
+  words, and now judge and say the free memory the next image will find (`/health engine.split.cards[i].vram_free_gb`,
+  which counts this app's idle engine's memory as free), not the card's raw reading. After a run on a large card whose
+  engine is still warm, the band says the cost again (a warm RTX 5090 read 17 GB raw free under the 19 GB floor
+  before every run that followed another).
+- Remove, from the row menu, Edit > Remove checked and the Delete key, one rule for each:
+  - a paused image stays: "A paused image stays until you resume or stop the batch." (the row menu said "A running image
+    stays until it finishes or stops.", and the Delete key and Remove checked removed it, so Resume then said it was no
+    longer in the list);
+  - a queued image stays: "A queued image stays until you take it out of the batch." (the row menu's Remove was enabled
+    and did nothing);
+  - Edit > Remove checked with only images that stay checked: that image's reason (was "Check the images to remove.
+    Running images stay.", which stays for nothing checked); the Delete key then says the reason as a toast (was nothing).
+- The service's answer to removing an image a job still holds (`DELETE /api/inputs/<id>`, new: 409 `image_in_batch`): "A
+  paused image stays until you resume or stop the batch." or "This image is in the batch. Take it out of the batch or let
+  it finish first." The window says it as a toast, and the row comes back.
+- An engine that closed when its Windows Job reached its memory limit in this pass (the integration's walk at a
+  32 GB PC's cap): "The engine closed unexpectedly during pass <k> of <n> (exit code <code>). It is restarted for the next
+  image." -> "The engine closed when it reached its memory limit (<N> GB)." ("The Large-image engine ..." for a
+  Large-image pass; " in pass <k> of <n>" before the full stop when there are several), then "Try a smaller upscale." or,
+  at the smallest scale, "This size may be too large for this computer's memory." Its code is `ram_oom`, so the row says
+  "Failed: out of memory" and offers the smaller upscale where there is one. The exit code stays in the log. A crash far
+  from the limit keeps the old sentence.
+
+## Turbo, the third mode (v6, 30 Nov 2026, turbo:impl)
+
+Turbo's words, in the service and the window. 6.0.0-beta.1 offers Turbo by the maintainer's ruling (the rulings record in engine/proof_gates.py
+grants TURBO_PROVEN; its proof rows PT1-PT6 stay recorded as they read: PT1 and PT2 passed, PT3-PT6 did not), so
+every sentence below reaches a person except the first, which a build without the ruling still says. The API id stays
+`turbo`; the words say "Turbo", never "Turbo mode".
+- Turbo is not available in this build. (every Turbo request while it is off; not said in 6.0.0-beta.1)
+- The mode row: "Large batches. Small texture shifts." Its tooltip: "Drafts and large batches. Fastest; small texture and
+  colour differences." and "2× only. Default Look."; a result is saved as name_cu2x_turbo.png, in Drafts as Bolt's are.
+- Turbo upscales 2× only. Use Redux for larger sizes.
+- Turbo works at Default only. Choose Default, or use Bolt or Redux for this Look.
+- Turbo has been tested on images up to 2800 × 3500 px (about 9.8 MP). Use Redux for larger images. (on every computer,
+  for an image above the size its proof PT4 tests; the figure is the one the row says, "Over 9.8 MP: runs in Redux".
+  turbo:impl-fix, 30 Nov 2026, with Turbo's own plan, render cap and memory term: was "Turbo works on images up to about
+  7.7 MP. Use Redux for larger images, or reduce the image first." and "Turbo has been tested on images up to about 7.7 MP
+  (3500 × 2188 px). Use Bolt or Redux for this one.")
+- Turbo needs about <N> GB of memory for this image, more than this computer can give it. Choose Redux, which uses a lighter
+  setting to fit. · Turbo needs about <N> GB of memory for this image, more than this computer can give it. (<N> is
+  Turbo's own plan's figure, never Redux's lighter one)
+- Too large for Turbo on this computer: runs in Redux. · Too large for Turbo on this computer. · Too large for Turbo
+- Turbo runs on the Classic engine only, so it cannot be used with the Large-image engine. (developer builds' force switch)
+- Turbo cannot be used: a file it needs cannot be read. · Turbo cannot be used: a file it needs cannot be read. Choose
+  Redux or Bolt. · Checking the files Turbo needs. · Turbo is not ready yet: its files are still being checked. Try again
+  in a moment. · Turbo is not in this version. · Turbo is not available. Choose Redux or Bolt.
+- This image is too large for Turbo, so it was not upscaled. Queue it again in Redux. · Turbo is not available, so this
+  image was not upscaled. Queue it again in Redux.
+- Halo Reduction (beta) was not applied to this image: it has not been tested with Turbo yet. Upscale it in Redux or Bolt
+  to use it. (until Turbo's own halo row, PT3-H, passes)
+- Choose a mode: Redux, Bolt or Turbo. (a mode the service does not know, while Turbo is on; "Choose a mode: Redux or Bolt."
+  while it is off)
+
+## Halo Reduction (beta), the switch (6.0)
+
+The switch, under the mode rows and under a mode's own header (ui/qml/screens/Panel.qml, logic.js):
+- Halo Reduction (beta) — the switch; on a queued row and in the record: "Halo Reduction (beta) on"
+- Softens light and dark outlines at edges. — its line; "May lighten thin dark lines from 4×." when a checked image is
+  at the caveat's scale or above; "On for <n> of the <m> checked images." when mixed
+- Softens bright and dark outlines along edges. May lighten the sides of thin dark lines at 4×. — its tooltip; "A click
+  turns it on for all <n>." when mixed
+- Not tested with Turbo yet. — the switch's reason when every image it would change is in Turbo; "Off for <n> Turbo
+  images: not tested." when some are; tooltip: "Halo Reduction (beta) has not been tested with Turbo yet, so Turbo images
+  run without it. Use Redux or Bolt for it."
+- This engine can't reduce halos yet. — the reason while the service does not list the setting
+- Halo Reduction (beta): Not applied (<reason>). — the Made with record after a run the service withheld it from
+
+## v6 QA fix (30 Nov 2026)
+
+The QA fix's first round (`v6b:qa-fix-1`: v6b:qa-1's findings and the three hunts' findings), old, then new, then
+why:
+- A start the engine did not answer (not reached, or no answer in 30 s) waits for it: its rows say "Waiting for the
+  engine" (was "Not started", with "The engine is not answering."), and the toast says "<N> images wait for the engine." or
+  "1 image waits for the engine." (with the images the service took first: "Upscaling <N> images. <M> wait for the
+  engine."); Activity has the same line. Once the engine answers the start is posted again; only after three posts with
+  no answer is it said as not started.
+- A removal the engine did not get, in Activity: "The engine did not get a removal. It is sent again when the
+  engine answers." (was nothing).
+- Try again using less memory while other images of the batch run: disabled, with "Use less memory can be turned
+  on once the other images in this batch finish."; a change the service refuses: "Use less memory could not be turned on.
+  <service's sentence>" -> "Use less memory could not be turned on, so the image was not queued again. <service's
+  sentence>" (the image was queued again at its old settings and failed again).
+- An engine failure (code `engine`): Try again, then "Try again using less memory" and "Try again on one card" (two
+  cards) in the status row's menu and the row menu (was Try again alone). Every failed row's menu now also has "Save
+  support details…" and "Open logs" (the status row's menu had them).
+- A start the service refused: the row's word names the reason by the refusal's code: "Not started" -> "Not
+  started: can't save" (`bad_output_dir`), "Not started: too large" (`plan_refused`), "Not started: no answer" (no answer
+  after the posts again); any other code "Not started". The service's sentence stays the row's tooltip and Activity's line.
+  A folder refusal's row menu has "Choose another folder…"; once chosen, the toast says "The folder for results is now
+  <folder>." The toast holds three lines (was two), and a folder over 60 characters in it is said short: its drive (or
+  server and share), "…" and its last two folders; the row and Activity keep it whole. The batch summary counts such an
+  image: "1 done." -> "1 done, 1 not started." (short form "1 done, 1 not started").
+- The record's Match earlier results row: "Matched: Match earlier results on" -> "Match earlier results: On", and
+  only for a run the service froze with it on; never for a Bolt draft or a run that is not frozen, whatever Preferences
+  say now (it followed the Preferences switch).
+- The cost band while the service holds the queue for its processor check: "About <time> left" / "Done around
+  <clock>" -> "Waiting for the processor check" (short "Waiting for a check") over "Time known when it ends" (short "Time not
+  known yet"), with the service's sentence ("Waiting for the processor check: … within about <m> minutes.") in its
+  tooltip; the queued rows have no time while it holds them.
+- Show file on a result that was moved, renamed or deleted: nothing -> "Could not open the file location.
+  <service's sentence>" (for example "That file or folder no longer exists."), in a toast and in Activity, with the
+  service's log reference in Activity.
+- Bolt at 4x (INT-B4X, dormant until BOLT_4X_PROVEN): an image Bolt refuses at 4x for its size says "Over <max_mp_4x> MP:
+  runs in Redux" (2.3 MP today) before the start; at 2x, Bolt's 2x figure as before.
+
+## Window copy (v6, 29 Nov 2026, merged by v6b:integrate)
+
+New or changed in the window:
+- Undo of Remove: the rows read "Adding back" ("Adding the image back to the list.") until the service answers; then
+  "Restored <n> images." or "<name> keeps its settings." / "<n> images keep their settings."
+- Preferences > Graphics: "Graphics memory changes when no image is upscaling. Other changes apply to the next image a
+  card starts." Saving during a batch: "Preferences saved. Graphics memory changes when the current images finish."; once
+  applied: "Graphics memory is now set to <Auto | Original settings | Use less memory>."; if refused: "Graphics memory
+  could not be changed. <the service's sentence>"
+- The service's spill warning in the window: the row's word "May run slowly", the cost band "May run slowly: low
+  graphics memory" or "<n> images may run slowly", the low-memory band "<scale> may run slowly on GPU <n>", and Activity
+  "<name>: <the service's note>".
+
+Copy added:
+- Save copies: "Saving <n> copies…", "Saving <n> more copies after the ones being saved."; closing meanwhile: "Copies are
+  still being saved", "<n> copies are not saved yet. Closing now stops them." or "Copies are still being saved. Closing
+  now stops them.", with "Close anyway" and "Keep open".
+- Presets: "Restored the preset <name>." (Undo of a removed preset).
+- The moved note "Scale set to 2× for Bolt." now also for an edit with Redux and Bolt images checked.
+
+## Memory on 32 GB PCs and a fresh engine per image (v6, 28 Nov 2026)
+
+The classic engine's memory figures are measured on 64 GB and 128 GB PCs; small jobs measured above them. On a computer whose memory cap is under the measured small-job peak (in practice a 32 GB PC), each scale it accepts carries this warning (code small_pc), shown in the mode rows' tooltips with the small-card sentence, until its rows are measured. On 32 GB and 48 GB PCs a classic image that would start in an engine still holding the last image's models starts in a fresh engine.
+
+- This computer may run short of memory for this upscale: memory use on 32 GB PCs is not measured yet.
+- Starting a fresh engine on GPU N for this image: a warm engine would need more memory than this computer allows — (log)
+
 ## Engines (5.0.2)
 
 5.0.2 has two engines. The Classic engine is the engine from 5.0.1. It runs every plan it can run on this computer with 5.0.1's graphs, which the identity tests check byte for byte; for the change to large Protect passes, see the release notes. The Large-image engine runs only sizes the Classic engine cannot run here. Every plan and result names its engine. The copy gives measured facts only: which engine, the estimated time, the output size, the disk space needed and the memory class. It never claims more than those facts. Lines marked (log) appear in Activity and the log only.
@@ -92,6 +394,7 @@ The image controls keep the enhancement tab's existing wording with the new name
 - Engine: Classic
 - Engine: Large-image (this size is beyond the Classic engine on this computer)
 - Engine: Large-image (developer comparison run) — developer builds only
+- Engine: Large-image — v6, once its proof turns the REPLACE switch on: the Large-image engine running a plan the Classic engine also makes (the same stages and settings)
 - Includes the edge-halo fix; the Classic engine keeps 5.0.1's look. — only for a plan whose finish carries a ported halo fix; none does in this build, so no plan card shows it
 - about <N> GB free disk space for the work files
 - Memory class: <48, 64 or 128 GB> PC
@@ -309,6 +612,8 @@ Every engine loads both node packs. The engine's start check stays the Classic o
 - The app measures this computer's processor for the Large-image engine when it is free (up to about <N> minutes); then queue the image again. — added to a refusal that the check can lift
 - The protected-area preview cannot run while the app measures this computer's processor for the Large-image engine. Try again in about <N> minutes. — a protected-area preview's refusal while the processor check runs (5.0.2 build wave 4)
 - The Large-image engine is still reading this computer's runtime (up to about <N> minutes after the app starts); then queue the image again. — added to a refusal made before the runtime was read, at a first start
+- The app measures this computer's processor for the Large-image engine when it is free (up to about <N> minutes), and this size may fit after that. — added to a plan card's refusal (/api/inputs scales) that the check can lift; the window asks for the check when the size is chosen
+- The Large-image engine is still reading this computer's runtime (up to about <N> minutes after the app starts), and this size may fit after that. — the same, before the runtime was read, at a first start
 - Read the Large-image engine runtime — (log)
 - Large-image finish table: <its source, or none applies (whole finish)> — (log)
 - The Large-image finish table changed each time it was read; its images use the whole finish for now — (log, a warning; the next read of the table counts it again)
@@ -367,14 +672,20 @@ of the section above, which a Classic image can then read too.
 - The Large-image engine on <GPU> could not be stopped after its image. No other image or preview runs on <GPU> until you restart Artegra Enhancer. — (log, an error) when the stop could not close the engine's Windows Job either; also the engine's problem, the line an image waiting for those cards shows after "Waiting for the engine: ", and a protected-area preview's refusal, until the app restarts
 - its Large-image image ended — the reason in the engine's stop line "The engine on <GPU> stopped (<reason>)" (log)
 
-### Halo Reduction (beta), a job setting (5.0.2; no control in the app)
+### Halo Reduction (beta), a job setting (5.0.2) and a switch in the window (6.0)
 
 A job may ask for Halo Reduction (beta) with the setting halo_reduction (true or false; absent is off). The Large-image
-engine's last pass then runs round 2's halo clamp; the Classic engine keeps 5.0.1's finish in this version. With the setting
-off or absent nothing here is shown.
+engine's last pass then runs the halo clamp; the Classic engine kept 5.0.1's finish in 5.0.2. v6: the Classic
+engine's last pass runs it too (the service lists the setting only once engine_options.halo_ported() holds), so the 5.0.2
+note below is never made for a v6 plan. With the setting off or absent nothing here is shown. 6.0.0-beta.1 lists it by
+the maintainer's ruling (the rulings record grants HALO_REDUCTION_PORTED; its proof rows are not counted as passed), off by
+default for every image and preset, and withheld for Turbo images. The window's switch is listed under "Halo Reduction (beta), the switch (6.0)" above.
+
 
 - Halo Reduction (beta) is on or off: set halo_reduction to true or false. — a setting that is neither, refused at submit
-- Halo Reduction (beta) runs on the Large-image engine only in this version. This image uses the Classic engine, so its finish is 5.0.1's. — the image's note
+- Halo Reduction (beta) runs on the Large-image engine only in this version. This image uses the Classic engine, so its finish is 5.0.1's. — the image's note (5.0.2; never made in v6, kept for records 5.0.2 wrote)
+- Halo Reduction (beta) was not applied to this image: with it, the last pass needs about <N> GB of memory, more than this computer's limit. The image is upscaled without it. — v6, the image's note where the clamp does not fit the Classic engine's last pass
+- This image was stopped because its plan names Halo Reduction (beta) without its last pass. Details are in the log. — v6, a damaged plan (never made by the planner)
 - Halo Reduction (beta) runs only with the banded finish, and this computer's processor has not been measured for it yet. Turn Halo Reduction off to upscale this image. — the planner's refusal (tier 3 cannot run the clamp)
 - Halo Reduction (beta) runs only in the banded finish, and this pass would run the whole finish, so it was not started. Turn Halo Reduction off to upscale this image. — (engine log) the finish node's refusal, before any plane is written
 - CUFinishBanded: dehalo must be one of <modes> (got <value>) — (engine log)

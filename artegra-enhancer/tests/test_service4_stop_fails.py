@@ -1,4 +1,4 @@
-"""5.0.2 build wave 4, service package, check W4S-C1: when the stop after a Large-image image fails, the engine is never used
+"""5.0.2 build wave 4, service package, check: when the stop after a Large-image image fails, the engine is never used
 again and nothing starts beside it.
 
 The stop after a Large-image image (banded_runner.release_engine) can fail two ways: (a) it raises before the engine is
@@ -7,7 +7,7 @@ ws.stop or the fake's stop), so the engine stays 'stopping'. Either way the work
 with that image's Large-image memory. The rule: a marked, live engine is never claimable. Its record says stopped False with
 a failure sentence (never RELEASE_TEXT), it keeps its mark, stopped_after_large stays unset, and it is kept out of use
 (workers.Worker.hold_kept: state 'failed' with the start back-off). Its next start closes it first and refuses while it
-cannot (Worker._close_marked). The fallback guard (BUILD-WAVE-4 service scope) restarts an engine that still carries a
+cannot (Worker._close_marked). The fallback guard restarts an engine that still carries a
 mark before an image's first prompt (banded_runner.restart_previous, through restart_worker, why 'previous_job'), and stops
 it before a protected-area preview; when the stop fails again the image fails plainly and the preview is refused.
 
@@ -250,7 +250,7 @@ class WayB(EachWay, Base):
 
 
 class ASharedImage(Base):
-    ram_gb = J.RAM_WS
+    ram_gb = J.RAM_128GB
 
     def test_a_kept_shared_engine_keeps_every_card(self):
         """A shared Large-image image whose one engine (MultiCardWorker, both cards) cannot be stopped: a preview finds no
@@ -396,7 +396,7 @@ class TheWorkersRule(Base):
         self.assertEqual((w.state, w.banded_kept, w.next_start_after), ('ready', None, 0.0))
 
 
-# --- eng:check CHK-3 (W4S-F1): the real Job close that raises, on a fake kernel32 -------------------------------------------
+# --- eng:check: the real Job close that raises, on a fake kernel32 -------------------------------------------
 JOB = 0x5A5A                 # the fake Job handle
 
 
@@ -440,7 +440,7 @@ ON_WINDOWS = unittest.skipUnless(os.name == 'nt', 'the failed CloseHandle reads 
 
 class TheJobCloseRecordsItsCleanup(unittest.TestCase):
     """windows_job.WindowsJobProcess.close writes its cleanup record before it raises again, so a second close returns what
-    the first did (until eng:check CHK-3 it returned a record that knew nothing: processes not ended, no error, the handle
+    the first did (until eng:check it returned a record that knew nothing: processes not ended, no error, the handle
     'closed' whatever CloseHandle said)."""
 
     def test_a_close_that_raises_with_the_handle_closed(self):
@@ -502,7 +502,7 @@ class TheJobCloseRecordsItsCleanup(unittest.TestCase):
 
 
 class TheJobCloseThatRaises(unittest.TestCase):
-    """The stop after a Large-image image when the real Job close raises (eng:check CHK-3, W4S-F1; until then this class
+    """The stop after a Large-image image when the real Job close raises (eng:check; until then this class
     pinned a trace in which the record could not tell the two outcomes apart and the next start always went ahead). The
     first stop raises in proc.close, which records its cleanup; the kill's teardown gets that record and drops the handle.
     - The Job handle closed: the kill-on-close Job ended the tree, so the record says ended_by_job_close and the engine is

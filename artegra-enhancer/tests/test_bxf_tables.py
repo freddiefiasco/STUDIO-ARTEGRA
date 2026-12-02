@@ -64,7 +64,7 @@ RUNTIME = {'torch': '2.14.1+cu132', 'numpy': '2.5.4', 'scipy': '1.18.1'}     # t
 
 
 class TheRuntimeTables(unittest.TestCase):
-    """The tables G1 wrote on the worker runtime (this workstation, and each render node by G1r): their domains come from
+    """
     their own records (every banded op's frontier from 128 px, at every registered height, measured at the registered
     targets' own stage shapes too), and the reader covers the production passes on the targets' stages there."""
 
@@ -127,7 +127,7 @@ class TheRuntimeTables(unittest.TestCase):
 
 
 class TheRenderNodeTables(unittest.TestCase):
-    """G1r (build wave 2): each render node class's own table on the worker runtime beside the workstation's, told apart by
+    """
     the processor string alone; two computers of one environment are committed as their merge (registered rule: banded only
     where both measured it banded, the domain covered only where both cover), never as one replacing the other."""
 
@@ -137,7 +137,7 @@ class TheRenderNodeTables(unittest.TestCase):
     def test_a_runtime_table_per_processor(self):
         ts = self.runtime_tables()
         procs = [t['environment']['processor'] for t in ts]
-        self.assertGreaterEqual(len(set(procs)), 2)                  # this workstation and the render node class
+        self.assertGreaterEqual(len(set(procs)), 2)
         self.assertEqual(len(procs), len(set(procs)))
 
     def test_a_merged_table_holds_only_what_both_measured(self):

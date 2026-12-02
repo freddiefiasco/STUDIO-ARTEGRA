@@ -192,6 +192,22 @@ class Lifecycle:
         """POST /api/lifecycle/close. Returns the reply; 'stop' is carried out by the caller (App.stop) after replying."""
         if choice not in CHOICES:
             raise ValueError(choice)
+        resumed = False
+        if choice == 'finish' and getattr(self.runner, 'paused', None) is not None:
+            # "Finish in the background" on a paused batch finishes it,
+            # so the batch carries on; a paused batch that stayed paused would keep the app in the tray with nothing
+            # running. Closing with "Stop and close" keeps the pause for the next start.
+            # first, a batch whose images the pause all held counted 0, so it was not in the background and no
+            # notification ended it; and the scheduler, seeing a Finish on a paused batch with nothing on a card, could
+            # free the engines and forget the Finish before the batch carried on.
+            try:
+                self.runner.resume()
+                resumed = True
+                self.log.info('app_close_finish_resumed', 'The batch was paused. Finish in the background carries it on')
+            except Exception as e:       # the close goes on: the batch stays paused and its cards are freed (runner)
+                self.log.warn('app_close_resume_failed', f'The paused batch could not carry on: {e}')
+        # the counts after the batch carried on: its images read queued again. A resume that carried nothing on (Stop
+        # batch had cancelled them all) counts 0, so the close is not a batch in the background: nothing would end it
         summary = self.runner.work_summary()
         with self._lock:
             self.choice = choice
@@ -212,7 +228,25 @@ class Lifecycle:
         else:
             self.log.info('app_close_stop', 'Artegra Enhancer is closing: the images still upscaling stop now and continue '
                           'the next time the app is opened', data=summary)
-        return {'choice': choice, 'stopping': choice == 'stop', 'finish_in_background': choice == 'finish', **summary}
+        return {'choice': choice, 'stopping': choice == 'stop', 'finish_in_background': choice == 'finish', 'resumed': resumed,
+                **summary}
+
+    def reopened(self):
+        """POST /api/lifecycle/reopen: the window is back on screen after "Finish in the background"
+        (the tray's Open, or a second launch that brought the same window back). The same process came back, so the app
+        watch sees no new window; the window says so here. The batch is no longer in the background: no batch-end
+        notification while the window is open, and the engines stay warm after the batch as with any open window."""
+        with self._lock:
+            was = {'finish_in_background': self.finish_requested, 'in_background': self.background_since is not None}
+            self.finish_requested = False
+            self.background_since = None
+            self.finish_at = None
+            self._finish_pids = set()
+            self.choice = None
+        if was['finish_in_background'] or was['in_background']:
+            self.log.info('app_reopened', 'Artegra Enhancer was opened again, so the engine stays warm', data=was)
+            self.runner.wake()
+        return dict(self.info(), was=was)
 
     def in_background(self):
         """True while the window is gone (Finish in the background, or the app closed) and this batch still runs."""
@@ -221,7 +255,6 @@ class Lifecycle:
 
     def batch_ended(self):
         """The runner: the batch that ran in the background has ended (its notification, if due, is already sent). The next
-        batch is in the background only if the window goes again (12 Nov, QA LIFECYCLE-3: the flag stayed set when a window
         was kept, so every later batch raised a notification while that window was open)."""
         with self._lock:
             if self.background_since is not None:

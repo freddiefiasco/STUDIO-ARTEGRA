@@ -1,4 +1,4 @@
-# Gitleaks settings for this repository: the default rules, with one narrow exception.
+# Gitleaks settings for this repository: the default rules, with three narrow exceptions.
 [extend]
 useDefault = true
 
@@ -8,6 +8,15 @@ useDefault = true
 description = "Pinned source-file hashes in the merge test fixture"
 targetRules = ["generic-api-key"]
 paths = ['''(?:^|/)tests/fixtures/beta-normalised-hashes[.]json$''']
+
+# v6's board sources give some controls an accessible name that is an image file name. The generic rule reads "access"
+# in the property name as a keyword and the file name as its value. Only that rule skips only a plain image file name
+# given as an accessible name.
+[[allowlists]]
+description = "An accessible name that is an image file name"
+targetRules = ["generic-api-key"]
+regexTarget = "match"
+regexes = ['''accessibleName:\s*"[A-Za-z0-9_ .-]+[.](?:jpe?g|png|tiff?|webp)"''']
 
 # The blind-comparison kit names its two record formats in one line (tools/proof/pairs.py, KEY_FORMAT and PAIRS_FORMAT),
 # which the generic rule reads as a key. Only that rule skips only those two labels in only that file.

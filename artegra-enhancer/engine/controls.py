@@ -97,7 +97,7 @@ def protect_terms(categories):
 
 
 def creativity_denoise(c):
-    """Creativity 0-100 -> creative-pass denoise, mapping v2 (6 Nov 2026). Batch v5 / v7 blind judging: perceived change saturates
+    """Creativity 0-100 -> creative-pass denoise, mapping v2 (6 Nov 2026). Perceived change saturates
     above .58 (v5t), and only a creative pass well below it keeps plant species (Light .436: 0 species changes from three judges,
     the only step they would ship for named planting). So the lower half spans .40-.58 and the upper half .58-.70."""
     return round(0.58 + (c - 50) * (0.0036 if c < 50 else 0.0024), 4)
@@ -191,9 +191,9 @@ LATER_STAGE_POLICIES = {
 
 
 def stage_params(params, k, policy='decay08', refine=None):
-    """Parameters for stage k (0-based) of a multi-stage plan (DESIGN §6). Stage 0 is the user's recipe unchanged. Later stages:
+    """Parameters for stage k (0-based) of a multi-stage plan. Stage 0 is the user's recipe unchanged. Later stages:
     creativity (and restoration) shrink by the policy factors per stage, or `refine` = (creativity, resemblance, restoration)
-    replaces the recipe for every later stage; seed + k. APPV1: 'decay08' over-invented on a 1008 px source at 6x."""
+    replaces the recipe for every later stage; seed + k."""
     if k == 0:
         return dict(params)
     p = dict(params)

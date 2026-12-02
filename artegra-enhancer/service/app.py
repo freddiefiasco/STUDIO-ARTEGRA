@@ -184,6 +184,8 @@ class App:
                 self.lifecycle.stop()
             self.log.info('service_stopping', 'The image engine is closing')
             self.runner.shutdown()
+            if getattr(self, 'media', None) is not None:
+                self.media.purge_removed()      # Undo of a Remove ends with the service
             if self.server is not None:
                 if self._serving:
                     self.server.shutdown()

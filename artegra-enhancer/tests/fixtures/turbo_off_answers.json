@@ -1,0 +1,6322 @@
+{
+ "engine": {
+  "fast_info": {
+   "available": true,
+   "factor": 0.37,
+   "factors": {
+    "first_stage": 0.37
+   },
+   "looks": [
+    "Light",
+    "Default"
+   ],
+   "max_factor": 2,
+   "message": null,
+   "reason": null,
+   "recipe": "H8-e8-s25-c5-p3-k+so16+stk",
+   "split": true,
+   "version": "1"
+  },
+  "fast_max_mp": 9.4,
+  "plans": {
+   "1200x800@2x/122.8": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 3.7
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 3.7
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 7.1
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 7.1
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "1200x800@2x/29.2": {
+    "fast_refusal": null,
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": {
+      "factor": 0.37,
+      "minutes": 3.7
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 3.7
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 7.1
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 7.1
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "1200x800@2x/43.0": {
+    "fast_refusal": null,
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": {
+      "factor": 0.37,
+      "minutes": 3.7
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 3.7
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 7.1
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 7.1
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "1200x800@2x/59.0": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 3.7
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 3.7
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 7.1
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 7.1
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "1200x800@4x/122.8": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 23.7
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 23.7
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.601,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "1200x800@4x/29.2": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 16.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 16.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.554,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "1200x800@4x/43.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 23.7
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 23.7
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.601,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "1200x800@4x/59.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 23.7
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 23.7
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.601,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2048x2048@2x/122.8": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 9.4
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 9.4
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 17.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 17.8
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2048x2048@2x/29.2": {
+    "fast_refusal": [
+     "memory_all",
+     "Bolt needs more memory for this image than this computer has."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt needs more memory for this image than this computer has.",
+      "reason": "memory_all"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 9.4
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 9.4
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2048x2048@2x/43.0": {
+    "fast_refusal": null,
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": {
+      "factor": 0.37,
+      "minutes": 9.4
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 9.4
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 17.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 17.8
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2048x2048@2x/59.0": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 9.4
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 9.4
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 17.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 17.8
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2048x2048@4x/122.8": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 43.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 43.8
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.566,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2048x2048@4x/29.2": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 35.4
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 35.4
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.613,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2048x2048@4x/43.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 43.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 43.8
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.566,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2048x2048@4x/59.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 43.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 43.8
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.566,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2188x3500@2x/122.8": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 15.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 15.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 29.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 29.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2188x3500@2x/29.2": {
+    "fast_refusal": [
+     "memory_all",
+     "Bolt needs more memory for this image than this computer has."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt needs more memory for this image than this computer has.",
+      "reason": "memory_all"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 14.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 14.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2188x3500@2x/43.0": {
+    "fast_refusal": [
+     "memory",
+     "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit.",
+      "reason": "memory"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 14.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 14.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2188x3500@2x/59.0": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 15.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 15.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 29.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 29.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2188x3500@4x/122.8": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 73.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 73.6
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.569,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2188x3500@4x/29.2": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 58.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 58.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.621,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2188x3500@4x/43.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 58.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 58.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.621,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2188x3500@4x/59.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 73.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 73.6
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.569,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2800x3500@2x/122.8": {
+    "fast_refusal": [
+     "size",
+     "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 25.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 25.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2800x3500@2x/29.2": {
+    "fast_refusal": [
+     "size",
+     "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 16.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 16.8
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2800x3500@2x/43.0": {
+    "fast_refusal": [
+     "size",
+     "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 16.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 16.8
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2800x3500@2x/59.0": {
+    "fast_refusal": [
+     "size",
+     "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 25.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 25.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2800x3500@4x/122.8": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 1.0,
+       "minutes": 114.1
+      }
+     },
+     "standard": {
+      "factor": 1.0,
+      "minutes": 114.1
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 1.0,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 1.0,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2800x3500@4x/29.2": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2800x3500@4x/43.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "2800x3500@4x/59.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3500x2188@2x/122.8": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 15.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 15.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 29.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 29.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3500x2188@2x/29.2": {
+    "fast_refusal": [
+     "memory_all",
+     "Bolt needs more memory for this image than this computer has."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt needs more memory for this image than this computer has.",
+      "reason": "memory_all"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 14.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 14.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3500x2188@2x/43.0": {
+    "fast_refusal": [
+     "memory",
+     "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit.",
+      "reason": "memory"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 14.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 14.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3500x2188@2x/59.0": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 15.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 15.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 29.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 29.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3500x2188@4x/122.8": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 73.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 73.6
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.569,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3500x2188@4x/29.2": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 58.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 58.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.621,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3500x2188@4x/43.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 58.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 58.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.621,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3500x2188@4x/59.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 73.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 73.6
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.569,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3502x2188@2x/122.8": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 15.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 15.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 29.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 29.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3502x2188@2x/29.2": {
+    "fast_refusal": [
+     "memory_all",
+     "Bolt needs more memory for this image than this computer has."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt needs more memory for this image than this computer has.",
+      "reason": "memory_all"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 14.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 14.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3502x2188@2x/43.0": {
+    "fast_refusal": [
+     "memory",
+     "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit.",
+      "reason": "memory"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 14.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 14.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3502x2188@2x/59.0": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 15.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 15.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 29.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 29.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3502x2188@4x/122.8": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 73.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 73.6
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.569,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3502x2188@4x/29.2": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 58.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 58.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.621,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3502x2188@4x/43.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 58.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 58.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.621,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3502x2188@4x/59.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 73.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 73.6
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.569,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3872x2420@2x/122.8": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 18.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 18.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 34.9
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 34.9
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3872x2420@2x/29.2": {
+    "fast_refusal": [
+     "memory_all",
+     "Bolt needs more memory for this image than this computer has."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt needs more memory for this image than this computer has.",
+      "reason": "memory_all"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 16.2
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 16.2
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3872x2420@2x/43.0": {
+    "fast_refusal": [
+     "memory",
+     "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit.",
+      "reason": "memory"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 16.2
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 16.2
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3872x2420@2x/59.0": {
+    "fast_refusal": [
+     "memory",
+     "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit.",
+      "reason": "memory"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 24.1
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 24.1
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3872x2420@4x/122.8": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 88.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 88.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.569,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3872x2420@4x/29.2": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 69.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 69.6
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.623,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3872x2420@4x/43.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 69.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 69.6
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.623,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "3872x2420@4x/59.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 77.4
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 77.4
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.597,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x2304@2x/122.8": {
+    "fast_refusal": [
+     "size",
+     "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 24.1
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 24.1
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x2304@2x/29.2": {
+    "fast_refusal": [
+     "size",
+     "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 16.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 16.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x2304@2x/43.0": {
+    "fast_refusal": [
+     "size",
+     "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 16.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 16.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x2304@2x/59.0": {
+    "fast_refusal": [
+     "size",
+     "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 24.1
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 24.1
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x2304@4x/122.8": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 1.0,
+       "minutes": 110.3
+      }
+     },
+     "standard": {
+      "factor": 1.0,
+      "minutes": 110.3
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 1.0,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 1.0,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x2304@4x/29.2": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x2304@4x/43.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x2304@4x/59.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x4096@2x/122.8": {
+    "fast_refusal": [
+     "size",
+     "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 26.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 26.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x4096@2x/29.2": {
+    "fast_refusal": [
+     "size",
+     "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 26.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 26.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x4096@2x/43.0": {
+    "fast_refusal": [
+     "size",
+     "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 26.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 26.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x4096@2x/59.0": {
+    "fast_refusal": [
+     "size",
+     "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 26.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 26.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x4096@4x/122.8": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x4096@4x/29.2": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x4096@4x/43.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "4096x4096@4x/59.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "640x480@2x/122.8": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 2.6
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 2.6
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 4.9
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 4.9
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "640x480@2x/29.2": {
+    "fast_refusal": null,
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": {
+      "factor": 0.37,
+      "minutes": 2.6
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 2.6
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 4.9
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 4.9
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "640x480@2x/43.0": {
+    "fast_refusal": null,
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": {
+      "factor": 0.37,
+      "minutes": 2.6
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 2.6
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 4.9
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 4.9
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "640x480@2x/59.0": {
+    "fast_refusal": null,
+    "finish": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 2.6
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 2.6
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 4.9
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 4.9
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.37,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "640x480@4x/122.8": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 12.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 12.8
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.574,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "640x480@4x/29.2": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 12.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 12.8
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.574,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "640x480@4x/43.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "engine_start_s": 190.0,
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 12.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 12.8
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.574,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   },
+   "640x480@4x/59.0": {
+    "fast_refusal": [
+     "scale",
+     "Bolt upscales 2× only. Choose Redux for 4× and above."
+    ],
+    "finish": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 12.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 12.8
+     }
+    },
+    "run": {
+     "fast": {
+      "factor": 0.574,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "fast",
+      "speed_stack": true,
+      "split": false,
+      "stage_factors": [
+       0.37,
+       0.7
+      ]
+     },
+     "standard": {
+      "factor": 0.7,
+      "faster": false,
+      "frozen": false,
+      "match_earlier": false,
+      "mode": "standard",
+      "speed_stack": true,
+      "split": false
+     }
+    }
+   }
+  },
+  "speed_info": {
+   "batch_windows": 2,
+   "eta_factor": 0.7,
+   "factors": {
+    "fast": 0.37,
+    "faster": null,
+    "match_earlier": 0.947,
+    "standard": 0.7
+   },
+   "faster": false,
+   "faster_available": false,
+   "fp16_acc_scoped": true,
+   "match_earlier": false,
+   "noise_prefetch": true,
+   "pag_fuse": true,
+   "speed_stack": true,
+   "window_split": false
+  },
+  "split_allowed": {
+   "fast": true,
+   "standard": true,
+   "turbo": true
+  },
+  "turbo_info": {
+   "available": false,
+   "factor": null,
+   "looks": [
+    "Default"
+   ],
+   "max_factor": 2,
+   "message": "Turbo is not available in this build.",
+   "reason": "not_proven",
+   "recipe": "H8C1-e4-s100-c1",
+   "split": false,
+   "version": "1"
+  },
+  "turbo_max_mp": null,
+  "turbo_refusal": {
+   "fast": null,
+   "standard": null,
+   "turbo": [
+    "not_proven",
+    "Turbo is not available in this build."
+   ]
+  }
+ },
+ "service": {
+  "128.0": {
+   "cards": {
+    "1200x800@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 3.7
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 3.7
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 7.1
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 7.1
+     }
+    },
+    "1200x800@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 23.7
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 23.7
+     }
+    },
+    "2048x2048@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 9.4
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 9.4
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 17.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 17.8
+     }
+    },
+    "2048x2048@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 43.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 43.8
+     }
+    },
+    "2188x3500@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 15.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 15.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 29.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 29.3
+     }
+    },
+    "2188x3500@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 73.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 73.6
+     }
+    },
+    "2800x3500@2x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 25.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 25.0
+     }
+    },
+    "2800x3500@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 1.0,
+       "minutes": 119.1
+      }
+     },
+     "standard": {
+      "factor": 1.0,
+      "minutes": 119.1
+     }
+    },
+    "3500x2188@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 15.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 15.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 29.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 29.3
+     }
+    },
+    "3500x2188@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 73.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 73.6
+     }
+    },
+    "3502x2188@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 15.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 15.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 29.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 29.3
+     }
+    },
+    "3502x2188@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 73.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 73.6
+     }
+    },
+    "3872x2420@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 18.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 18.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 34.9
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 34.9
+     }
+    },
+    "3872x2420@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 88.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 88.3
+     }
+    },
+    "4096x2304@2x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 24.1
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 24.1
+     }
+    },
+    "4096x2304@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 1.0,
+       "minutes": 115.3
+      }
+     },
+     "standard": {
+      "factor": 1.0,
+      "minutes": 115.3
+     }
+    },
+    "4096x4096@2x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 26.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 26.0
+     }
+    },
+    "4096x4096@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "640x480@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 2.6
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 2.6
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 4.9
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 4.9
+     }
+    },
+    "640x480@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 12.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 12.8
+     }
+    }
+   },
+   "controls": {
+    "contract": "creative-upscaler-controls-v2",
+    "default_seed": "20261102",
+    "modes": [
+     {
+      "key": "standard",
+      "label": "Redux",
+      "text": ""
+     },
+     {
+      "key": "fast",
+      "label": "Bolt",
+      "text": "Quicker, with a slightly different look. Use Redux for finals."
+     }
+    ],
+    "output_formats": [
+     {
+      "key": "png8",
+      "label": "PNG 8-bit"
+     },
+     {
+      "key": "png16",
+      "label": "PNG 16-bit"
+     },
+     {
+      "key": "tiff16",
+      "label": "TIFF 16-bit"
+     },
+     {
+      "key": "jpeg",
+      "label": "JPEG (quality 95)"
+     }
+    ],
+    "presets": [
+     {
+      "name": "Light",
+      "text": "Adds fine detail; planting keeps its species.",
+      "values": {
+       "creativity": 10,
+       "resemblance": 80,
+       "restoration": 15
+      }
+     },
+     {
+      "name": "Default",
+      "text": "New detail; shapes and layout stay as they are.",
+      "values": {
+       "creativity": 50,
+       "resemblance": 60,
+       "restoration": 35
+      }
+     },
+     {
+      "name": "Strong",
+      "text": "Crisper materials; planting may be redrawn.",
+      "values": {
+       "creativity": 60,
+       "resemblance": 56,
+       "restoration": 45
+      }
+     },
+     {
+      "name": "Heavy",
+      "text": "More new detail; planting is often redrawn.",
+      "values": {
+       "creativity": 68,
+       "resemblance": 53,
+       "restoration": 55
+      }
+     },
+     {
+      "name": "Extreme",
+      "text": "Most new detail; check planting and fine shapes.",
+      "values": {
+       "creativity": 77,
+       "resemblance": 48,
+       "restoration": 65
+      }
+     }
+    ],
+    "protect": [
+     {
+      "default": true,
+      "hint": "Faces and bodies keep their features.",
+      "key": "people",
+      "label": "People"
+     },
+     {
+      "default": true,
+      "hint": "Sofas, beds, chairs, benches and tables keep their shape.",
+      "key": "furniture",
+      "label": "Furniture and objects"
+     },
+     {
+      "default": true,
+      "hint": "Cars keep their bodywork and badges.",
+      "key": "vehicles",
+      "label": "Vehicles"
+     },
+     {
+      "default": true,
+      "hint": "Glazing and reflections stay clean.",
+      "key": "windows",
+      "label": "Windows and glass"
+     },
+     {
+      "default": false,
+      "hint": "Walls, roofs, floors, doors and stairs keep their geometry and materials. People and planting are still enhanced unless People is ticked.",
+      "key": "architecture",
+      "label": "Architecture"
+     }
+    ],
+    "quick_protect": [
+     {
+      "categories": [
+       "furniture",
+       "vehicles",
+       "windows",
+       "architecture"
+      ],
+      "key": "architecture_only_people_vegetation",
+      "label": "Protect architecture and only enhance people and vegetation"
+     }
+    ],
+    "scales": [
+     2,
+     4,
+     6,
+     8
+    ],
+    "sliders": [
+     {
+      "high": "Inventive",
+      "key": "creativity",
+      "label": "Creativity",
+      "low": "Faithful",
+      "text": "How much new detail is invented."
+     },
+     {
+      "high": "Exact",
+      "key": "resemblance",
+      "label": "Resemblance",
+      "low": "Loose",
+      "text": "How closely shapes, edges and layout follow your original."
+     },
+     {
+      "high": "Renew",
+      "key": "restoration",
+      "label": "Restoration",
+      "low": "Keep",
+      "text": "How much fresh detail plain surfaces and protected areas get. High values can add artefacts."
+     }
+    ]
+   },
+   "estimate": {
+    "2x/fast": {
+     "basis": "the planner's minutes times each mode's factor; times are about",
+     "cards": 1,
+     "images": 10,
+     "modes": {
+      "fast": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 7,
+       "measured": false,
+       "message": null,
+       "minutes": 80.7,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-2800x3500",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        }
+       ],
+       "warnings": []
+      },
+      "standard": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 10,
+       "measured": false,
+       "message": null,
+       "minutes": 227.7,
+       "reason": null,
+       "refused": [],
+       "warnings": []
+      },
+      "turbo": {
+       "at_once": null,
+       "available": false,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": "Turbo is not available in this build.",
+       "minutes": null,
+       "reason": "not_proven",
+       "refused": [],
+       "warnings": []
+      }
+     },
+     "scale": 2
+    },
+    "2x/standard": {
+     "basis": "the planner's minutes times each mode's factor; times are about",
+     "cards": 1,
+     "images": 10,
+     "modes": {
+      "fast": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 7,
+       "measured": false,
+       "message": null,
+       "minutes": 80.7,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-2800x3500",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        }
+       ],
+       "warnings": []
+      },
+      "standard": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 10,
+       "measured": false,
+       "message": null,
+       "minutes": 227.7,
+       "reason": null,
+       "refused": [],
+       "warnings": []
+      },
+      "turbo": {
+       "at_once": null,
+       "available": false,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": "Turbo is not available in this build.",
+       "minutes": null,
+       "reason": "not_proven",
+       "refused": [],
+       "warnings": []
+      }
+     },
+     "scale": 2
+    },
+    "2x/turbo": {
+     "basis": "the planner's minutes times each mode's factor; times are about",
+     "cards": 1,
+     "images": 10,
+     "modes": {
+      "fast": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 7,
+       "measured": false,
+       "message": null,
+       "minutes": 80.7,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-2800x3500",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        }
+       ],
+       "warnings": []
+      },
+      "standard": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 10,
+       "measured": false,
+       "message": null,
+       "minutes": 227.7,
+       "reason": null,
+       "refused": [],
+       "warnings": []
+      },
+      "turbo": {
+       "at_once": null,
+       "available": false,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": "Turbo is not available in this build.",
+       "minutes": null,
+       "reason": "not_proven",
+       "refused": [],
+       "warnings": []
+      }
+     },
+     "scale": 2
+    },
+    "4x/fast": {
+     "basis": "the planner's minutes times each mode's factor; times are about",
+     "cards": 1,
+     "images": 10,
+     "modes": {
+      "fast": {
+       "at_once": null,
+       "available": true,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": null,
+       "minutes": null,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-640x480",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-1200x800",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-2048x2048",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-3500x2188",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-2188x3500",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-3502x2188",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-3872x2420",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-2800x3500",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "4× would make a 16,384 × 16,384 px image (268 MP). The largest supported output is about 150 MP."
+        }
+       ],
+       "warnings": []
+      },
+      "standard": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 9,
+       "measured": false,
+       "message": null,
+       "minutes": 623.8,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-4096x4096",
+         "reason": "4× would make a 16,384 × 16,384 px image (268 MP). The largest supported output is about 150 MP."
+        }
+       ],
+       "warnings": []
+      },
+      "turbo": {
+       "at_once": null,
+       "available": false,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": "Turbo is not available in this build.",
+       "minutes": null,
+       "reason": "not_proven",
+       "refused": [],
+       "warnings": []
+      }
+     },
+     "scale": 4
+    },
+    "4x/standard": {
+     "basis": "the planner's minutes times each mode's factor; times are about",
+     "cards": 1,
+     "images": 10,
+     "modes": {
+      "fast": {
+       "at_once": null,
+       "available": true,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": null,
+       "minutes": null,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-640x480",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-1200x800",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-2048x2048",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-3500x2188",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-2188x3500",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-3502x2188",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-3872x2420",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-2800x3500",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "4× would make a 16,384 × 16,384 px image (268 MP). The largest supported output is about 150 MP."
+        }
+       ],
+       "warnings": []
+      },
+      "standard": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 9,
+       "measured": false,
+       "message": null,
+       "minutes": 623.8,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-4096x4096",
+         "reason": "4× would make a 16,384 × 16,384 px image (268 MP). The largest supported output is about 150 MP."
+        }
+       ],
+       "warnings": []
+      },
+      "turbo": {
+       "at_once": null,
+       "available": false,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": "Turbo is not available in this build.",
+       "minutes": null,
+       "reason": "not_proven",
+       "refused": [],
+       "warnings": []
+      }
+     },
+     "scale": 4
+    },
+    "4x/turbo": {
+     "basis": "the planner's minutes times each mode's factor; times are about",
+     "cards": 1,
+     "images": 10,
+     "modes": {
+      "fast": {
+       "at_once": null,
+       "available": true,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": null,
+       "minutes": null,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-640x480",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-1200x800",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-2048x2048",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-3500x2188",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-2188x3500",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-3502x2188",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-3872x2420",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-2800x3500",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "4× would make a 16,384 × 16,384 px image (268 MP). The largest supported output is about 150 MP."
+        }
+       ],
+       "warnings": []
+      },
+      "standard": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 9,
+       "measured": false,
+       "message": null,
+       "minutes": 623.8,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-4096x4096",
+         "reason": "4× would make a 16,384 × 16,384 px image (268 MP). The largest supported output is about 150 MP."
+        }
+       ],
+       "warnings": []
+      },
+      "turbo": {
+       "at_once": null,
+       "available": false,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": "Turbo is not available in this build.",
+       "minutes": null,
+       "reason": "not_proven",
+       "refused": [],
+       "warnings": []
+      }
+     },
+     "scale": 4
+    }
+   },
+   "health": {
+    "fast": {
+     "available": true,
+     "factor": 0.37,
+     "factors": {
+      "first_stage": 0.37
+     },
+     "looks": [
+      "Light",
+      "Default"
+     ],
+     "max_factor": 2,
+     "max_mp": 9.4,
+     "message": null,
+     "reason": null,
+     "recipe": "H8-e8-s25-c5-p3-k+so16+stk",
+     "split": false,
+     "version": "1"
+    },
+    "features": {
+     "alpha_kept": true,
+     "creative_first": true,
+     "creative_first_shared": false,
+     "fast": true,
+     "faster": false,
+     "hold_sleep": true,
+     "item_settings": true,
+     "live": true,
+     "live_regions": true,
+     "match_earlier": true,
+     "notify": true,
+     "outline_groups": true,
+     "outline_groups_shared": false,
+     "requeue": true,
+     "sized_proxy": true,
+     "split": true,
+     "stop_image": true
+    },
+    "speed": {
+     "batch_windows": 2,
+     "eta_factor": 0.7,
+     "factors": {
+      "fast": 0.37,
+      "faster": null,
+      "match_earlier": 0.947,
+      "standard": 0.7
+     },
+     "faster": false,
+     "faster_available": false,
+     "fp16_acc_scoped": true,
+     "match_earlier": false,
+     "noise_prefetch": true,
+     "pag_fuse": true,
+     "speed_stack": true,
+     "window_split": false
+    },
+    "split": {
+     "available": false,
+     "cards": [
+      {
+       "above_floor": true,
+       "gpu": 0,
+       "vram_free_gb": 32.0
+      }
+     ],
+     "floor_gb": 19.0,
+     "message": "One GPU is in use, so each image runs on it.",
+     "on": false,
+     "proven": true,
+     "reason": "one_card",
+     "setting": true,
+     "topology": null
+    },
+    "turbo": {
+     "available": false,
+     "factor": null,
+     "looks": [
+      "Default"
+     ],
+     "max_factor": 2,
+     "max_mp": null,
+     "message": "Turbo is not available in this build.",
+     "reason": "not_proven",
+     "recipe": "H8C1-e4-s100-c1",
+     "split": false,
+     "version": "1"
+    }
+   },
+   "refusals": {
+    "{\"mode\": \"fast\", \"preset\": \"Strong\"}": {
+     "code": "fast_unavailable",
+     "data": {
+      "reason": "look"
+     },
+     "message": "Bolt offers Light and Default only. Choose Redux for Strong, Heavy, Extreme or Custom.",
+     "status": 400
+    },
+    "{\"mode\": \"fast\", \"scale\": 4}": {
+     "code": "fast_unavailable",
+     "data": {
+      "reason": "scale"
+     },
+     "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+     "status": 400
+    },
+    "{\"mode\": \"turbo\", \"preset\": \"Light\"}": {
+     "code": "turbo_unavailable",
+     "data": {
+      "reason": "not_proven"
+     },
+     "message": "Turbo is not available in this build.",
+     "status": 400
+    },
+    "{\"mode\": \"turbo\", \"scale\": 4}": {
+     "code": "turbo_unavailable",
+     "data": {
+      "reason": "not_proven"
+     },
+     "message": "Turbo is not available in this build.",
+     "status": 400
+    },
+    "{\"mode\": \"turbo\"}": {
+     "code": "turbo_unavailable",
+     "data": {
+      "reason": "not_proven"
+     },
+     "message": "Turbo is not available in this build.",
+     "status": 400
+    }
+   }
+  },
+  "61.56": {
+   "cards": {
+    "1200x800@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 3.7
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 3.7
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 7.1
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 7.1
+     }
+    },
+    "1200x800@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 23.7
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 23.7
+     }
+    },
+    "2048x2048@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 9.4
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 9.4
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 17.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 17.8
+     }
+    },
+    "2048x2048@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 43.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 43.8
+     }
+    },
+    "2188x3500@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 15.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 15.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 29.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 29.3
+     }
+    },
+    "2188x3500@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 73.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 73.6
+     }
+    },
+    "2800x3500@2x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 25.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 25.0
+     }
+    },
+    "2800x3500@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "3500x2188@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 15.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 15.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 29.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 29.3
+     }
+    },
+    "3500x2188@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 73.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 73.6
+     }
+    },
+    "3502x2188@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 15.5
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 15.5
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 29.3
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 29.3
+     }
+    },
+    "3502x2188@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 73.6
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 73.6
+     }
+    },
+    "3872x2420@2x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit.",
+      "reason": "memory"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 24.1
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 24.1
+     }
+    },
+    "3872x2420@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 77.4
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 77.4
+     }
+    },
+    "4096x2304@2x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 24.1
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 24.1
+     }
+    },
+    "4096x2304@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "4096x4096@2x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt works on images up to about 9 MP. Choose Redux for larger images.",
+      "reason": "size"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 26.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 26.0
+     }
+    },
+    "4096x4096@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 0.0
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 0.0
+     }
+    },
+    "640x480@2x": {
+     "fast": {
+      "factor": 0.37,
+      "minutes": 2.6
+     },
+     "fast_refusal": null,
+     "match_earlier": false,
+     "single": {
+      "fast": {
+       "cards": 1,
+       "factor": 0.37,
+       "minutes": 2.6
+      },
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 4.9
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 4.9
+     }
+    },
+    "640x480@4x": {
+     "fast": null,
+     "fast_refusal": {
+      "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+      "reason": "scale"
+     },
+     "match_earlier": false,
+     "single": {
+      "fast": null,
+      "standard": {
+       "cards": 1,
+       "factor": 0.7,
+       "minutes": 12.8
+      }
+     },
+     "standard": {
+      "factor": 0.7,
+      "minutes": 12.8
+     }
+    }
+   },
+   "controls": {
+    "contract": "creative-upscaler-controls-v2",
+    "default_seed": "20261102",
+    "modes": [
+     {
+      "key": "standard",
+      "label": "Redux",
+      "text": ""
+     },
+     {
+      "key": "fast",
+      "label": "Bolt",
+      "text": "Quicker, with a slightly different look. Use Redux for finals."
+     }
+    ],
+    "output_formats": [
+     {
+      "key": "png8",
+      "label": "PNG 8-bit"
+     },
+     {
+      "key": "png16",
+      "label": "PNG 16-bit"
+     },
+     {
+      "key": "tiff16",
+      "label": "TIFF 16-bit"
+     },
+     {
+      "key": "jpeg",
+      "label": "JPEG (quality 95)"
+     }
+    ],
+    "presets": [
+     {
+      "name": "Light",
+      "text": "Adds fine detail; planting keeps its species.",
+      "values": {
+       "creativity": 10,
+       "resemblance": 80,
+       "restoration": 15
+      }
+     },
+     {
+      "name": "Default",
+      "text": "New detail; shapes and layout stay as they are.",
+      "values": {
+       "creativity": 50,
+       "resemblance": 60,
+       "restoration": 35
+      }
+     },
+     {
+      "name": "Strong",
+      "text": "Crisper materials; planting may be redrawn.",
+      "values": {
+       "creativity": 60,
+       "resemblance": 56,
+       "restoration": 45
+      }
+     },
+     {
+      "name": "Heavy",
+      "text": "More new detail; planting is often redrawn.",
+      "values": {
+       "creativity": 68,
+       "resemblance": 53,
+       "restoration": 55
+      }
+     },
+     {
+      "name": "Extreme",
+      "text": "Most new detail; check planting and fine shapes.",
+      "values": {
+       "creativity": 77,
+       "resemblance": 48,
+       "restoration": 65
+      }
+     }
+    ],
+    "protect": [
+     {
+      "default": true,
+      "hint": "Faces and bodies keep their features.",
+      "key": "people",
+      "label": "People"
+     },
+     {
+      "default": true,
+      "hint": "Sofas, beds, chairs, benches and tables keep their shape.",
+      "key": "furniture",
+      "label": "Furniture and objects"
+     },
+     {
+      "default": true,
+      "hint": "Cars keep their bodywork and badges.",
+      "key": "vehicles",
+      "label": "Vehicles"
+     },
+     {
+      "default": true,
+      "hint": "Glazing and reflections stay clean.",
+      "key": "windows",
+      "label": "Windows and glass"
+     },
+     {
+      "default": false,
+      "hint": "Walls, roofs, floors, doors and stairs keep their geometry and materials. People and planting are still enhanced unless People is ticked.",
+      "key": "architecture",
+      "label": "Architecture"
+     }
+    ],
+    "quick_protect": [
+     {
+      "categories": [
+       "furniture",
+       "vehicles",
+       "windows",
+       "architecture"
+      ],
+      "key": "architecture_only_people_vegetation",
+      "label": "Protect architecture and only enhance people and vegetation"
+     }
+    ],
+    "scales": [
+     2,
+     4,
+     6,
+     8
+    ],
+    "sliders": [
+     {
+      "high": "Inventive",
+      "key": "creativity",
+      "label": "Creativity",
+      "low": "Faithful",
+      "text": "How much new detail is invented."
+     },
+     {
+      "high": "Exact",
+      "key": "resemblance",
+      "label": "Resemblance",
+      "low": "Loose",
+      "text": "How closely shapes, edges and layout follow your original."
+     },
+     {
+      "high": "Renew",
+      "key": "restoration",
+      "label": "Restoration",
+      "low": "Keep",
+      "text": "How much fresh detail plain surfaces and protected areas get. High values can add artefacts."
+     }
+    ]
+   },
+   "estimate": {
+    "2x/fast": {
+     "basis": "the planner's minutes times each mode's factor; times are about",
+     "cards": 1,
+     "images": 10,
+     "modes": {
+      "fast": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 6,
+       "measured": false,
+       "message": null,
+       "minutes": 62.2,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-3872x2420",
+         "reason": "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit."
+        },
+        {
+         "media_id": "image-2800x3500",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        }
+       ],
+       "warnings": []
+      },
+      "standard": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 10,
+       "measured": false,
+       "message": null,
+       "minutes": 216.9,
+       "reason": null,
+       "refused": [],
+       "warnings": [
+        {
+         "code": "ram_limited",
+         "gpus": [],
+         "measured": false,
+         "message": "Uses a lighter setting to fit this computer's memory."
+        }
+       ]
+      },
+      "turbo": {
+       "at_once": null,
+       "available": false,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": "Turbo is not available in this build.",
+       "minutes": null,
+       "reason": "not_proven",
+       "refused": [],
+       "warnings": []
+      }
+     },
+     "scale": 2
+    },
+    "2x/standard": {
+     "basis": "the planner's minutes times each mode's factor; times are about",
+     "cards": 1,
+     "images": 10,
+     "modes": {
+      "fast": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 6,
+       "measured": false,
+       "message": null,
+       "minutes": 62.2,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-3872x2420",
+         "reason": "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit."
+        },
+        {
+         "media_id": "image-2800x3500",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        }
+       ],
+       "warnings": []
+      },
+      "standard": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 10,
+       "measured": false,
+       "message": null,
+       "minutes": 216.9,
+       "reason": null,
+       "refused": [],
+       "warnings": [
+        {
+         "code": "ram_limited",
+         "gpus": [],
+         "measured": false,
+         "message": "Uses a lighter setting to fit this computer's memory."
+        }
+       ]
+      },
+      "turbo": {
+       "at_once": null,
+       "available": false,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": "Turbo is not available in this build.",
+       "minutes": null,
+       "reason": "not_proven",
+       "refused": [],
+       "warnings": []
+      }
+     },
+     "scale": 2
+    },
+    "2x/turbo": {
+     "basis": "the planner's minutes times each mode's factor; times are about",
+     "cards": 1,
+     "images": 10,
+     "modes": {
+      "fast": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 6,
+       "measured": false,
+       "message": null,
+       "minutes": 62.2,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-3872x2420",
+         "reason": "Bolt needs more memory for this image than this computer has. Choose Redux, which uses a lighter setting to fit."
+        },
+        {
+         "media_id": "image-2800x3500",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "Bolt works on images up to about 9 MP. Choose Redux for larger images."
+        }
+       ],
+       "warnings": []
+      },
+      "standard": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 10,
+       "measured": false,
+       "message": null,
+       "minutes": 216.9,
+       "reason": null,
+       "refused": [],
+       "warnings": [
+        {
+         "code": "ram_limited",
+         "gpus": [],
+         "measured": false,
+         "message": "Uses a lighter setting to fit this computer's memory."
+        }
+       ]
+      },
+      "turbo": {
+       "at_once": null,
+       "available": false,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": "Turbo is not available in this build.",
+       "minutes": null,
+       "reason": "not_proven",
+       "refused": [],
+       "warnings": []
+      }
+     },
+     "scale": 2
+    },
+    "4x/fast": {
+     "basis": "the planner's minutes times each mode's factor; times are about",
+     "cards": 1,
+     "images": 10,
+     "modes": {
+      "fast": {
+       "at_once": null,
+       "available": true,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": null,
+       "minutes": null,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-640x480",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-1200x800",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-2048x2048",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-3500x2188",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-2188x3500",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-3502x2188",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-3872x2420",
+         "reason": "This upscale would need about 99 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-2800x3500",
+         "reason": "4× would make a 11,200 × 14,000 px image (157 MP). The largest supported output is about 150 MP."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "4× would make a 16,384 × 9,216 px image (151 MP). The largest supported output is about 150 MP."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "4× would make a 16,384 × 16,384 px image (268 MP). The largest supported output is about 150 MP."
+        }
+       ],
+       "warnings": []
+      },
+      "standard": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 3,
+       "measured": false,
+       "message": null,
+       "minutes": 80.3,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-3500x2188",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-2188x3500",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-3502x2188",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-3872x2420",
+         "reason": "This upscale would need about 99 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-2800x3500",
+         "reason": "4× would make a 11,200 × 14,000 px image (157 MP). The largest supported output is about 150 MP."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "4× would make a 16,384 × 9,216 px image (151 MP). The largest supported output is about 150 MP."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "4× would make a 16,384 × 16,384 px image (268 MP). The largest supported output is about 150 MP."
+        }
+       ],
+       "warnings": []
+      },
+      "turbo": {
+       "at_once": null,
+       "available": false,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": "Turbo is not available in this build.",
+       "minutes": null,
+       "reason": "not_proven",
+       "refused": [],
+       "warnings": []
+      }
+     },
+     "scale": 4
+    },
+    "4x/standard": {
+     "basis": "the planner's minutes times each mode's factor; times are about",
+     "cards": 1,
+     "images": 10,
+     "modes": {
+      "fast": {
+       "at_once": null,
+       "available": true,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": null,
+       "minutes": null,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-640x480",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-1200x800",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-2048x2048",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-3500x2188",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-2188x3500",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-3502x2188",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-3872x2420",
+         "reason": "This upscale would need about 99 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-2800x3500",
+         "reason": "4× would make a 11,200 × 14,000 px image (157 MP). The largest supported output is about 150 MP."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "4× would make a 16,384 × 9,216 px image (151 MP). The largest supported output is about 150 MP."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "4× would make a 16,384 × 16,384 px image (268 MP). The largest supported output is about 150 MP."
+        }
+       ],
+       "warnings": []
+      },
+      "standard": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 3,
+       "measured": false,
+       "message": null,
+       "minutes": 80.3,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-3500x2188",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-2188x3500",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-3502x2188",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-3872x2420",
+         "reason": "This upscale would need about 99 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-2800x3500",
+         "reason": "4× would make a 11,200 × 14,000 px image (157 MP). The largest supported output is about 150 MP."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "4× would make a 16,384 × 9,216 px image (151 MP). The largest supported output is about 150 MP."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "4× would make a 16,384 × 16,384 px image (268 MP). The largest supported output is about 150 MP."
+        }
+       ],
+       "warnings": []
+      },
+      "turbo": {
+       "at_once": null,
+       "available": false,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": "Turbo is not available in this build.",
+       "minutes": null,
+       "reason": "not_proven",
+       "refused": [],
+       "warnings": []
+      }
+     },
+     "scale": 4
+    },
+    "4x/turbo": {
+     "basis": "the planner's minutes times each mode's factor; times are about",
+     "cards": 1,
+     "images": 10,
+     "modes": {
+      "fast": {
+       "at_once": null,
+       "available": true,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": null,
+       "minutes": null,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-640x480",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-1200x800",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-2048x2048",
+         "reason": "Bolt upscales 2× only. Choose Redux for 4× and above."
+        },
+        {
+         "media_id": "image-3500x2188",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-2188x3500",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-3502x2188",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-3872x2420",
+         "reason": "This upscale would need about 99 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-2800x3500",
+         "reason": "4× would make a 11,200 × 14,000 px image (157 MP). The largest supported output is about 150 MP."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "4× would make a 16,384 × 9,216 px image (151 MP). The largest supported output is about 150 MP."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "4× would make a 16,384 × 16,384 px image (268 MP). The largest supported output is about 150 MP."
+        }
+       ],
+       "warnings": []
+      },
+      "standard": {
+       "at_once": 1,
+       "available": true,
+       "cards_per_image": 1,
+       "images": 3,
+       "measured": false,
+       "message": null,
+       "minutes": 80.3,
+       "reason": null,
+       "refused": [
+        {
+         "media_id": "image-3500x2188",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-2188x3500",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-3502x2188",
+         "reason": "This upscale would need about 86 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-3872x2420",
+         "reason": "This upscale would need about 99 GB of memory, more than the 59 GB the app may use. Choose a smaller upscale or a smaller image."
+        },
+        {
+         "media_id": "image-2800x3500",
+         "reason": "4× would make a 11,200 × 14,000 px image (157 MP). The largest supported output is about 150 MP."
+        },
+        {
+         "media_id": "image-4096x2304",
+         "reason": "4× would make a 16,384 × 9,216 px image (151 MP). The largest supported output is about 150 MP."
+        },
+        {
+         "media_id": "image-4096x4096",
+         "reason": "4× would make a 16,384 × 16,384 px image (268 MP). The largest supported output is about 150 MP."
+        }
+       ],
+       "warnings": []
+      },
+      "turbo": {
+       "at_once": null,
+       "available": false,
+       "cards_per_image": null,
+       "images": 0,
+       "measured": false,
+       "message": "Turbo is not available in this build.",
+       "minutes": null,
+       "reason": "not_proven",
+       "refused": [],
+       "warnings": []
+      }
+     },
+     "scale": 4
+    }
+   },
+   "health": {
+    "fast": {
+     "available": true,
+     "factor": 0.37,
+     "factors": {
+      "first_stage": 0.37
+     },
+     "looks": [
+      "Light",
+      "Default"
+     ],
+     "max_factor": 2,
+     "max_mp": 9.4,
+     "message": null,
+     "reason": null,
+     "recipe": "H8-e8-s25-c5-p3-k+so16+stk",
+     "split": false,
+     "version": "1"
+    },
+    "features": {
+     "alpha_kept": true,
+     "creative_first": true,
+     "creative_first_shared": false,
+     "fast": true,
+     "faster": false,
+     "hold_sleep": true,
+     "item_settings": true,
+     "live": true,
+     "live_regions": true,
+     "match_earlier": true,
+     "notify": true,
+     "outline_groups": true,
+     "outline_groups_shared": false,
+     "requeue": true,
+     "sized_proxy": true,
+     "split": true,
+     "stop_image": true
+    },
+    "speed": {
+     "batch_windows": 2,
+     "eta_factor": 0.7,
+     "factors": {
+      "fast": 0.37,
+      "faster": null,
+      "match_earlier": 0.947,
+      "standard": 0.7
+     },
+     "faster": false,
+     "faster_available": false,
+     "fp16_acc_scoped": true,
+     "match_earlier": false,
+     "noise_prefetch": true,
+     "pag_fuse": true,
+     "speed_stack": true,
+     "window_split": false
+    },
+    "split": {
+     "available": false,
+     "cards": [
+      {
+       "above_floor": true,
+       "gpu": 0,
+       "vram_free_gb": 32.0
+      }
+     ],
+     "floor_gb": 19.0,
+     "message": "One GPU is in use, so each image runs on it.",
+     "on": false,
+     "proven": true,
+     "reason": "one_card",
+     "setting": true,
+     "topology": null
+    },
+    "turbo": {
+     "available": false,
+     "factor": null,
+     "looks": [
+      "Default"
+     ],
+     "max_factor": 2,
+     "max_mp": null,
+     "message": "Turbo is not available in this build.",
+     "reason": "not_proven",
+     "recipe": "H8C1-e4-s100-c1",
+     "split": false,
+     "version": "1"
+    }
+   },
+   "refusals": {
+    "{\"mode\": \"fast\", \"preset\": \"Strong\"}": {
+     "code": "fast_unavailable",
+     "data": {
+      "reason": "look"
+     },
+     "message": "Bolt offers Light and Default only. Choose Redux for Strong, Heavy, Extreme or Custom.",
+     "status": 400
+    },
+    "{\"mode\": \"fast\", \"scale\": 4}": {
+     "code": "fast_unavailable",
+     "data": {
+      "reason": "scale"
+     },
+     "message": "Bolt upscales 2× only. Choose Redux for 4× and above.",
+     "status": 400
+    },
+    "{\"mode\": \"turbo\", \"preset\": \"Light\"}": {
+     "code": "turbo_unavailable",
+     "data": {
+      "reason": "not_proven"
+     },
+     "message": "Turbo is not available in this build.",
+     "status": 400
+    },
+    "{\"mode\": \"turbo\", \"scale\": 4}": {
+     "code": "turbo_unavailable",
+     "data": {
+      "reason": "not_proven"
+     },
+     "message": "Turbo is not available in this build.",
+     "status": 400
+    },
+    "{\"mode\": \"turbo\"}": {
+     "code": "turbo_unavailable",
+     "data": {
+      "reason": "not_proven"
+     },
+     "message": "Turbo is not available in this build.",
+     "status": 400
+    }
+   }
+  }
+ }
+}

@@ -1,21 +1,21 @@
 {
-  "source": "Artegra Enhancer 5.0.2 development branch engine/5.0.2: the Large-image engine nodes",
+  "source": "Artegra Enhancer 5.0.2: the Large-image engine nodes",
   "files": {
     "__init__.py": {
-      "sha256": "51feb740a0ae3bbaea19e47f9e9687e25d7f52949cee8d3752e5cbc7dd66b2ca",
-      "bytes": 16101
+      "sha256": "122ffe854cec09644972f1f12b70d0a426f8ce094d190bed831de609de961c20",
+      "bytes": 16084
     },
     "bxf/__init__.py": {
-      "sha256": "e4e140794e0af5f0b5274deb9cba34a9c707c6ad6e93df9b64524a280d769394",
-      "bytes": 17992
+      "sha256": "600f08e3303763ba79ee29092c87084fbaaa422411e9516529e434c6959f7d0e",
+      "bytes": 17943
     },
     "bxf/dehalo.py": {
-      "sha256": "66224af4a10a7dbd8e2f4774c2b44a832f0303e13e32d099b642a6260f7fff1a",
-      "bytes": 30470
+      "sha256": "3b88e321f1b54bef258bb6badc30d7d5d87fe0d1c212fc4744cba4511eff4149",
+      "bytes": 30017
     },
     "bxf/finish.py": {
-      "sha256": "32b9c2420749447dd2ef8933bcc6b5923f0dfae7634e2c99dfe085b7fcd3335a",
-      "bytes": 64331
+      "sha256": "47019966392e8f4cfcd02a9f463ff5a8b99a5f03ceaabfa9bd76d1344427c256",
+      "bytes": 64233
     },
     "canny_plane.py": {
       "sha256": "c27fd1bcad2f6711e67066e5ae1992705c7c5f2e66aee8725d4e53460cad8fb4",
@@ -26,8 +26,8 @@
       "bytes": 16170
     },
     "dev_vram.py": {
-      "sha256": "c54a83da3357f02fb0c445237cf760f6a75484b0a4152d0d16eebe28a2484755",
-      "bytes": 3877
+      "sha256": "6ce5d3a62e54ef2cdc726b1868b346b98635f16ce928b511bf53ebb88d3e8087",
+      "bytes": 3860
     },
     "LICENSE.txt": {
       "sha256": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
@@ -42,13 +42,13 @@
       "bytes": 6634
     },
     "spot_banded.py": {
-      "sha256": "aa589edf39dc6b02e353528fcc6d8e1c337317766ddec1d1f7df2dd6be3ea594",
-      "bytes": 59095
+      "sha256": "0a3afe9a7690e643577ce1833f8e0cfc8efbf7d586abd66076dc11482972b799",
+      "bytes": 59043
     },
     "vae_planes.py": {
       "sha256": "541f7ce16904319b9bb8ee28b297478da4e83ac7fb7876f903a643d7904e2fe1",
       "bytes": 25543
     }
   },
-  "tree_sha256": "8d36693e2976423e4897527990697533e26459035ac05e3addeb470b2aeffbfc"
+  "tree_sha256": "e5522db7ff4c9a76e7f19642c061509007b590582c076ac38ccbc451778330bf"
 }

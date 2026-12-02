@@ -1,4 +1,4 @@
-"""5.0.2: every worker loads the Large-image node pack beside the classic one (BUILD-WAVE-2 package integ, item 1; contract
+"""5.0.2: every worker loads the Large-image node pack beside the classic one (contract
 worker_banded). Sizes and stubs only: no engine is started and no port is bound.
 
 - comfy_command whitelists claude_creative and claude_banded, and nothing else of 5.0.1's command line changes; the proof

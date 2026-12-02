@@ -1,6 +1,5 @@
-"""The Large-image memory refusal states the comparison admission makes (eng:check CHK-1, WP4P-C5).
+"""The Large-image memory refusal states the comparison admission makes (eng:check).
 
-Admission refuses when 1.05 x the upper bound (unrounded, `admit`) is over the cap less CAP_SPARE_GB. Until CHK-1 the words
 rounded admit and compared it with the cap, so an image refused at the boundary read as if it fitted ('needs about 58 GB ...
 more than the 59 GB it may use'). The sentence now states admit rounded up and the cap less CAP_SPARE_GB rounded down
 (banded_plan.memory_figures), in plan_banded and in plan_forced's developer sentence: on every machine class, an image whose

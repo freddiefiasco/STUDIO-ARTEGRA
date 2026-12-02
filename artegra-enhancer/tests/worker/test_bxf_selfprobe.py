@@ -2,7 +2,6 @@
 (equal values on the same synthetic planes), so a local table speaks the committed tables' language; an injected op that
 differs band against whole is classed whole-mapped, its table is written in the g1_table format for this environment and read
 back by g1.load(local=...); without forced heights it runs each op at exactly the band heights the executor picks for it at the
-given widths and budgets, skipping none of them, so the table covers every call of the finish there (fin-chk-1); run by path,
 isolated, it exits 0 with a table, 2 past its time limit and 3 on a bad request or a shape over --cap-gib, each with a plain
 reason. Skipped where torch or scipy is not installed:
     python -B -m unittest tests.worker.test_bxf_selfprobe   (artegra-enhancer folder). Synthetic only."""

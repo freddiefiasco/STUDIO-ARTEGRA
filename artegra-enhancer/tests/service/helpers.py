@@ -23,7 +23,17 @@ def tmpdir(prefix='cu-test-'):
     return Path(tempfile.mkdtemp(prefix=prefix))
 
 
-# 5.0.2 build wave 3 (BUILD-WAVE-3 contracts.split_premise): the split tests choose their strip height from the planner at
+def without_turbo(finish):
+    """
+    ruling, engine/proof_gates.OWNER_RULINGS), which adds `turbo`, `turbo_refusal` and `single.turbo` beside Redux's and
+    Bolt's answers, which stay as they were (tests/test_v6_turbo.py compares them whole)."""
+    out = {k: v for k, v in (finish or {}).items() if k not in ('turbo', 'turbo_refusal')}
+    if isinstance(out.get('single'), dict):
+        out['single'] = {k: v for k, v in out['single'].items() if k != 'turbo'}
+    return out
+
+
+# 5.0.2 build wave 3: the split tests choose their strip height from the planner at
 # run time, so a refit of the memory model (the plan package) moves the height, not the test's premise.
 SPLIT_WIDTH, SPLIT_FACTOR = 4000, 8
 SPLIT_HEIGHTS = (64, 96, 128, 160, 192, 224, 256, 320, 384, 448, 512, 640, 768, 896, 1024)

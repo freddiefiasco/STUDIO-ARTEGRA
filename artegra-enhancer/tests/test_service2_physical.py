@@ -1,4 +1,4 @@
-"""5.0.2 (build wave 2, service package, item 3; admission check A5; ENGINE-DESIGN 2.3 and 6; judge P5): admission counts
+"""5.0.2 (build wave 2, service package, item 3; admission check A5; judge P5): admission counts
 the physical memory a Large-image image's planes take in the file cache, beside commit. Windows counts the file cache as
 available memory, so a running image's planes read as free: each Large-image image is counted from the plane contract
 (banded_plan's stage sizes) and the registered phase bounds (banded_plan.stage_peaks, read-only), checked against the
@@ -13,12 +13,11 @@ A machine that runs Classic images only is admitted as 5.0.1.
 In process: banded_runner's functions on plans from engine/banded_plan.py, and Runner._admit with a Runner made without its
 start-up (the pattern of tests/test_memory_api.py). Sizes only.
 
-Wave-3 merge: the planner's refit refuses 8x of 3500 x 2188 at 59.0 and 45.2 (TARGET-FIT.md), so the cases on a 64 GB or
+Wave-3 merge: the planner's refit refuses 8x of 3500 x 2188 at 59.0 and 45.2, so the cases on a 64 GB or
 48 GB PC plan 4x of 3500 x 2188 or 6x of 2800 x 3500 there. The finish phase counts 3 I + 130 O over the finish plane: the
 stage's own planes (12 B) and the finish's live scratch (banded_runner.FINISH_LIVE_BPO, 118 B, the Workspace's peak live
 count). The scratch folder on disk is 310 B per finish-plane pixel (banded_plan.DISK_O, planes.live_bytes), but its other
 180 B are freed files that no phase touches again, so the RAM rule does not count them (the merge's ruling; the finish
-package's adds had asked for 310 here, which refused 8x of 3500 x 2188 on the workstation and the 4x rows on 64 GB and
 48 GB PCs at queue time). TheRulingsRows pins the four rows that 130 admits and the two guards it still refuses."""
 import math
 import threading
@@ -78,7 +77,6 @@ class ThePlaneCount(unittest.TestCase):
 
     def test_the_most_planes_any_phase_touches_are_counted(self):
         """Check S1: not the planes of the phase that binds commit (at the base, decode at every stage of 8x 3500 x 2188
-        on the workstation: 13 R + 6 O, 8.7 GiB); its last finish touches 3 I + 36 O and the masks (20.9 GiB; since the
         wave-3 merge 3 I + 130 O over the finish plane)."""
         for w, h, f, cap in ((3500, 2188, 8, 122.2), (3500, 2188, 6, 59.0), (2800, 3500, 6, 59.0), (4000, 4000, 8, 122.2)):
             p = banded(w, h, f, cap)
@@ -180,13 +178,13 @@ class TheCheck(unittest.TestCase):
         mem['avail_phys_gb'] += 10.0
         self.assertIsNone(banded_runner.physical_problem(self.p, 54.4, self.planes, [other], mem))
 
-    def test_two_images_on_the_workstation_only_when_both_fit(self):
-        ws = banded(3500, 2188, 8, 122.2)
-        need, pl, worst = ws.peak_ram_gb, banded_runner.plan_planes_gb(ws, 6), banded_runner.plan_worst_gb(ws, 6)
+    def test_two_images_on_the_128gb_pc_only_when_both_fit(self):
+        plan_128gb = banded(3500, 2188, 8, 122.2)
+        need, pl, worst = plan_128gb.peak_ram_gb, banded_runner.plan_planes_gb(plan_128gb, 6), banded_runner.plan_worst_gb(plan_128gb, 6)
         mem = {'avail_phys_gb': 120.0, 'total_phys_gb': TOTAL_128}
-        self.assertIsNone(banded_runner.physical_problem(ws, need, pl, [], mem, worst))      # the first starts
+        self.assertIsNone(banded_runner.physical_problem(plan_128gb, need, pl, [], mem, worst))      # the first starts
         self.assertGreater(2 * worst + 4.0, TOTAL_128)
-        why = banded_runner.physical_problem(ws, need, pl, [(worst, pl)], dict(mem, avail_phys_gb=126.0), worst)
+        why = banded_runner.physical_problem(plan_128gb, need, pl, [(worst, pl)], dict(mem, avail_phys_gb=126.0), worst)
         self.assertIn('It starts when that one finishes.', why)                               # the second waits
         small = banded(3500, 2188, 6, 122.2)                                                  # 21,000 x 13,128 px
         sn, sp, sw = small.peak_ram_gb, banded_runner.plan_planes_gb(small, 0), banded_runner.plan_worst_gb(small, 0)
@@ -196,14 +194,14 @@ class TheCheck(unittest.TestCase):
         self.assertIsNotNone(banded_runner.physical_problem(small, sn, sp, [(TOTAL_128 - sw - 3.0, 0.0)], mem, sw))
 
     def test_the_room_test_counts_this_images_worst_phase_and_the_others_planes(self):
-        ws = banded(3500, 2188, 6, 122.2)
-        need, pl, worst = ws.peak_ram_gb, banded_runner.plan_planes_gb(ws, MASKS), banded_runner.plan_worst_gb(ws, MASKS)
+        plan_128gb = banded(3500, 2188, 6, 122.2)
+        need, pl, worst = plan_128gb.peak_ram_gb, banded_runner.plan_planes_gb(plan_128gb, MASKS), banded_runner.plan_worst_gb(plan_128gb, MASKS)
         other = (30.0, 10.0)                                       # its 10 GiB of planes read as free
         room = worst + 10.0 + 4.0
         mem = {'avail_phys_gb': room + 0.1, 'total_phys_gb': 1e9}
-        self.assertIsNone(banded_runner.physical_problem(ws, need, pl, [other], mem, worst))
+        self.assertIsNone(banded_runner.physical_problem(plan_128gb, need, pl, [other], mem, worst))
         mem['avail_phys_gb'] = room - 0.1
-        self.assertIsNotNone(banded_runner.physical_problem(ws, need, pl, [other], mem, worst))
+        self.assertIsNotNone(banded_runner.physical_problem(plan_128gb, need, pl, [other], mem, worst))
         self.assertGreater(worst, need)                            # more than the commit-binding phase's need alone
 
     def test_a_size_this_computer_can_never_hold_is_refused_naming_it(self):
@@ -216,7 +214,6 @@ class TheCheck(unittest.TestCase):
         self.assertIn(f'more than the {math.floor(total - banded_runner.PHYS_IDLE_GB)} GB this computer can free '
                       f'({total:.0f} GB in all)', why)
         self.assertIsNone(banded_runner.physical_refusal(big, big.peak_ram_gb, pl, lone + banded_runner.PHYS_IDLE_GB))
-        # wave-3 merge: its live planes alone (133 GiB at 130 B per finish-plane px) exceed what the workstation can free
         self.assertIsNotNone(banded_runner.physical_refusal(big, big.peak_ram_gb, pl, TOTAL_128))
         self.assertIsNone(banded_runner.physical_refusal(big, big.peak_ram_gb, pl, None))
         self.assertIsNone(banded_runner.physical_refusal(self.p, 54.4, 0.0, 1.0))            # a classic plan: no planes
@@ -224,12 +221,11 @@ class TheCheck(unittest.TestCase):
 
 class EveryRowStartsOnAnIdleComputer(unittest.TestCase):
     """A plan the planner admits either starts on an idle computer or is refused at queue time: never a wait that cannot
-    end. Every target row of the handover's table (4x, 6x and 8x of 3500 x 2188 and 2800 x 3500) and the 32,000 px rows,
+    end. Every target row (4x, 6x and 8x of 3500 x 2188 and 2800 x 3500) and the 32,000 px rows,
     on each machine class at its default cap, with the default protected areas' masks (MASKS, 9) and the most planes any
     phase touches. Two rows the planner admits here are refused at queue time, by name: 32,000 x 32,000 px (8x of 4000 x
-    4000) on the workstation, whose live planes alone (133 GiB) exceed its physical memory (the merge's ruling keeps that
     refusal), and 6x of 2800 x 3500 on a 64 GB PC, admitted only under this test's BXF_AVAILABLE (the node tables refuse it,
-    TARGET-FIT.md), whose planes (48 GiB) beside its start do not fit 63.7 GB."""
+    the sizing record), whose planes (48 GiB) beside its start do not fit 63.7 GB."""
     REFUSED = {(4000, 4000, 8, 122.2), (2800, 3500, 6, 59.0)}
 
     def test_every_admitted_row_fits_an_idle_computer_of_its_class(self):
@@ -403,7 +399,7 @@ class TheRulingsRows(unittest.TestCase):
         self.assertIn('32,000 × 32,000 px', why)
         p = banded(4000, 4000, 8, 122.2)
         self.assertGreater(banded_runner.plan_planes_gb(p, MASKS), TOTAL_128 - banded_runner.PHYS_IDLE_GB)
-        why = self.refusal(3500, 2188, 8, 122.2, 47.8)               # the workstation's 8x plan on a 48 GB PC: planes 63.8
+        why = self.refusal(3500, 2188, 8, 122.2, 47.8)
         self.assertIn('28,000 × 17,504 px', why)
         self.assertIn(f'more than the {math.floor(47.8 - banded_runner.PHYS_IDLE_GB)} GB this computer can free (48 GB in all)', why)
 

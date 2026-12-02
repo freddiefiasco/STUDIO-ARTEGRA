@@ -1,15 +1,13 @@
-"""Halo Reduction (beta): a per-job option of the Large-image finish, OFF by default (HANDOVER-ENGINE-CORE.md 13a; Max, 22 Nov
-2026: a toggle "Halo Reduction (beta)" that the user turns on and off; "Keep it off"). It is halo round 2's 'edge3f' clamp
-(branch halo2/fix 08a5fc28, node_pack/claude_creative/v4finish.py there; v6/engine/HALO-FIX.md section 3.2), ported here
+"""Halo Reduction (beta): a per-job option of the Large-image finish, OFF by default. It is the 'edge3f' clamp
+(commit 08a5fc28, node_pack/claude_creative/v4finish.py there), ported here
 function for function and run on the LAST pass's finish only, in full-width row bands, each read with the clamp's declared
 reach (edge_profile_clamp3_reach: 174 rows at f 2, 334 at f 4) of real rows above and below. Every step is local or on
 _gpool's grid anchored to the whole image, with float64 sample coordinates, so a band gives the whole call's values on its
-rows (HALO-FIX.md section 3.5). It never runs in the classic 1024-row strips.
+rows. It never runs in the classic 1024-row strips.
 
-What it is, plainly (HALO-FIX.md's first line reads NOT FIXED): the halo at edges of geometry is reduced, not removed. At 4x
+What it is, plainly (the halo record reads NOT FIXED): the halo at edges of geometry is reduced, not removed. At 4x
 a thin dark line that 5.0.1 draws too dark can turn two-tone (D-A), a restored dark rim beside a white strip can stay grey
-(D-D), and a share of edges on 4x test cards is softer, far below the floors (D-K). It is ported as round 2 left it, behind
-the option; the fixes are v6's engine lane's.
+(D-D), and a share of edges on 4x test cards is softer, far below the floors (D-K). It is ported unchanged, behind
 
 The port's differences from 08a5fc28's functions (tests/worker/test_halo_reduction.py checks every result against that
 file's own whole-image calls):
@@ -26,8 +24,8 @@ import math
 import numpy as np
 from scipy.ndimage import gaussian_filter, binary_dilation, maximum_filter, minimum_filter, label
 
-PORTED_FROM = 'halo2/fix 08a5fc28 node_pack/claude_creative/v4finish.py'
-MODE = 'edge3f'                     # the one mode the option runs (HALO-FIX.md section 8 step 2)
+PORTED_FROM = '08a5fc28 node_pack/claude_creative/v4finish.py'
+MODE = 'edge3f'                     # the one mode the option runs
 
 
 def luma(a):
@@ -35,7 +33,7 @@ def luma(a):
     return 0.2126 * a[..., 0] + 0.7152 * a[..., 1] + 0.0722 * a[..., 2]
 
 
-# --- ported from halo2/fix 08a5fc28 v4finish.py (its lines 501-659 and 810-1026) ------------------------------------------
+# --- ported from 08a5fc28's v4finish.py (its lines 501-659 and 810-1026) ------------------------------------------
 DEHALO = dict(c_edge=0.10, coh_min=0.5, len_min=12.0, pad=1, tol=0.006, kstd=1.0, line_d=0.03)
 
 
@@ -124,11 +122,11 @@ def geometry_edges(Yref, gx, gy, coh, f, c_edge, coh_min, len_min, coord64=False
 
 
 def _gpool(x, s, oy=0, H_full=None):
-    """Gaussian blur of sigma s (s > 8) through a pooled grid ANCHORED TO THE WHOLE IMAGE (halo round 2): cells of
+    """Gaussian blur of sigma s (s > 8) through a pooled grid ANCHORED TO THE WHOLE IMAGE: cells of
     q = int(s // 4) px start at the image's row 0 and column 0, so a full-width band of rows [oy, oy + h) of an image of
     H_full rows gives the whole image's values on its rows wherever the band carries edge_profile_clamp_reach() rows of
     real image above and below. (g() starts its grid at the array's own first row and zooms back to the array's own size,
-    so a band of it differs from the whole image everywhere: round 1's D6.)
+    so a band of it differs from the whole image everywhere.)
     Cells past the image's last row or column repeat it (as g()'s 'edge' padding); a band's partial cells at a cut are left
     out. Cell means are summed in a fixed order (rows, then columns, float64), the grid is blurred by gaussian_filter
     (sigma s / q) and read back bilinearly at every pixel centre, clamped to the end cells."""
@@ -174,7 +172,7 @@ def _gpool(x, s, oy=0, H_full=None):
 
 def edge_profile_clamp_reach(f, p=None):
     """Rows of real image a band of edge_profile_clamp(..., smooth='pooled') must carry above and below its own rows for its
-    values to equal the whole image's (halo round 2; strip-exact). The sum of every step's reach: the orientation and edge
+    values to equal the whole image's (strip-exact). The sum of every step's reach: the orientation and edge
     test, the component test (a component of >= L px has >= L px within L - 1 px of each of its pixels, so labelling a band
     with that margin decides it exactly), the zone dilations, the tangent means, the envelope's min / max, the pooled tone
     and texture fields (cells of 3f px, blurred over 4 sigma), and a margin of 8 rows."""
@@ -197,16 +195,16 @@ def edge_profile_clamp_reach(f, p=None):
 
 
 # ---------------------------------------------------------------------------------------------------------------------------
-# Halo round 2 revision (halo2:fix-2, 21 Nov 2026; halo2:check D1, D3, D4): the 'edge3' clamp.
-# - Grain (D1): round 2 removed a pixel's excess in the share in which it is common along the edge, so a pixel under a
+# The 'edge3' clamp.
+# - Grain (D1): the unrevised clamp removed a pixel's excess in the share in which it is common along the edge, so a pixel under a
 #   strong rim was set to the bound, which is smooth along the edge: its grain was lost and a smooth band appeared. Here the
 #   along-edge mean's excess E is removed as an OFFSET (smooth along the edge), and each pixel keeps its own along-edge
 #   high-pass h (pixel - tangent mean) up to kh x the local texture level (+ the allowance); only the part of h beyond that
 #   (a bead of the halo, as 5.0.1's rims carry) goes, fading in with E.
-# - Guard (D4): round 2's guard keeps every lift (drop) on a ridge (valley) of the BILINEAR reference, whose flanks are
+# - Guard (D4): the guard keeps every lift (drop) on a ridge (valley) of the BILINEAR reference, whose flanks are
 #   wider than the line, so an overshoot beside a thin line is kept with it. 'fringe' holds the guard only where the
 #   source's own pixel is on the line (nearest sampling of the source at the pixel and at +-r along the normal); 'srcwin'
-#   (round 1's r1sw) bounds a guarded pixel at the source's own pixels within the window; 'fringe_srcwin' both. The
+#   (the r1sw) bounds a guarded pixel at the source's own pixels within the window; 'fringe_srcwin' both. The
 #   service's policy is DEHALO3_GUARD (halo2:fix-2's measurement: r1sw costs thin-line contrast).
 # - Chroma (D3): the final output's opponent chroma (R' - Y', B' - Y') goes through the same clamp against the source's
 #   local chroma envelope, where and in the proportion that the luma halo was removed (post + final), so a restored dark
@@ -338,7 +336,7 @@ def _clamp_channel(A2, Aenv, g, p, oy=0, H_full=None, guard='bil', Ysrc=None, se
 
 
 def edge_profile_clamp3(Y2, Yref, f, p=None, oy=0, H_full=None, Ysrc=None, guard='bil'):
-    """The halo fix, round 2 revision: edge_profile_clamp's envelope, tone offset, allowance and zone (pooled fields, the
+    """The 'edge3' clamp: edge_profile_clamp's envelope, tone offset, allowance and zone (pooled fields, the
     original as reference), with the grain kept (an offset smooth along the edge, the pixel's own along-edge high-pass up to
     kh x the texture level) and the thin-line guard `guard` (DEHALO3_GUARDS). Ysrc: the source luma at its OWN resolution
     (the pass input for a first pass, the anchor at its own frame for a later pass), for the guards other than 'bil'.

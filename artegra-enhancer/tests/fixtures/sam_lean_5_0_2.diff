@@ -73,10 +73,10 @@
 +  "amended": "5.0.2: sam_lean.py added (ClaudeSAM3DetectLean) and registered in __init__.py; every other file is the snapshot's",
    "files": {
      "__init__.py": {
--      "sha256": "336f48c91af8c9431a2f7b26dee65661e24fd0404f4f4da98797f8bd3c892603",
--      "bytes": 40399
-+      "sha256": "0e5b0774fa528905ed54c4ea235ee1b9e30358b987ac081c2cf56ede98f59a7b",
-+      "bytes": 40696
+-      "sha256": "e86dcb5599e409f0ddce965b0bcdb478011dac1a68d87ee9f5f89e460415e1e2",
+-      "bytes": 39876
++      "sha256": "9d8c7944e7d92d2fa4d4d5b27631f5d559aa04ae58eef74c89bc7cc7f434e202",
++      "bytes": 40173
      },
 @@ -19,2 +20,6 @@
        "bytes": 5766
@@ -87,12 +87,12 @@
      },
 @@ -33,3 +38,3 @@
    },
--  "tree_sha256": "3d8e1feb3359a0d1020ffd1fe4468005c7bfc784b1f3545996589eb769674935"
-+  "tree_sha256": "6109362d1b76fa4c426c2e5d4d10e2ff90f1a5d5742185b150b9d86606670684"
+-  "tree_sha256": "61aea12ea85f2fcccc9caa40085781b7a40043feae33a34f1a8ae5e8d566501a"
++  "tree_sha256": "61398a8e40029290777f1ebcb8f97c77569efa1046c7d06ea5d71d418e04b4ae"
  }
 --- node_pack/claude_creative/__init__.py
 +++ node_pack/claude_creative/__init__.py
-@@ -711,5 +711,9 @@
+@@ -709,5 +709,9 @@
  
 +from .sam_lean import ClaudeSAM3DetectLean   # 5.0.2: SAM3_Detect's masks for a large SAM input, only the kept mask upsampled
 +
@@ -103,7 +103,7 @@
 +                       "ClaudeSpotTiles": ClaudeSpotTiles, "ClaudeDetailSigma": ClaudeDetailSigma, "ClaudeCannyTiled": ClaudeCannyTiled, "ClaudeShadowToe": ClaudeShadowToe, "ClaudeV4Finish": ClaudeV4Finish, "ClaudeMaskUnion": ClaudeMaskUnion, "ClaudeProtectGate": ClaudeProtectGate, "ClaudeUpscaleModelTiled": ClaudeUpscaleModelTiled,
 +                       "ClaudeSAM3DetectLean": ClaudeSAM3DetectLean}
  NODE_DISPLAY_NAME_MAPPINGS = {"ClaudeDetailEnergyCap": "Detail Energy Cap (Claude)", "ClaudeRegionCaptions": "Region Captions (Claude)", "ClaudeRegionalTileModel": "Regional Tile Model (Claude)",
-@@ -718,2 +722,3 @@
+@@ -716,2 +720,3 @@
                                "ClaudeSpotTiles": "Shifted-Window Canvas Tiling (Claude)", "ClaudeDetailSigma": "Detail Sigma (Claude)", "ClaudeCannyTiled": "Canny, tiled (Claude)", "ClaudeShadowToe": "Shadow Toe (Claude)", "ClaudeV4Finish": "V4 Finish (Claude)",
 -                              "ClaudeMaskUnion": "Mask Union (Claude)", "ClaudeProtectGate": "Protect Gate (Claude)", "ClaudeUpscaleModelTiled": "Upscale Image (using Model), seam-free tiles (Claude)"}
 +                              "ClaudeMaskUnion": "Mask Union (Claude)", "ClaudeProtectGate": "Protect Gate (Claude)", "ClaudeUpscaleModelTiled": "Upscale Image (using Model), seam-free tiles (Claude)",

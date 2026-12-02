@@ -22,7 +22,6 @@ the <why> of the checkpoint line the person sees, so they are read from the sour
 At the build wave 3 merge: service/bxf_probe.py (new; the start-up probe's service side) is scanned whole, as the other
 SOURCES are, and the planner's refusals are checked in their wave-3 words (each names the engine and the size).
 
-At the build wave 4 merge (no docs package in wave 4: the merge role lists each package's adds.strings): the
 engine's stop after a Large-image image and its kept engine (service/banded_runner.py, scanned whole) and the
 protected-area preview's refusal while the processor check runs (service/bxf_probe.py, scanned whole); the
 scan finds both."""

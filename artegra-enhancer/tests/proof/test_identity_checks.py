@@ -1,4 +1,4 @@
-"""Checks that cannot pass by construction (D9) and the workstation pairs (W1, W2) with the cap of each machine class.
+"""
 
 - FINISH_KEYS (the oracle finish's values) equals ClaudeV4Finish's non-image inputs as the classic pack declares them, read
   from node_pack/claude_creative/__init__.py by its syntax tree (no torch), and a pack with one more input is caught.
@@ -6,7 +6,7 @@
   product_graphs) makes for that stage, and, where the 5.0.1 record has the stage, 5.0.1's hash (the lean SAM read back as
   SAM3_Detect, the registered exception for inputs above SAM_STOCK_MAX_MP).
 - harness.PAIRS holds W1 (4x of 3500 x 2188) and W2 (8x of 1280 x 1600) exactly as 5.0.1's planner makes them at the
-  workstation's cap, and each pair's cap follows its machine class (pc64 59.0, ws128 122.2, pc48 45.2)."""
+  """
 import importlib.util
 import json
 import shutil
@@ -31,7 +31,10 @@ def g0():
 
 class FinishKeys(unittest.TestCase):
     def test_finish_keys_are_the_classic_finish_non_image_inputs(self):
-        self.assertEqual(set(classic.FINISH_KEYS), set(classic.pack_finish_keys(ROOT)))
+        self.assertEqual(set(classic.FINISH_KEYS) | set(classic.SPEED_ONLY_KEYS) | set(classic.HALO_ONLY_KEYS),
+                         set(classic.pack_finish_keys(ROOT)))
+        self.assertFalse(set(classic.FINISH_KEYS) & set(classic.SPEED_ONLY_KEYS))     # the oracle never passes threads
+        self.assertFalse(set(classic.FINISH_KEYS) & set(classic.HALO_ONLY_KEYS))      # nor Halo Reduction's inputs
         self.assertEqual(len(classic.FINISH_KEYS), len(set(classic.FINISH_KEYS)))
         self.assertEqual(classic.finish_keys_problems(ROOT), [])
 

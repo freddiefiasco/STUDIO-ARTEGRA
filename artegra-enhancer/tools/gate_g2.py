@@ -13,7 +13,6 @@ islands on / off, island_after_lf on / off, chroma_clamp off.
 
 Pass (tier 0): 0 differing values in the stage output and, for the phase case of the run (--phase: by default its first case),
 0 differing bit patterns in every float, bool and 8-bit scratch plane against the classic's own intermediate, with every
-expected plane present (phase_compare; the 8-bit rounding can absorb a float difference, bxf-chk-1). Otherwise the case is
 reported with its differing count, the 8-connected groups and the largest |difference| (section 7.3's tier-1 facts), and
 --trace gives the planes that differ. G2r (--fresh): the same case finished in a fresh process and in this long-running one;
 0 differing. A narrow, tall --pre (for example 300x3457: a 600 x 6,914 stage, a 2-row last band at every registered height)
@@ -22,7 +21,6 @@ stacks a base scene of its own width.
     python -B tools/gate_g2.py --out <folder> [--mp 16] [--pre WxH] [--cases v4f,lead,...] [--table g1|all] [--phase first|all|<case>]
                                [--trace] [--fresh] [--measure] [--no-branch-rule] [--factor 2|1.5] [--crop WxH]
                                [--floors split|alternate] [--processes 1|2|4] [--work <local folder>]
---factor 1.5 makes the stage of a 6x plan's last pass (non-integer resizes, the q8.h intermediate; bxf-chk-4), on an even pre
 size; --crop is the stage output (default: the stage less 3 x 5 px); --floors alternate stacks base scenes whose timber floor
 is all curved grain (kept, with its litter) and all straight stripes (dropped) in turn, so a narrow scene holds every branch
 (bxf-g2-3); the default 'split' floor is the base scene of every earlier run, unchanged.
@@ -464,7 +462,6 @@ def phase_compare(b, pre, cr, st, it, pm, rm, opts):
     """Every kept scratch plane of a BXF run (BXF(keep=True)) against the classic's own intermediate, bit for bit: the classic
     v4_finish run step by step (its own calls, in its order, on the same 8-bit inputs). Returns {'planes': {name: differing
     bit patterns | 'missing' | a shape or dtype mismatch}, 'ok': every compared plane 0 and every expected plane present}.
-    The planes of the low-frequency transfer (whose banded torch conv is the bxf-chk-1 case), the FIN core and post are
     always expected (PHASE_REQUIRED); the others as the options make them."""
     import torch
     from PIL import Image

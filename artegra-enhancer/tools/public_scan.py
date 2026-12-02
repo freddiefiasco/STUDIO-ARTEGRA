@@ -18,7 +18,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 # Specific private identifiers are not kept in the repository. A maintainer keeps
 # them, one per line, in the untracked .local/private-terms.txt (.local/ is ignored),
-# the studio's file server and its internal project folders among them: each is
 # refused in any case and in any form (a network path, a URL or text, a file name).
 # Blank lines and lines starting with "#" are skipped. Without that file only the
 # generic checks below run.

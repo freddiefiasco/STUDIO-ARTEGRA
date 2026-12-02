@@ -139,7 +139,7 @@ class Tier3IsCounted(unittest.TestCase):
             self.assertFalse(p.ok)
             self.assertIn('14,000 × 8,752 px', p.reason)
             self.assertIn('GB of memory', p.reason)
-            p = B.plan_banded(3500, 2188, 6, 122.2)             # 275.7 MP: under 300 MP, over the workstation's cap
+            p = B.plan_banded(3500, 2188, 6, 122.2)
             self.assertFalse(p.ok)
             self.assertIn('21,000 × 13,128 px', p.reason)
             self.assertIn('GB of memory', p.reason)

@@ -101,8 +101,8 @@ def _spot_weights(starts, t, n):
     """Per-window blend weights along one axis (clamp_blend, Creative Upscaler app 5 Nov 2026). Where two windows overlap (only the
     clamped edge windows do), the earlier one ramps down and the later one ramps up linearly across the overlap, so the weights
     sum to 1 and change smoothly. Plain averaging (the original behaviour) switches from 1/2 to 1 at the clamped window's edge,
-    which sits at the same canvas position on every step (latent t and n - t) and printed a seam there (APPV2 S4a seat, output
-    x 1024 of a 3072 px canvas)."""
+    which sits at the same canvas position on every step (latent t and n - t) and printed a seam
+    there."""
     w = min(t, n)
     out = []
     for i, a in enumerate(starts):

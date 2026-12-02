@@ -1,6 +1,6 @@
 """The banded exact finish (BXF), variant bxf-1: the bytes of 5.0.1's ClaudeV4Finish + ClaudeShadowToe + SaveImage
 (node_pack/claude_creative/v4finish.py v4_finish, __init__.py ClaudeV4Finish / shadow_toe_u8) computed over planes (engine
-design ENGINE-DESIGN.md section 2.5).
+design engine design section 2.5).
 
 Every step is 5.0.1's own call, in 5.0.1's order, on the same values and dtypes; only where the data lives changes:
   - local steps (E1) run the classic expression on full-width row bands plus their reach in real rows (bands of a registered
@@ -19,11 +19,11 @@ Every step is 5.0.1's own call, in 5.0.1's order, on the same values and dtypes;
     strides (E9), unless G1 measured them band-invariant.
 The small "invented" islands revert to init exactly as 5.0.1 does; nothing else is added.
 
-Halo Reduction (beta), a per-job option of the last pass (dehalo 'edge3f'; HANDOVER-ENGINE-CORE.md 13a; off by default, and
-with it off not one call above changes): round 2's clamp (bxf/dehalo.py) on post's luma after keep_blacks and once more on the
+Halo Reduction (beta), a per-job option of the last pass (dehalo 'edge3f'; off by default, and with it off not one call above
+changes): the clamp (bxf/dehalo.py) on post's luma after keep_blacks and once more on the
 finish's final output, in its own row bands of a registered height read with the clamp's reach, never in the classic strips.
 Its reference is the bilinear (torch, E4) of the source's luma at the finish size: the pass input for a first pass, else the
-anchor (the original at the pass input's frame) with anchor_factor = output px per original px. This is the finish round 2's
+anchor (the original at the pass input's frame) with anchor_factor = output px per original px. This is the finish that
 v4_finish(..., dehalo='edge3f') computes (tests/worker/test_halo_reduction.py: 0 differing values).
 
 Private memory: the band budget (a registered value, default 2 GiB), the float32 PRE at I, the whole-call creativity map at I,
@@ -32,7 +32,6 @@ depends on the width only). Scratch planes live in the work folder (file-backed)
 (pixel-neutral): with 2 or 4 processes the passes of POOL_ROUTES (scipy / numpy calls only) run their bands in the pool
 (engine/bxf/pool.py) where G1 measured that pool probe equal to one process at the plane's size; every other pass, and every
 torch op, runs in the worker process. record() gives the finish's own record: its tier, budget, processes, whole and pooled
-passes and any band overrun (bxf-chk-2).
 
 This module is imported only when the finish runs (never at node-pack import: G0d)."""
 import numpy as np
@@ -272,7 +271,7 @@ class BXF:
                island_after_lf=False, dehalo=None, anchor=None, anchor_factor=None):
         """v4_finish on planes. S8, B8, I8: u8 (H, W, 3) (creative, structure, init); P8: u8 (h, w, 3) (pre); protect,
         release: float32 (h, w) or None. Returns the float32 (H, W, 3) result plane (v4_finish's return value).
-        dehalo: None / 'off' (5.0.1's finish) or 'edge3f' (Halo Reduction (beta): round 2's v4_finish(..., dehalo='edge3f'));
+        dehalo: None / 'off' (5.0.1's finish) or 'edge3f' (Halo Reduction (beta): v4_finish(..., dehalo='edge3f'));
         anchor: a later pass's u8 (h, w, 3) original at the pass input's frame, with anchor_factor >= 1 (output px per
         original px)."""
         import torch
@@ -370,7 +369,7 @@ class BXF:
             X = X2
         self.free('wisl')
         self.progress('lf')
-        # FIN-1.2 core
+        # the core
         finp = V.FINP if fin_b0_hi is None else {**V.FINP, 'b0': (V.FINP['b0'][0], float(fin_b0_hi))}
         Y, Y2 = self.fin_core(X, LQ, ZONE, finp)
         # post: antiring agree2, keep_blacks, srcwarm

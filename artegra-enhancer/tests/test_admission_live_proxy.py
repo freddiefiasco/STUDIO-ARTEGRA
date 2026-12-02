@@ -1,4 +1,4 @@
-"""The live preview of a Large-image stage (engine design ENGINE-DESIGN.md 2.10, D8): a proxy of the stage input of at most
+"""The live preview of a Large-image stage (engine design 2.10, D8): a proxy of the stage input of at most
 2048 px made in bands from the input plane by the T1 Lanczos downscale (the bytes of Pillow's whole-image resize), never a
 whole-image copy; no full-size live picture, so live frames stay within service/live.py's FULL_BUDGET_MB; the proxy is
 counted in the service term; the progress tracker weighs the new node classes. In-process, sizes and synthetic pixels."""

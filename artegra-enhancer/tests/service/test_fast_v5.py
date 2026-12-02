@@ -10,7 +10,7 @@ from PIL import Image
 from engine import controls, fast_recipe, graph_v5t, planner
 from service import engine_options, runner
 from service.errors import ApiError
-from tests.service.helpers import tmpdir, rmtree
+from tests.service.helpers import tmpdir, rmtree, without_turbo
 from tests.service.test_integration import all_done
 from tests.service.test_port import Log, PortBase, spot_inputs
 from tests.service.test_v4 import wait
@@ -23,10 +23,13 @@ CHECKING = 'Bolt is not ready yet: its files are still being checked. Try again 
 
 
 OFFERED = {'available': True, 'reason': None, 'message': None, 'recipe': RID, 'version': '1', 'factor': 0.37,
-           'factors': {'first_stage': 0.37}, 'split': True, 'looks': ['Light', 'Default'], 'max_factor': 2}
+           'factors': {'first_stage': 0.37}, 'split': True, 'looks': ['Light', 'Default'], 'max_factor': 2,
+           # Bolt's size figure, which /health adds for the window (v6 early lane; service/ui_facts.py)
+           'max_mp': 9.4}
 OFFERED_ONE_CARD = dict(OFFERED, split=False)
 PENDING = {'available': False, 'reason': 'pending_proof', 'message': 'Bolt is not in this version.', 'recipe': RID,
-           'version': '1', 'factor': None, 'factors': None, 'split': False, 'looks': ['Light', 'Default'], 'max_factor': 2}
+           'version': '1', 'factor': None, 'factors': None, 'split': False, 'looks': ['Light', 'Default'], 'max_factor': 2,
+           'max_mp': 9.4}
 NO_OVERRIDES = dict({k: '' for k in ('CU_FAST', 'CU_FAST_SPLIT', 'CU_FASTER', 'CU_FASTER_SPLIT', 'CU_FAST_TEST')},
                     CU_FAKE_GPU_NAME='NVIDIA GeForce RTX 5090')
 
@@ -96,7 +99,7 @@ class AsBuilt(FastBase):
                          (400, 'fast_unavailable', 'Bolt is not available. Choose Redux.'))
         self.assertEqual(err(e)['data'], {'reason': 'pending_proof'})
         code, p, _ = self.svc.post('/api/plan', {'width': 1024, 'height': 768, 'scale': 2})
-        self.assertEqual(p['finish'], {'match_earlier': False, 'standard': p['finish']['standard'], 'fast': None,
+        self.assertEqual(without_turbo(p['finish']), {'match_earlier': False, 'standard': p['finish']['standard'], 'fast': None,
                                        'fast_refusal': {'reason': 'pending_proof',
                                                         'message': 'Bolt is not available. Choose Redux.'},
                                        'single': {'standard': dict(p['finish']['standard'], cards=1), 'fast': None}})
@@ -510,7 +513,8 @@ class TooLarge(FastBase):
         code, e, _ = self.svc.post('/api/jobs', {'client_request_id': 'b' * 32, 'media_ids': small + [big],
                                                  'settings': {'mode': 'fast', 'scale': 2}})
         self.assertEqual((code, err(e)['code'], err(e)['message'], err(e)['data']),
-                         (400, 'fast_unavailable', self.SIZE, {'reason': 'size', 'refused': ['big.png']}))
+                         (400, 'fast_unavailable', self.SIZE, {'reason': 'size', 'refused': ['big.png'],
+                                                               'refused_ids': [{'media_id': big, 'reason': 'size'}]}))
 
         jid = self.job(self.svc, small + [big], {'scale': 2})['id']
         code, res, _ = self.svc.post('/api/items/settings', {'items': [{'job_id': jid, 'item_id': 'i002'}],
@@ -563,7 +567,7 @@ class SingleImage(FastBase):
                           {'minutes': round(m * 0.609, 1), 'factor': 0.609, 'stages': [0]}))
 
 
-        self.assertEqual(f['single'], {'standard': {'minutes': round(m * 0.523, 1), 'factor': 0.523, 'cards': 2},
+        self.assertEqual(without_turbo(f)['single'], {'standard': {'minutes': round(m * 0.523, 1), 'factor': 0.523, 'cards': 2},
                                        'fast': {'minutes': round(m * 0.308, 1), 'factor': 0.308, 'cards': 2},
                                        'faster': {'minutes': round(m * 0.523, 1), 'factor': 0.523, 'cards': 2, 'stages': []}})
         mids = self.inputs(3)

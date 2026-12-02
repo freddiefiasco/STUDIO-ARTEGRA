@@ -1,4 +1,4 @@
-"""The lean SAM node through the service, on the fake engine (5.0.2; Max, 20 Nov 2026: "Fold into 5.0.2").
+"""The lean SAM node through the service, on the fake engine (5.0.2).
 
 A pass whose padded input is above engine/planner.SAM_STOCK_MAX_MP, and a protected-area preview of a source above it, send
 ClaudeSAM3DetectLean in place of SAM3_Detect; at or below it they send 5.0.1's SAM3_Detect. The ceiling is lowered here so a

@@ -66,8 +66,7 @@ class Committed(Isolated):
             node_table.committed(len(tabs))
 
     def test_the_worker_runtime_tables_carry_the_runtimes_libraries(self):
-        # TABLES[1] (this workstation class) and TABLES[2] (the render node class) are the worker runtime's: the same
-        # torch, numpy and scipy, another processor (BUILD-WAVE-3 verified.committed_tables_checked)
+        # torch, numpy and scipy, another processor
         a, b = (node_table.tables()[i]['environment'] for i in (1, 2))
         for k in ('torch', 'numpy', 'scipy', 'cpu_capability'):
             self.assertEqual(a[k], b[k], k)

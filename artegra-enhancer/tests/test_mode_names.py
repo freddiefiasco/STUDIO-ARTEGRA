@@ -10,7 +10,6 @@ from service import naming, runner
 
 ROOT = Path(__file__).resolve().parents[1]
 WORDS = re.compile(r"\b(Standard|Fast)\b")
-# Parsers that must read the alpha's stored sentences as well as the Beta's (plan-check D1), and the publisher's model name.
 ALLOWED = {
     ("ui/qml/creative/CreativeUpscalerTab.qml", r"/\s*Choose (?:Standard|Redux)\.\s*$/"),
     ("ui/qml/creative/CreativeUpscalerTab.qml", "/^(Fast mode is not available|Fast mode cannot be used|This image is too large for Fast mode|Bolt is not available|Bolt cannot be used|This image is too large for Bolt)/"),
@@ -119,9 +118,13 @@ def test_the_controls_answer_names_redux_and_bolt_and_keeps_the_ids():
 
 
 def test_the_engines_mode_error_reaches_people_in_the_new_words():
+    from tests.proof_grant import no_rulings
     with pytest.raises(controls.ControlError) as caught:
         controls.resolve({"mode": "turbo"})
-    assert runner.plain_control_error(caught.value) == "Choose a mode: Redux or Bolt."
+    # Turbo is offered, so it is named; a build without it names Redux and Bolt only
+    assert runner.plain_control_error(caught.value) == "Choose a mode: Redux, Bolt or Turbo."
+    with no_rulings():
+        assert runner.plain_control_error(caught.value) == "Choose a mode: Redux or Bolt."
 
 
 def js_engine():
@@ -168,7 +171,9 @@ def test_the_choose_redux_tail_is_stripped_for_both_wordings():
 
 def test_bolt_results_are_named_bolt_and_old_fast_results_are_still_recognised():
     source = (ROOT / "service" / "runner.py").read_text(encoding="utf-8")
-    assert "suffix = '_bolt' if" in source
+    # v6 Turbo: the publish takes the mode's suffix from one rule (runner.mode_suffix, ui_facts.NAME_RULE)
+    assert "suffix = mode_suffix(" in source
+    assert (runner.mode_suffix("fast"), runner.mode_suffix("standard"), runner.mode_suffix("turbo")) == ("_bolt", "", "_turbo")
     app, engine = js_engine()
     for rel in ("ui/qml/creative/CuQueueRow.qml", "ui/qml/creative/CuViewer.qml", "ui/qml/creative/CuResultsSheet.qml"):
         pattern = regex_from(rel, "(?:fast|bolt)")

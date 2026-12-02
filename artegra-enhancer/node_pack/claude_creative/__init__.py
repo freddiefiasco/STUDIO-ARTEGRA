@@ -234,7 +234,6 @@ def tile_noise_mask(image_mask, blur, region, tile_size):
 class ClaudeUSDUFixedContext(ClaudeUSDUTileSeed):
     """ClaudeUSDUTileSeed with A1111-style fixed context. The ComfyUI USDU port denoises each whole crop (tile + padding) freely
     and pastes only the tile back through the blurred mask, so at every tile boundary two independent renders of the same
-    pixels cross-fade (S1 v3g: 1-3 px energy on the y=1024 tile line 0.42x the far zone, ClearVision 0.88x; the round-4
     translucent ghost leaves sit on that line). Here each tile latent carries a noise mask (the tile mask blurred by
     context_blur, -1 = mask_blur), so the padding is held to the current canvas while the tile is denoised, as A1111's
     inpaint-only-masked tiles were. Per-tile seeds as ClaudeUSDUTileSeed; batch_size must be 1."""
@@ -283,7 +282,7 @@ class ClaudeUSDUSharedNoise(ClaudeUSDUTileSeed):
     from (`seed`, the step's order of first request), cached per (sigma, sigma_next), and every tile runs the same schedule.
     Overlapping tiles therefore see the same noise over the same init pixels, so the USDU paste cross-fades two renders of the
     same texture instead of two independent ones (raw passes: finest-band RMS dips to .61-.68 on tile lines, ~.707 for equal
-    averaging of uncorrelated textures; Codex measured 30-69% less overlap disagreement with shared tile noise). Unit-variance
+    averaging of uncorrelated textures). Unit-variance
     i.i.d. increments are the same distribution the Brownian tree gives for one fixed schedule. batch_size must be 1."""
 
     def upscale(self, **kw):
@@ -347,9 +346,9 @@ from .spot import _spot_weights, _spot_starts, ClaudeSpotTiles
 
 class ClaudeCannyTiled:
     """ComfyUI's Canny node (kornia.filters.canny: grey, Gaussian 5x5 sigma 1, Sobel, 8-direction NMS, low/high thresholds,
-    8-connected hysteresis) in bounded memory (v5, 5 Nov 2026). SS9b: stock Canny on the 147 MP 4x S2 init needs ~15 GB of VRAM
-    (8-channel NMS and hysteresis maps at full size) next to SDXL + two ControlNets, and stopped the <render node> job (GPU free < 256 MB);
-    on <workstation> it overflowed into shared memory. Here everything up to the thresholds runs per tile on the GPU with an 8 px margin
+    8-connected hysteresis) in bounded memory (v5, 5 Nov 2026). Stock Canny on the 147 MP 4x S2 init needs ~15 GB of VRAM
+    (8-channel NMS and hysteresis maps at full size) next to SDXL + two ControlNets.
+    Here everything up to the thresholds runs per tile on the GPU with an 8 px margin
     (blur 2 + Sobel 1 + NMS 1 = 4 px reach; true image borders keep kornia's own padding), by calling kornia's canny with
     hysteresis off; hysteresis is done exactly on the CPU as its fixed point: keep every 8-connected component of the low mask
     that contains a high pixel (kornia's loop promotes weak pixels with a strong 8-neighbour until nothing changes). Output as the
@@ -470,6 +469,28 @@ class ClaudeV4Finish:
     mm (mismatch-aware) | agree5 (structure-agreement gated, run on the 8-bit pre-clamp image in 1024-row strips); glow none |
     skygaps (bright rims in PRE sky gaps capped at PRE's local level; no-op without open sky). Candidate v4f = smooth .2-.5,
     keep_blacks render, lf hybmin, clamp agree5, glow skygaps (offline v4build v4f_nohc + v4final.py; v4finish.V4F)."""
+    HALO_MODES = ('off', 'edge3f')     # v6 Halo Reduction (beta): dehalo (v4finish_halo.py); 'off' = 5.0.1's finish
+
+    @staticmethod
+    def halo_inputs(dehalo='off', anchor=None, anchor_factor=0.0, threads=0):
+        """ClaudeV4Finish's Halo Reduction (beta) inputs checked before any work: None for 5.0.1's finish (dehalo 'off'), else
+        {'dehalo', 'anchor_factor' (None for a first pass)}; anything else is refused in plain words. The speed port's threaded
+        finish (threads > 0) has no Halo Reduction path, so the two are never given together (engine_options.speed_port_for)."""
+        if dehalo not in ClaudeV4Finish.HALO_MODES:
+            raise ValueError(f'ClaudeV4Finish: dehalo must be one of {", ".join(ClaudeV4Finish.HALO_MODES)} (got {dehalo!r})')
+        if dehalo == 'off':
+            if anchor is not None:
+                raise ValueError('ClaudeV4Finish: an anchor is given only with dehalo edge3f')
+            return None
+        if int(threads) > 0:
+            raise ValueError('ClaudeV4Finish: Halo Reduction runs only in the one-process finish (threads 0)')
+        if anchor is None:
+            return {'dehalo': dehalo, 'anchor_factor': None}
+        number = isinstance(anchor_factor, (int, float)) and not isinstance(anchor_factor, bool)
+        if not number or not float(anchor_factor) >= 1.0:
+            raise ValueError(f'ClaudeV4Finish: an anchor needs anchor_factor >= 1 (got {anchor_factor!r})')
+        return {'dehalo': dehalo, 'anchor_factor': float(anchor_factor)}
+
     @classmethod
     def INPUT_TYPES(cls):
         f = lambda d, lo, hi, st=0.01: ("FLOAT", {"default": d, "min": lo, "max": hi, "step": st})
@@ -484,16 +505,25 @@ class ClaudeV4Finish:
                              "lf": (["hyb", "hybmin"], {"default": "hyb"}),
                              "glow": (["none", "skygaps"], {"default": "none"}),
                              "fin_b0_hi": ("FLOAT", {"default": 2.4, "min": 1.6, "max": 1000.0, "step": 0.1}),
-                             "release": ("MASK",), "island_after_lf": ("BOOLEAN", {"default": False})}}
+                             "release": ("MASK",), "island_after_lf": ("BOOLEAN", {"default": False}),
+                             "threads": ("INT", {"default": 0, "min": 0, "max": 64}),
+                             "dehalo": (list(cls.HALO_MODES), {"default": "off"}), "anchor": ("IMAGE",),
+                             "anchor_factor": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 64.0, "step": 0.01})}}
     RETURN_TYPES = ("IMAGE",)
     FUNCTION = "run"
     CATEGORY = "claude_creative"
 
     def run(self, creative, structure, init, pre, smooth_lo, smooth_hi, protect_dilate, protect_feather, islands, chroma_clamp,
             protect=None, quantize_8bit=True, keep_blacks='pre_narrow', clamp='lead', lf='hyb', glow='none', fin_b0_hi=2.4,
-            release=None, island_after_lf=False):
+            release=None, island_after_lf=False, threads=0, dehalo='off', anchor=None, anchor_factor=0.0):
         import numpy as np
         from .v4finish import v4_finish, to_u8, quantize_8bit as q8
+        halo = self.halo_inputs(dehalo, anchor, anchor_factor, threads)   # None: 5.0.1's finish, every line below as 5.0.1 runs it
+        if int(threads) > 0:   # v6 speed port F1: the same finish in worker threads (v4finish_par.py); 0 = the code below
+            from .v4finish_par import v4_finish_par as _par
+            v4_finish = (lambda *a, **k: _par(*a, threads=int(threads), **k))
+        if halo is not None:   # v6 Halo Reduction (beta), the last pass only (engine/graph_v5t.apply_halo_reduction)
+            from .v4finish_halo import v4_finish_halo as v4_finish
         if smooth_hi <= smooth_lo:
             raise ValueError("ClaudeV4Finish: smooth_hi must be > smooth_lo")
         glow = None if glow in (None, 'none') else glow
@@ -509,10 +539,17 @@ class ClaudeV4Finish:
             a = [t[min(i, t.shape[0] - 1)].detach().cpu().float().numpy()[..., :3] for t in (creative, structure, init, pre)]
             if quantize_8bit:
                 a = [q8(x) for x in a]
+            kw = {}
+            if halo is not None and anchor is not None:   # a later last pass: the original at this pass's input frame
+                an = anchor[min(i, anchor.shape[0] - 1)].detach().cpu().float().numpy()[..., :3]
+                an = q8(an) if quantize_8bit else an
+                if an.shape[:2] != a[3].shape[:2]:
+                    raise ValueError(f'ClaudeV4Finish: the anchor {an.shape[:2]} must be the pre size {a[3].shape[:2]}')
+                kw = dict(anchor=an, anchor_factor=halo['anchor_factor'])
             o = v4_finish(*a, pm[i] if per_image else pm, smooth=(smooth_lo, smooth_hi), protect_dilate=protect_dilate, protect_feather=protect_feather,
                           islands=islands, chroma_clamp=chroma_clamp, keep_blacks=keep_blacks, clamp=clamp, lf=lf, glow=glow,
                           fin_b0_hi=None if float(fin_b0_hi) == 2.4 else float(fin_b0_hi), release=rm,
-                          island_after_lf=bool(island_after_lf))
+                          island_after_lf=bool(island_after_lf), **kw)
             o = to_u8(o).astype(np.float32) / 255.0 if quantize_8bit else np.clip(o, 0, 1).astype(np.float32)
             outs.append(torch.from_numpy(np.ascontiguousarray(o)))
         return (torch.stack(outs, 0),)
@@ -534,7 +571,6 @@ def shadow_toe_u8(rgb_u8, a=0.40, s=0.06):
 
 class ClaudeShadowToe:
     """v5t shadow toe (v5, 5 Nov 2026): deepens shadows towards ClearVision's black point without touching mid-tones, highlights
-    or hue (blind judging marked v5s down for punch; ClearVision deepens p5 luma by 5-22% vs the source in every scene, v5s keeps
     the source blacks). Default a .40, s .06 (L .025 -> .019, .10 -> .093, .30 -> .2995). Input is treated as 8-bit (it follows
     ClaudeV4Finish with quantize_8bit); output is 8-bit quantised float."""
     @classmethod
@@ -560,8 +596,8 @@ def margin_tiled_upscale(img, fn, scale, tile=512, margin=64, blend=16):
     w*scale]. Each tile is evaluated with `margin` input px of real context on every side that has image beyond it; the margin's
     output is discarded and neighbouring tiles cross-fade over `blend` input px inside the kept cores, so no tile border (where a
     model sees padding instead of image) ever reaches the result. ComfyUI's ImageUpscaleWithModel uses tile 512 / overlap 32 with
-    the cross-fade ending exactly where the next tile's border effects begin; on the APPV2 S4a crop that left a texture seam at
-    output x 1024 (blind judges, 5 Nov). Images that fit in one tile are evaluated whole. Output on the input's device/dtype."""
+    the cross-fade ending exactly where the next tile's border effects begin.
+    Images that fit in one tile are evaluated whole. Output on the input's device/dtype."""
     B, C, H, W = img.shape
     if H <= tile and W <= tile:
         return torch.cat([fn(img[b:b + 1]) for b in range(B)], 0)
@@ -610,6 +646,15 @@ def margin_tiled_upscale(img, fn, scale, tile=512, margin=64, blend=16):
     return out.to(dtype=img.dtype)  
 
 
+def _dat2_masks(upscale_model, fast):
+    """The v6 speed port's D1 for one DAT2 call: dat_fast.gpu_masks when `fast`, else nothing (the stock code)."""
+    if not fast:
+        import contextlib
+        return contextlib.nullcontext()
+    from . import dat_fast
+    return dat_fast.gpu_masks(upscale_model)
+
+
 class ClaudeUpscaleModelTiled:
     """ImageUpscaleWithModel with seam-free margin tiling (margin_tiled_upscale): same model call as ComfyUI's node (model on the
     torch device, input moved channels-first, float, output clamped to [0, 1]); on out-of-memory the tile is halved (down to
@@ -619,12 +664,13 @@ class ClaudeUpscaleModelTiled:
         return {"required": {"upscale_model": ("UPSCALE_MODEL",), "image": ("IMAGE",),
                              "tile": ("INT", {"default": 512, "min": 256, "max": 4096, "step": 32}),
                              "margin": ("INT", {"default": 64, "min": 0, "max": 256}),
-                             "blend": ("INT", {"default": 16, "min": 1, "max": 256})}}
+                             "blend": ("INT", {"default": 16, "min": 1, "max": 256})},
+                "optional": {"fast": ("BOOLEAN", {"default": False})}}
     RETURN_TYPES = ("IMAGE",)
     FUNCTION = "run"
     CATEGORY = "claude_creative"
 
-    def run(self, upscale_model, image, tile=512, margin=64, blend=16):
+    def run(self, upscale_model, image, tile=512, margin=64, blend=16, fast=False):
         import comfy.model_management as mm
         import comfy.utils
         
@@ -638,7 +684,9 @@ class ClaudeUpscaleModelTiled:
         scale = int(round(upscale_model.scale))
         while True:
             try:
-                with torch.no_grad():
+                # v6 speed port D1 (fast): DAT2's shifted-window masks are built on the GPU (dat_fast.gpu_masks; only for the
+                # audited spandrel DAT.py, else the stock code runs); the tiler and its arithmetic are unchanged.
+                with torch.no_grad(), _dat2_masks(upscale_model, fast):
                     s = margin_tiled_upscale(x, lambda a: upscale_model(a.float()), scale, tile, margin, blend)
                 break
             except Exception as e:

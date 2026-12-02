@@ -31,7 +31,8 @@ class ModelSetupBridge(QObject):
         self._root = Path(manifest).resolve().parent
         try:
             self.store = ModelSetup(manifest, Path(state) / "model-licence-acceptance.json")
-            self._selected = {key: bool(model.get("required_for_standard") or model.get("required_for_fast"))
+            self._selected = {key: bool(model.get("required_for_standard") or model.get("required_for_fast")
+                                        or model.get("required_for_turbo"))
                               for key, model in self.store.models.items()}
         except SetupError as exc:
             self.store = None
@@ -57,7 +58,8 @@ class ModelSetupBridge(QObject):
             return []
         rows = []
         for key, model in self.store.models.items():
-            purpose = "Redux" if model.get("required_for_standard") else "Bolt" if model.get("required_for_fast") else "Optional preview"
+            purpose = ("Redux" if model.get("required_for_standard") else "Bolt" if model.get("required_for_fast")
+                       else "Turbo" if model.get("required_for_turbo") else "Optional preview")
             rows.append(dict(id=key, name=model.get("display_name", model["filename"]),
                              purpose=purpose, size=f'{model["size_bytes"]/1024**3:.2f} GiB',
                              license=model["license"], notice=model.get("acceptance_notice", "Read the publisher's terms."),

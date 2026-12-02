@@ -1,5 +1,4 @@
 """Gate G7's wave-3 runs and the flags that follow them (engine/banded_plan.py; build wave 3, the plan package's item 3 and
-plan-chk-6). Each verdict is recorded from the worker runtime (sizes, seeds, schedules and differing counts only):
 - plan2-g7-bolt-schedules (tests/fixtures/plan3_g7_bolt.json): Bolt's 8 executed steps at its Looks' denoise. PASS sets
   BOLT_BROWNIAN_CAPPED, so a Bolt plan's brownian_cache is 8; anything else keeps it at 45;
 - plan3-g7-redux-looks (tests/fixtures/plan3_g7_redux_looks.json): Redux's 30 steps at every Look's own stage 0-2 denoise.

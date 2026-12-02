@@ -1,5 +1,5 @@
 """Per-card time factors, so that no smaller card is killed by a deadline built for an RTX 5090 (Artegra Enhancer 5.0.2;
-engine design ENGINE-DESIGN.md sections 8.1 and 8.3; build item B14).
+engine design sections 8.1 and 8.3; build item B14).
 
 card_factor(card) = the card's measured seconds per 1024 x 1024 sampler window over the RTX 5090's, never below 1.0:
 - a card of more than 24 GiB (the 32 GB RTX 5090, and larger cards) has factor 1.0 BY RULE, and nothing about its engine
@@ -206,7 +206,7 @@ def cards_factor(store, cards):
     return max([store.factor(c) for c in cards or []] or [1.0])
 
 
-# --- the start-up measurement (A4; ENGINE-DESIGN 8.1: "measured at engine start with spot's record_speed") -------------
+# --- the start-up measurement (A4; "measured at engine start with spot's record_speed") -------------
 # A card of 24 GiB or less that has never been measured is timed once, right after its engine starts and before its first
 # image's prompt, so its first image already runs (and has its time said) at its own factor, not at the class table x 2.
 # The measurement is its own small prompt: a synthetic picture (never a person's image) sampled by the product's own

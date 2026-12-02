@@ -1,5 +1,5 @@
-"""CUFinishBanded, the finish of a Large-image stage (engine design ENGINE-DESIGN.md section 2.5), in the plan's finish variant
-(bxf-1 = 5.0.1's finish; HALO-FIX.md reads "STATUS: NOT FIXED", so there is no other variant), writing the stage output plane
+"""CUFinishBanded, the finish of a Large-image stage (engine design section 2.5), in the plan's finish variant
+(bxf-1 = 5.0.1's finish; the halo record reads "STATUS: NOT FIXED", so there is no other variant), writing the stage output plane
 (u8, cropped to the stage's output size). Halo Reduction (beta) is a per-job option of bxf-1, not a variant (below).
 
 The fallback ladder (registered in the design before any result):
@@ -21,9 +21,9 @@ Three optional inputs (contracts finish_inputs and finish_tier of build wave 2),
 The finish's record (its tier, budget, processes, the passes run whole or in the pool, any band overrun) is printed as one
 '[claude_banded] finish ...' line, returned in the UI planes, and kept in the tier-0 output plane's header.
 
-Halo Reduction (beta) (HANDOVER-ENGINE-CORE.md 13a), three more optional inputs, given only to the last pass of a job that
+Halo Reduction (beta), three more optional inputs, given only to the last pass of a job that
 asked for the option (a graph without them is the graph before the option existed):
-  dehalo         'off' (absent: 5.0.1's finish) or 'edge3f' (round 2's clamp, bxf/dehalo.py; tier 0 only: tier 3 refuses it in
+  dehalo         'off' (absent: 5.0.1's finish) or 'edge3f' (the clamp, bxf/dehalo.py; tier 0 only: tier 3 refuses it in
                  plain words before any plane is written, and the planner never plans it there);
   anchor         a later pass's original at the pass input's frame (a PLANE the size of pre);
   anchor_factor  that pass's output px per original px (>= 1).

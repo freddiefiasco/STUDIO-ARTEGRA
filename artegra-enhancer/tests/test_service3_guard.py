@@ -1,4 +1,4 @@
-"""5.0.2 build wave 3, the worker guard (BUILD-WAVE-3 service item 5; contracts.worker_banded and bolt): the Large-image input
+"""5.0.2 build wave 3, the worker guard (contracts.worker_banded and bolt): the Large-image input
 check also covers the Large-image Bolt graph (graph_banded.build_product with Bolt's constants and the shipped Fast recipe), so
 ClaudeSpotTilesBanded's seam_overlap is in it; without the shipped recipe no Bolt graph can be built and none is checked.
 cn_reuse and seam_dual are declared by the spot fork but sent by no graph this app builds (classic or Large-image), so no

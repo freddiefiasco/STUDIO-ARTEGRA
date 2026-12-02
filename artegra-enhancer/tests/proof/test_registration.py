@@ -87,7 +87,7 @@ class PlanMarks(unittest.TestCase):
         self.assertEqual(c['stages'][0]['deadline_s'], a['stages'][0]['deadline_s'])     # cf = max(1, card_factor)
 
 
-WS_CAP = 122.2
+CAP_128GB = 122.2
 
 
 class WorkerBounds(unittest.TestCase):
@@ -113,14 +113,13 @@ class WorkerBounds(unittest.TestCase):
 
     def test_a_split_stage_has_a_bound_per_part(self):
         # the banded exact finish's bounds (contract finish_tier): under the shipped tier 3 the whole finish binds part B at
-        # the workstation cap, so 'A binds at the decode' holds only where the BXF is counted (build wave 2 merge)
         with mock.patch.object(banded_plan, 'BXF_AVAILABLE', True, create=True):
             self._parts()
 
     def _parts(self):
         for name, stages in harness.PAIRS.items():
-            plan = harness.forced_plan(stages, WS_CAP)
-            m = R.plan_marks(plan, WS_CAP)
+            plan = harness.forced_plan(stages, CAP_128GB)
+            m = R.plan_marks(plan, CAP_128GB)
             for row, st in zip(m['stages'], plan.stages):
                 self.assertTrue(row['split_finish'], name)
                 ph = banded_plan.stage_peaks(st, plan.banded['machine_class'], True)['phases_up']
@@ -137,7 +136,7 @@ class WorkerBounds(unittest.TestCase):
                 self.assertEqual(row['parts_source'], 'banded_plan.stage_peaks phases_up')
 
     def test_part_bounds_without_phase_bounds_fall_back_to_the_stage_upper(self):
-        plan = harness.forced_plan(harness.PAIRS['k4'], WS_CAP)
+        plan = harness.forced_plan(harness.PAIRS['k4'], CAP_128GB)
         real = banded_plan.stage_peaks
 
         def no_phases(*a, **k):
@@ -145,7 +144,7 @@ class WorkerBounds(unittest.TestCase):
             r.pop('phases_up')
             return r
         with mock.patch.object(banded_plan, 'stage_peaks', no_phases):
-            row = R.plan_marks(plan, WS_CAP)['stages'][0]
+            row = R.plan_marks(plan, CAP_128GB)['stages'][0]
         self.assertEqual(row['parts']['B']['peak_upper_gb'], row['peak_upper_gb'])
         self.assertIn('no phase bounds', row['parts_source'])
 
@@ -193,7 +192,7 @@ class WorkerBounds(unittest.TestCase):
                 {'n': 1, 'segments': [[0, 'B']], 'job_peak_bytes': int(20 * 2 ** 30)},
                 {'n': 2, 'segments': [[1, 'A']], 'job_peak_bytes': int(20 * 2 ** 30)},
                 {'n': 3, 'segments': [[1, 'B']], 'job_peak_bytes': int(20 * 2 ** 30)}]
-        m, r = self.memory(WS_CAP, four)
+        m, r = self.memory(CAP_128GB, four)
         s0, s1 = m['stages']
         self.assertEqual([(s['split_finish'], s['fresh_worker']) for s in m['stages']], [(True, False), (True, True)])
         self.assertEqual([w['bound_gb'] for w in r['workers']], [
@@ -201,10 +200,10 @@ class WorkerBounds(unittest.TestCase):
             s1['parts']['A']['worker_peak_upper_gb'], s1['parts']['B']['worker_peak_upper_gb']])
         self.assertTrue(r['pass'], r)
         # wave 3's harness carried part B's worker into the next pass: the plan's layout restarts before it
-        _, three = self.memory(WS_CAP, [four[0], dict(four[1], segments=[[0, 'B'], [1, 'A']]), dict(four[3], n=2)])
+        _, three = self.memory(CAP_128GB, [four[0], dict(four[1], segments=[[0, 'B'], [1, 'A']]), dict(four[3], n=2)])
         self.assertFalse(three['pass'])
         self.assertFalse(three['layout']['pass'])
-        _, wrong = self.memory(WS_CAP, [{'n': 0, 'segments': [[0, None]], 'job_peak_bytes': 1}])
+        _, wrong = self.memory(CAP_128GB, [{'n': 0, 'segments': [[0, None]], 'job_peak_bytes': 1}])
         self.assertEqual(wrong['workers'][0]['fails'], ['no registered bound for a segment this worker ran'])
         self.assertIsNone(R.segment_bound_gb(m, 0, 'C'))
         m59, _ = self.memory(CAP, [])
@@ -231,8 +230,8 @@ class WorkerLayout(unittest.TestCase):
         self.assertFalse(R.fresh_before(self.st(1), [[0, None]]))
 
     def test_the_registered_workers_follow_the_planner(self):
-        plan = harness.forced_plan(harness.PAIRS['chain4x'], WS_CAP)
-        m = R.plan_marks(plan, WS_CAP)
+        plan = harness.forced_plan(harness.PAIRS['chain4x'], CAP_128GB)
+        m = R.plan_marks(plan, CAP_128GB)
         self.assertEqual([w['segments'] for w in m['workers']], R.worker_layout(plan.stages))
         self.assertEqual([w['segments'] for w in m['workers']], [[[0, 'A']], [[0, 'B']], [[1, 'A']], [[1, 'B']]])
         for w in m['workers']:

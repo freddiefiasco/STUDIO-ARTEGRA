@@ -1,9 +1,9 @@
-"""5.0.2 build wave 3, privacy and release text in the service package's files (BUILD-WAVE-3 service item 7):
+"""5.0.2 build wave 3, privacy and release text in the service package's files:
 - the 'Temporary file ...' log line of a Large-image result (service/banded_runner.encode_publish): the support bundle's scrub
   removes a full path from it as it removes 5.0.1's lines (service/runner.py, service/images.py), and the line itself now
   names the file only;
 - S3: a Classic engine image held beside a running Large-image image is not told about Large-image work files of its own;
-- the copy reviews of wave 2 (wp/2-service/copy-review-1.txt and -2.txt): the Large-image pass failures name the engine, the
+- the copy reviews of wave 2: the Large-image pass failures name the engine, the
   Classic engine's sentences stay 5.0.1's, and the smallest card the Large-image engine runs on is KNOWN-ISSUES' 12 GB.
 Sizes and synthetic values only."""
 import json
@@ -25,7 +25,7 @@ ROOT = Path(__file__).resolve().parents[1]
 # built at run time, so this file holds no path of its own (tools/public_scan.py)
 BS = chr(92)
 PATHS = ('C' + chr(58) + BS + BS.join(('Users', 'someone', 'Pictures', 'Client render.partial.png')),
-         BS * 2 + BS.join(('nas-host', 'share', 'Client render.partial.png')),
+         BS * 2 + BS.join(('file-host', 'share', 'Client render.partial.png')),
          '/home/someone/Client render.partial.png')
 
 
@@ -36,7 +36,7 @@ class TheTemporaryFileLine(unittest.TestCase):
                          f'Temporary file {Path(path).name} could not be removed: in use'):
                 row = json.dumps({'event': 'temp_cleanup_failed', 'msg': line, 'level': 'warn'})
                 out = json.dumps(support_bundle.sanitize(json.loads(row)))
-                for part in ('someone', 'nas-host', 'share', 'Client render'):
+                for part in ('someone', 'file-host', 'share', 'Client render'):
                     self.assertNotIn(part, out, (path, out))
 
     def test_the_large_image_line_names_the_file_only(self):

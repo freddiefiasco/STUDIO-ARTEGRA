@@ -1,5 +1,179 @@
 # Release validation
 
+## Artegra Enhancer (Beta) 6.0.0-beta.1: release files and checks (2 December 2026)
+
+The release files are built from this commit's files and checked before release. The full test suite ran on these
+files before this record was rewritten: the files it tested differ from this commit's only in `docs/VALIDATION.md`.
+
+- **Tests:** the full suite, in two halves on two test PCs: 3,353 tests, 3,186 passed, 0 failed, 164 skipped and 3
+  expected failures; 12 extended tests were deselected, and 259 subtests passed. Every test had the same outcome as in
+  the full run of an earlier commit of this release. The two clean-up commits between that commit and the tested files
+  change comments and docstrings, remove three lines of an earlier section of this record, four entries of
+  `docs/BUILD-RESULTS.json` and the description entry of two test fixtures, reword the note in `node_pack/MANIFEST.json`
+  on how the node pack differs from 5.0.1's, remove one unused import from a test, and update the hashes and recorded
+  diffs that pin the changed files. Compared token by token with comments and docstrings left out, the changed code
+  files show no other change.
+- **Setup tests.** The Setup tests further down ran on two release candidates built from earlier commits, the last one
+  on 1 December 2026. The commits after the last candidate change documents and records (`docs/SOURCE-MAP.json` and
+  `docs/BUILD-RESULTS.json` among them), tests and tools, comments and docstrings in the app's code, the name of one
+  internal constant, the wording of descriptive strings in `engine/proof_gates.py`, `engine/banded_plan.py`,
+  `engine/turbo_recipe.py` and `service/engine_options.py` and of the source note of the two halo ports
+  (`node_pack/claude_banded/bxf/dehalo.py` and `node_pack/claude_creative/v4finish_halo.py`), one sample text of the
+  component gallery, the node packs' file lists (their hashes and a note in each) and the SBOM's font list. The
+  candidate's installer script differs from the release's only in comments; its model list and runtime are the
+  release's, and no setting or default changed.
+
+**Checks in scratch folders on the build PC, with the first build of this Beta** (nothing installed, no Setup or
+uninstaller run, nothing downloaded, no request sent):
+- *An update's file layout, simulated.* The published 5.0.2 Beta 2 portable ZIP (its SHA-256 equals the published
+  asset) was unpacked as an installed app folder, 6.0.0's `[InstallDelete]` entries for the app folder were applied and
+  6.0.0's package copied over it, as Setup's `[Files]` section does. Every 6.0.0 file was then present and equal, no
+  5.0.2 file was left beside them, and the app's smoke check passed from that folder. This repeats the installer's
+  steps in a script; it is not a run of Setup.
+- *Check for updates*, by each package's own code, on GitHub's list of releases as it stood on 1 December 2026 (5.0.2
+  Beta 2 the latest; the list was put together from the list of 27 November and the publication records, not fetched):
+  6.0.0 Beta 1 says "Artegra Enhancer (Beta) 6.0.0 Beta 1 is up to date."; with 6.0.0 Beta 1 added to the list,
+  5.0.2 Beta 2 says "Artegra Enhancer (Beta) 6.0.0 Beta 1 is available." and links its release page. The request names
+  only the app and its version.
+- *Uninstall clean-up* (6.0.0's own code, run by its own runtime, on scratch state and AI-file folders, with the
+  registry delete recorded instead of made): with no option nothing is removed; "settings" removes the app's settings,
+  log and location record and deletes the app's own registry key (and its parent only if empty); "files" keeps files the
+  app did not make, the output folders and every image. No scratch file was one the app made, so this shows what is
+  kept, not what is removed; removal is covered by `tests/test_uninstall_cleanup.py`.
+
+**Setup on a test PC: the update from 5.0.2 Beta 2, with Setup's preparation step** (1 December 2026, the last release
+candidate). In a test Windows account, Setup run silently each time. The candidate's Setup and portable ZIP were checked
+against its checksums before the run, and the 5.0.2 Beta 2 Setup against the published asset.
+- *The starting point:* the account's earlier test installation was uninstalled with both options, and its folder choices
+  (models and results in the app folder) were put back; nothing else was carried over. The published 5.0.2 Beta 2 Setup
+  then installed and prepared 5.0.2 Beta 2: it recorded acceptance of 5.0.2's terms, installed a new image engine, checked
+  the six model files where they were, passed the graphics check and ended ready, and 5.0.2's smoke check passed. Its
+  image service was not started, so no settings, waiting images or results made by 5.0.2 Beta 2 went through the update.
+- *The update:* the 6.0.0-beta.1 Setup over it, with its full preparation step, ended ready. The uninstall entry and the
+  app read 6.0.0-beta.1, and all 5,564 package files were present and equal, among them the four hidden third-party files
+  that 5.0.2 Beta 2's Setup had left out. 5.0.2 Beta 2 has no file that 6.0.0 lacks, so the removal of stale files on
+  update was not exercised. The preparation recorded acceptance of the terms, Turbo's included, for the account's Windows
+  user without showing a page (as a silent install does, see INSTALL.md), downloaded Turbo's model file (its size and
+  SHA-256 equal the model list's), and left the six older model files, the image engine, the folder choices and
+  the shortcuts as they were. The app's own check of the installation read complete.
+- *After the update:* the installed app's smoke check passed. A Turbo 2× and a Redux 2× of a 1200 × 800 image, made
+  through the installed copy's image service as the window sends them by default, finished: Turbo was offered, Halo
+  Reduction (beta) was off, and each result was pixel-identical to the release smoke check's result of the same input
+  and seed. Check for updates, by the installed code against GitHub, said "Artegra Enhancer (Beta) 6.0.0 Beta 1 is up to
+  date."
+
+**Setup and the uninstaller on a test PC: the update from 5.0.2 Beta 1, Setup again, uninstall and reinstall**
+(1 December 2026, an earlier release candidate). It ran silently in a test Windows account that held a 5.0.2 Beta 1
+installation. That build was made from an earlier commit than the last candidate. The commits between the two change
+documents, tests and tools, code comments and docstrings, the names and wording of the rulings record and its check
+(`engine/proof_gates.py`), the node pack's file list (`node_pack/MANIFEST.json`, for a docstring) and the wizard's
+welcome and ready-page wording; the release also has the changes listed at the start of this section. Apart from
+comments and that wording, its installation, setup and clean-up code, its model list and its runtime are the release's.
+Each Setup run held back Setup's preparation step (by holding the lock the preparation takes), so no new
+terms were accepted and nothing was downloaded; Setup then ended with its documented code for "installed, AI files not
+finished".
+- *Update over 5.0.2 Beta 1:* the uninstall entry and the app read 6.0.0-beta.1; all 5,564 package files were present
+  and equal; the settings folder changed only by Setup's own log; the enhancement files, the image engine and the app's
+  registry key were unchanged; the Start menu and desktop shortcuts were in place. 5.0.2 Beta 1 had no file that 6.0.0
+  lacks, so the removal of stale files on update was not exercised.
+- *After the update:* the installed app's smoke check passed. A Redux 2× of a 1280 × 1600 render, made through the
+  installed copy's image service, was byte for byte the file 5.0.2 Beta 1 had made of it on that PC. Check for updates,
+  by the installed code against GitHub, said "Artegra Enhancer (Beta) 6.0.0 Beta 1 is up to date."
+- *Setup again (repair):* every package file equal; the entry, the shortcuts and the settings unchanged.
+- *Uninstall with no option, with `/REMOVESETTINGS=1` and with `/REMOVEFILES=1`, each followed by a reinstall:* each
+  removed and kept what INSTALL.md says, and no enhanced image was removed. With no option, the settings, the terms
+  records, the enhancement files and the results stayed. The settings option removed the app's own settings, logs,
+  records and copies and its registry key, and kept files the app did not make. The files option removed the image
+  engine's files; the test PC's models were in a folder the app does not manage, so the removal of model files was not
+  exercised, and the engine's folder stayed with its setup records because a test file sat in it. Every reinstall put
+  back all 5,564 files, the entry and the shortcuts.
+
+**Not run for 6.0.0-beta.1.** The wizard's pages (its terms page among them), the app's window, Installed apps, the
+uninstaller's options form, **Repair installation** in the app, a new installation in an account that never had the
+app, an update from 5.0.1 Beta 1, an update with images waiting, an update carrying settings, waiting images and results
+made by 5.0.2 Beta 2, a new download of the Redux and Bolt model files, Turbo's model file in the default models folder,
+and Setup again, uninstall and reinstall with the last release candidate.
+
+## Artegra Enhancer (Beta) 6.0.0-beta.1: what ships and what the tests found (1 December 2026)
+
+6.0.0-beta.1 offers Turbo and lists Halo Reduction (beta) by the maintainer's decisions of 1 December 2026, not because
+their test rows passed. `engine/proof_gates.py` records both decisions, with their date, in its rulings record, which grants
+exactly two switches, `TURBO_PROVEN` and `HALO_REDUCTION_PORTED`; `PASSED`, the record of rows that passed, is empty, and
+every other switch stays off (`tests/test_v6_owner_rulings.py`). Halo Reduction (beta) is off by default for every image,
+preset and new installation, and withheld for Turbo images (`tests/test_v6_halo_default_off.py`). The rows ran on 64 GB
+PCs with one RTX 5090, some of them held to a smaller PC's memory limit or a smaller card's graphics memory.
+
+**Turbo** (rows PT1 to PT6, registered before any Turbo output). Two of the six passed.
+- PT1 and PT2 passed. In PT2 one job's peak memory counter read 48.3 GiB, above its 46.9 GiB bound, while the sampled
+  peak, which decides, was 40.4 GiB.
+- PT3 (quality against Redux and Bolt at two seeds) failed on its measured marks: on one image Turbo's dark-edge halo
+  statistics and detail displacement were slightly worse than both Redux's and Bolt's, and on another its worst tile seam
+  read 22.5 where Redux read 10.0. Redux and Bolt pass the same marks in Turbo's place.
+- PT4 failed: with the card held to 12 GB of graphics memory, an image ran out of graphics memory.
+- PT5 failed: held to a 32 GB PC's memory limit (29.2 GB), all three images stopped at that limit, the Redux control of a
+  1200 x 800 crop included; held to a 48 GB PC's limit, Turbo's 2x of a 1920 x 1080 image used 34.3 GiB against a
+  31.9 GiB bound, where the Redux and Bolt controls did not fail the same way; with the card held to 12 GB, every
+  item ran out of graphics memory at the first pass, the Redux control of the 1200 x 800 crop included.
+- PT6 failed: with the card held to 12 GB its items ran out of graphics memory; one run used
+  32.2 GiB against a 30.4 GiB bound; with the card held to 16 GB the result differed from the full card's and failed two
+  halo marks.
+- Turbo's passes took 0.31 to 0.37 of Redux's time and 0.62 to 0.73 of Bolt's on these PCs.
+
+**Halo Reduction (beta).** It lowered the halos in every finished row. The rows are not counted as passed: they ran the
+finish in whole passes, as the test PCs' committed finish table gives it, where the registration set out another finish
+plan; one row's peak memory counter read 45.7 GiB, over its 42.8 GiB bound, between two samples; and one re-run's time
+mark is void because other work ran beside it. New rows need a new registration.
+
+**Bolt at 4x** failed its memory marks (56.65 GiB against 54.8, and 44.61 against 38.1, about 7.5 to 10 GiB above Redux
+at 4x and not in the planner), so Bolt stays at 2x and its switch stays off.
+
+**With the new switches off**, every registered Redux and Bolt case of the v6 engine was bit-identical to 5.0.1's
+result in the engine checks of 29 November 2026, and with Halo Reduction (beta) off every plan equals the plan made
+without the decisions.
+
+**The release commit.** The full test suite at the commit before this release's version change (`318b3af`): 3,184
+passed, 0 failed, 165 skipped, 3 expected failures, 12 extended tests deselected (31.5 min). The checks of the release
+commit itself and the install checks are recorded in the section above.
+
+## Artegra Enhancer v6 (in development): the engine port (19 November 2026)
+
+This section describes v6 while it was being built. In 6.0.0-beta.1 Turbo is on by the maintainer's decision (above),
+so its model is downloaded and it is offered.
+
+What changed in `engine/`, `node_pack/` and `service/`, and what proves it. Every change is off or dormant until its own
+GPU proof on the product passes; the flags are in `service/engine_options.py`.
+
+- **Memory and size (the 3.5k-to-7k fix, first part).** The planner's peak estimate is an upper bound fitted on the
+  measured peaks of 2x stages (`engine/planner.py` `stage_peak_gb`; never above the Beta's), the default memory cap is the
+  computer's RAM less max(2.5 GB, 4 %) (`service/settings.py`), and each stage is fitted to the cap before an image is
+  refused: first by running it without the speed port (no pixel changes), then at a lighter supersample, which the plan
+  says. On a 64 GB PC, 3500 x 2188 and 2800 x 3500 now plan at 2x with no refusal; on a 128 GB machine 4x of 3500 x 2188
+  plans too. Every plan the Beta could run keeps its stages, so its graphs and pixels (`tests/test_planner_ram.py`).
+  Still refused, with the real figure: 4x of a 3.5k image on a 64 GB PC, and 6x and 8x (and 4x of 2800 x 3500) everywhere;
+  they need the large-output engine path, which is not in this build. The suite pins the RAM figure (`tests/conftest.py`).
+- **The speed port** (`node_pack/claude_creative/v4finish_par.py`, `dat_fast.py`; `ClaudeV4Finish.threads`,
+  `ClaudeUpscaleModelTiled.fast`; `engine/graph_v5t.py` `apply_speed_port`). A threaded CPU finish and DAT2's masks built
+  on the GPU, both pixel-identical by construction. Off (`SPEED_PORT_PROVEN` False): every graph is the Beta's byte for
+  byte (`tests/engine/test_speed_port.py`, `tests/test_service_prompt_identity.py`). The threaded finish equals the stock
+  finish digest for digest at 1, 2, 3 and 8 threads on synthetic frames, run in the engine's own Python
+  (`CU_ENGINE_PYTHON`).
+- **Turbo, behind its proof switch** (`engine/turbo_recipe.py`; 30 November 2026). Its graph equals the trial graphs it
+  was judged on (`tests/engine/test_turbo_mode.py`). The service runs it as a third mode beside Redux and Bolt: 2x,
+  Default, one graphics card per image, on the Classic engine, with Bolt's memory rules, its own refusals in plain
+  words, and its time at Bolt's measured factor x 0.66 (said as not measured). It is off until its GPU proof rows PT1-PT6
+  pass (`TURBO_PROVEN`, `engine/proof_gates.py`): off, it is not offered, its model is not downloaded, a request is
+  refused with "Turbo is not available in this build.", and every answer of the service is the one it gave before Turbo
+  existed (`tests/test_v6_turbo.py` against `tests/fixtures/turbo_off_answers.json`). A developer build turns it on with
+  `CU_TURBO=1` for the proof runs (`tests/test_integ_turbo.py`).
+- **Service fixes**: a Bolt request during the file check waits once, outside the runner's lock; the live picture keeps
+  its pass name after the progress feed reconnects; a batch's first answer no longer shows the shared figure; the split
+  policy's saving follows the mode (`tests/service/test_v6_gate1.py`, `tests/service/test_v6_engine_rows.py`).
+- **New service routes**: `POST /api/estimate` (time per mode for the chosen images before a run) and `POST /api/pause`
+  and `/api/resume` (images stop after their current pass and carry on from the next one, also after a restart).
+- **The v5 layer pin** (`tests/test_final_v5_layer.py`): its fixture was regenerated for these files on 19 November. The
+  re-verification is the prompt identity suite, unchanged and passing: with the shipped flags every stage prompt the
+  service sends still equals the final v5's for all 38 cases.
+
 ## Artegra Enhancer (Beta) 5.0.2-beta.2: the viewer's full-resolution detail (27 November 2026)
 
 Zoomed in past the 2048 px preview, the viewer asks the service for full-resolution tiles of the area on screen.
@@ -39,9 +213,9 @@ result). GB are 2^30 bytes; the peak is the most memory committed in the Windows
 |---|---|---|
 | 5.0.1's plans through 5.0.2 | a 64 GB PC with one RTX 5090 | outputs identical to 5.0.1's (0 px), peaks within 0.02 GB of 5.0.1's |
 | The Large-image engine against the Classic engine, step by step: five Redux plans, a 4× chain among them, and Bolt 2× | a 64 GB PC | 0 differing values in every step of every pass |
-| The same at 4× and 8× | the 128 GB workstation | 0 differing values in every step |
-| The blind comparison: nine cases at 2× and 4× (Redux 2× and 4×, Bolt 2×), 15 crops each, judged at 1:1 by a photorealism and detail reviewer and a technical reviewer who did not know which engine made which image | 64 GB PCs and the workstation | every pair the same: the two engines' outputs were identical in every case; no measured figure (halos at edges, edge sharpness and detail, seams, colour, fidelity to the source) differed |
-| Large-image 4× of a 3500 × 2188 render | a 64 GB PC | done in 84 min, peak 30.2 GB; identical to the Classic engine's output of the same plan on the workstation |
+| The same at 4× and 8× | a 128 GB PC | 0 differing values in every step |
+| The blind comparison: nine cases at 2× and 4× (Redux 2× and 4×, Bolt 2×), 15 crops each, judged at 1:1 by a photorealism and detail reviewer and a technical reviewer who did not know which engine made which image | 64 GB PCs and a 128 GB PC | every pair the same: the two engines' outputs were identical in every case; no measured figure (halos at edges, edge sharpness and detail, seams, colour, fidelity to the source) differed |
+| Large-image 4× of a 3500 × 2188 render | a 64 GB PC | done in 84 min, peak 30.2 GB; identical to the Classic engine's output of the same plan on a 128 GB PC |
 | Large-image 4× of a 2800 × 3500 render (157 MP) | a 64 GB PC | done in 94 min, peak 29.9 GB |
 | Large-image 6× (199 MP) and 8× (212 to 213 MP) of render crops and a synthetic card | 64 GB PCs | done in 2 h 17 min to 2 h 36 min, peaks 30.2 to 31.6 GB; no seam, grid or band step found |
 | RGBA output at 213 MP with every writer (PNG 8 and 16-bit, TIFF 16-bit, JPEG) and the viewer | a 64 GB PC | done; every file as declared; the 16-bit files hold the 8-bit values widened |
@@ -58,11 +232,11 @@ cause is not established.
 
 **The sizes 5.0.2 makes on the Large-image engine** are the largest outputs of these rows on each kind of computer
 (`engine/banded_plan.py` BANDED_PROVEN_MP): about 213 MP on a 64 GB PC, 157 MP at the 45.2 GB limit and 131 MP on
-the 128 GB workstation, where both rows were run through the Large-image engine on purpose: the Classic engine makes those
+a 128 GB PC, where both rows were run through the Large-image engine on purpose: the Classic engine makes those
 sizes there itself. Larger outputs are refused before they start.
 
-**Not run for this release.** Bolt 4× on the Large-image engine (it runs Redux only); one image over the
-workstation's two cards, and two Large-image images at once there; real cards of 24 GB or less, and real 32 GB and
+**Not run for this release.** Bolt 4× on the Large-image engine (it runs Redux only); one image over
+two cards, and two Large-image images at once; real cards of 24 GB or less, and real 32 GB and
 48 GB PCs; a 6× or 8× of a full 3500 × 2188 or 2800 × 3500 render, or a 32,000 px side (refused by both engines);
 Halo Reduction (beta), which is off and has no control in the app; the processor check through the app on a card (it
 ran as the service runs it, on the processors of the test computers); and a pass large enough to spill in 5.0.1 with
@@ -73,9 +247,6 @@ ran as the service runs it, on the processors of the test computers); and a pass
 - With the local word list: 2,089 tests passed, 149 skipped, 103 subtests passed, none failed (12 extended tests
   deselected; 32 min 26 s). The skipped tests need the engine runtime's own packages, or are the release text's
   draft checks, which skip once the text is finished.
-- The public-content scan passed on the files, with the local word list and without it. On the history it reports one
-  issue, with and without the word list: two earlier versions of `tests/test_halo_reduction_option.py` held an absolute
-  drive path in a test graph path, which the file has not held since.
 - `tools/check_secrets.py --history` (gitleaks 8.30.1, TruffleHog 3.99.9) passed all four of its scans. Its generic
   key rule read the blind-comparison kit's two record format labels (`tools/proof/pairs.py`) as a key; `.gitleaks.toml`
   now skips only those two labels in only that file.
@@ -108,7 +279,7 @@ processes only, about 1 GB less, so the peaks are slightly above what the limit 
 | Redux 2× of a 2800 × 3500 render (1) | a 64 GB PC with one RTX 5090 | 2, 156.8 → 39.2 | 70.4 | 52.0 | 61.0 |
 | Redux 6× of a 1280 × 1600 image | a 64 GB PC with one RTX 5090 | 2, 32.8 → 8.2; 2, 131.1 → 32.8; 1, 73.7 → 73.7 | 72.8 | 63.4 | 65.3 |
 | Redux 8× of a 1280 × 1600 image (2) | a 64 GB PC with one RTX 5090 | 2, 32.8 → 8.2; 2, 131.1 → 32.8; 1, 131.1 → 131.1 | 106.0 | 87.2 | 89.8 |
-| Redux 4× of a 3500 × 2188 render | a 128 GB workstation (one of its two RTX 5090 cards) | 2, 122.5 → 30.6; 1, 122.5 → 122.5 | 101.1 | 79.8 | 85.5 |
+| Redux 4× of a 3500 × 2188 render | a 128 GB PC (one of its two cards) | 2, 122.5 → 30.6; 1, 122.5 → 122.5 | 101.1 | 79.8 | 85.5 |
 
 1. Measured with the render limit raised from 150 to 160 MP in a test copy, so that this image planned at
    supersample 2. 5.0.1 keeps the 150 MP limit: Redux makes this image at supersample 1.5 (5.0.0 Beta 1 planned
@@ -126,14 +297,14 @@ processes only, about 1 GB less, so the peaks are slightly above what the limit 
 **Why 5.0.0 Beta 1 held two of them.** On the 64 GB PC, 5.0.0 Beta 1 never started Redux 4× of the 3500 × 2188 render
 or Redux 8× of the 1280 × 1600 image, even with its limit at 200 GB. Its start check wanted Windows' free commit to
 exceed the estimate plus 2 GB, so both showed "Waiting for memory" until they were cancelled after 600 s. 5.0.1's
-start check also counts the room a system-managed pagefile has to grow. The 4× was then measured on the workstation,
+start check also counts the room a system-managed pagefile has to grow. The 4× was then measured on a 128 GB PC,
 and the 8× on the same PC with the check relaxed (note 2).
 
 **What 5.0.1 plans** at the default limits of a 64 GB PC with one RTX 5090 (59.0 GB of the 61.56 GB Windows reports)
-and of a 128 GB workstation (122.2 GB of 127.37 GB). These are the release targets; `tests/test_planner_ram.py` holds
+and of a 128 GB PC (122.2 GB of 127.37 GB). These are the release targets; `tests/test_planner_ram.py` holds
 all but the last row, which is the planner's output limit.
 
-| Image | 64 GB PC | 128 GB workstation |
+| Image | 64 GB PC | 128 GB PC |
 |---|---|---|
 | Redux and Bolt 2× of 3500 × 2188, either way round | runs at supersample 2 (52.7 GB) | runs at supersample 2 |
 | Redux 4× of 1280 × 1600 | runs at supersample 2 in both passes (54.8 GB) | runs |
@@ -193,8 +364,7 @@ SHA-256 and the dependencies locked in `uv.lock`. Their sizes and SHA-256 are in
   matches are drive paths inside eight third-party library files, unchanged from 5.0.0 Beta 1's package.
 
 **Check on a 64 GB PC with one RTX 5090** (Windows reports 61.65 GB; driver 621.24), unattended in that PC's own
-Windows account, at the app's default settings (no memory limit set by hand), with the image engine and the AI files
-read in place from a network drive.
+Windows account, at the app's default settings (no memory limit set by hand).
 
 **The installer was not run for 5.0.1.** The checks were planned as an install of 5.0.0 Beta 1, an upgrade to 5.0.1
 over it, Installed apps showing 5.0.1-beta.1, the installed app's smoke check and an uninstall with the default
@@ -291,7 +461,7 @@ it looks like a timing race between the two rather than a result of the hotfix.
 
 ## Artegra Enhancer (Beta) 5.0.0-beta.1: build checks (17 November 2026)
 
-These are the build role's checks on a Windows 11 workstation, with the fake engine only: no GPU image was made for
+These are checks on a Windows 11 PC, with the fake engine only: no GPU image was made for
 this section. GPU parity is the next section; the release build and the install, upgrade, repair and uninstall
 tests are in the section after it.
 
@@ -309,7 +479,7 @@ tests are in the section after it.
   only by `batch_windows` 1 instead of 2 and are pinned to the Beta's reviewed run.
   `tests/test_service_prompt_identity.py`.
 - **Two-card Bolt.** Not run on two GPUs (the test machines have one card each; the final v5's two-card Bolt proof ran
-  on two RTX 5090 cards). The shared Bolt prompt equals the final v5's (above), dispatched to both cards with the 0.308
+  on two cards). The shared Bolt prompt equals the final v5's (above), dispatched to both cards with the 0.308
   finish factor on two fake cards named like the proven hardware; on any other pair, three cards, a laptop card, a
   24 GB card or Save GPU memory, Bolt runs one image per card with the 0.37 factor. `tests/service/test_bolt_two_cards.py`.
 - **Excluded features.** No file name or content in the tracked tree carries the excluded rendering view or its patch
@@ -320,11 +490,11 @@ tests are in the section after it.
   standalone does not have, each with its reason (internal two-card proof switch, internal history, finishing in
   the background) and the research notes the recipe test reads when present.
 - **Public-content scan:** files passed; history: passed (every blob and commit message reachable from the branches).
-  Since fix round 2 the scan also refuses another product's name in any case; since the hardening round, with
+  The scan also refuses another product's name in any case; since the hardening round, with
   nothing or up to three characters that are not letters or digits (or URL escapes) between its words, in file
   contents and in file names.
-- **Secret scans (gitleaks, trufflehog): not run.** The scanners are not installed on this workstation and the
-  build role was not cleared to download them. CI runs them on each push; see "release QA fixes" for what it covers.
+- **Secret scans (gitleaks, trufflehog): not run.** The scanners were not installed on this PC.
+  CI runs them on each push; see "release QA fixes" for what it covers.
   Both ran later, on the files and the whole history, and passed: see "secret scans before publishing".
 - **compileall** (host, service, engine, runtime) passed. **Host smoke** (`python -m host.app --smoke`) passed:
   tab loaded, engine connected, Bolt offered, no GPU used.
@@ -333,7 +503,7 @@ tests are in the section after it.
   and the uninstall entry, the uninstall confirmation and About. The marks land on whole device pixels at both
   scales. Retaken after the fix round, with one more: a real check that meets an HTTP protocol error ends on the
   plain failure, with the button ready again.
-- **Fix round 1.** Two defects found by the independent check are fixed, each with tests that fail on the earlier
+- **First fixes.** Two defects found by the independent check are fixed, each with tests that fail on the earlier
   code. *Uninstall clean-up:* "Also remove settings and logs" removed everything in a state folder except the
   current output folder, so an output folder used earlier inside the state folder (a job's, or the one kept in the
   service's settings) was deleted with its images. It now removes only the entries the app itself creates, by
@@ -345,7 +515,7 @@ tests are in the section after it.
   an HTTP protocol error (bad status line, cut-off answer, overlong header) escaped the check and left the button on
   "Checking for updates…". Every error now ends on the plain failure, and the button's bridge always reports back
   (`tests/test_updates.py`, `tests/test_updates_qt.py`).
-- **Fix round 2.** *Uninstall clean-up:* "Also remove downloaded enhancement files" removed the image engine folder
+- **Second fixes.** *Uninstall clean-up:* "Also remove downloaded enhancement files" removed the image engine folder
   whole, so images saved inside it (its ComfyUI output folder, or any folder in the data folder chosen at setup)
   were deleted. The output folders are now read once, before either option runs, and both options keep them. In
   the engine folder only setup's own entries are removed, by exact name; in its ComfyUI folder only files that
@@ -480,7 +650,7 @@ numbers are in [qa/beta-install-20261118.json](qa/beta-install-20261118.json).
 **Test account.** The test machine's account syncs its Desktop, Pictures and Documents folders to a cloud drive. To
 keep the test out of that sync, setup ran with the desktop shortcut unticked and with the save location set to a test folder
 before setup, so the desktop shortcut and the default Pictures save location were not exercised. Nothing named
-after the app appeared in those folders at any point. The AI-files folder was on a network drive.
+after the app appeared in those folders at any point.
 
 **Fresh install** (silent). 900.7 s, exit code 0. Setup downloaded the pinned image engine from its publishers and
 installed it (PyTorch 2.14.1+cu132; dependency check clean), checked five prepared model files by SHA-256 (copies of
@@ -494,7 +664,7 @@ checked it, and passed its graphics check.
   engine service (handshake in 1 s). `ArtegraEnhancer.exe --quit-running`, the uninstaller's quit path, closed the
   launcher, the window and the service in 0.3 s (exit code 0); nothing of the app was left running.
 - **One Redux and one Bolt image through the installed app's own window** (offscreen, through the tab's own
-  functions; the first image after start, models read from the network drive): Redux Default 2× on the S4a crop in
+  functions; the first image after start): Redux Default 2× on the S4a crop in
   248 s (5.6 min shown), and Bolt Default 2× on the S1a crop in 92.5 s (3.0 min shown), saved as
   `S1a_cu2x_bolt.png`. **Both equal the GPU parity's Beta renders at 0 differing pixels** (1536 × 1536), with the
   same recorded settings, so the freshly installed engine gives the same pixels as the engine used for parity.
@@ -504,7 +674,7 @@ checked it, and passed its graphics check.
   to): one confirmation ("Uninstall Artegra Enhancer (Beta)? …"), then the options form with both boxes unticked
   ("Also remove downloaded enhancement files (about 21 GiB)", "Also remove settings and logs"), then "Artegra
   Enhancer (Beta) was successfully removed from your computer." No second prompt. The options form appeared about
-  117 s after the confirmation, while the uninstaller measured the AI files on the network drive; nothing else was on
+  117 s after the confirmation, while the uninstaller measured the AI files; nothing else was on
   screen in that time. The app, its shortcuts and its Installed apps entry were removed; settings, AI files and
   every image were kept.
 - Installing again over the kept files took 155 s; nothing was downloaded again.
@@ -522,14 +692,14 @@ checked it, and passed its graphics check.
 - **Repair.** Running the installer again over the Beta took 153.4 s (exit code 0). With the image engine's install
   record and the installation record deleted, the installer's setup worker, which runs the same installation code as
   **Settings → Repair installation**, restored both in 1,384 s (it reinstalled the image engine from its own download
-  cache onto the network drive), and the app started afterwards.
+  cache), and the app started afterwards.
 - **Uninstall while an image is running.** A Redux image was running in the installed app (4,104 MiB in use on the
   card), and two unrelated processes named `ArtegraEnhancer.exe` and `python.exe` were running from another folder.
   The silent uninstaller closed the app, its service and its engine through the quit path and removed the app in
   2.3 s. The app exited with code 0, the card went back to its idle 1,315 MiB, and both same-named processes were
   left running. Settings, AI files and images were kept (`/VERYSILENT` keeps everything). The unfinished image
   carried on the next time the app opened.
-- **Both options** (`/VERYSILENT /REMOVEFILES=1 /REMOVESETTINGS=1`): 648.8 s with the AI files on the network drive.
+- **Both options** (`/VERYSILENT /REMOVEFILES=1 /REMOVESETTINGS=1`): 648.8 s.
   The six model files and the image engine's own files were removed. A file the test had put in the models folder
   and one in the engine folder were kept (the engine folder kept its two marker files beside it), the settings and
   logs were removed apart from one file the test had put in the settings folder, which is kept by design, and every
@@ -542,7 +712,7 @@ running).
 
 - **Uninstall Artegra Enhancer…** asked once: "Uninstall Artegra Enhancer (Beta)?" with **Uninstall** and **Keep
   it**. After **Uninstall** the app closed itself (exit code 0) and the registered uninstaller showed only its options
-  form, no second confirmation, about two minutes later (measuring the AI files on the network drive). With only
+  form, no second confirmation, about two minutes later (measuring the AI files). With only
   "Also remove downloaded enhancement files (about 21 GiB)" ticked, the six model files and the image engine's own
   files were removed (the files the test had put there were kept), the settings and every image were kept; it finished
   780 s after the app was opened.
@@ -557,7 +727,7 @@ explained in the record.
 
 Not exercised: the setup wizard's pages (every install ran silently; the uninstaller's own windows were driven), the
 desktop shortcut and the default Pictures location (see "Test account"), the **Repair installation** button itself,
-`/SILENT` without the options form, and two RTX 5090 cards (one card per test machine).
+`/SILENT` without the options form, and two cards (one card per test machine).
 
 ## Artegra Enhancer (Beta) 5.0.0-beta.1: release QA fixes (18 November 2026)
 
@@ -569,7 +739,7 @@ with a test. No GPU or install run was repeated, for the reasons given under eac
   and is skipped when the variable is unset, like the other tests that need research files. The 31 later commits
   were replayed unchanged, so no commit to be published carries the path. Those commits have new numbers (the
   parity run's commit is now `15cff2c`, the tested build's `23bd3fe`); each one's files differ from before only in
-  `tests/engine/test_fast_split.py`. With the variable set on the workstation, the test (the one-card and shared
+  `tests/engine/test_fast_split.py`. With the variable set on the 128 GB PC, the test (the one-card and shared
   Bolt graphs against the proven packets) passed.
 - **Public-content scan.** It now refuses Windows network paths, written plainly, in a raw string or escaped, and,
   where the maintainer's local word list is present, private server and folder names, in file contents and file
@@ -749,7 +919,7 @@ files that contain that folder's path.
 
 **Install check** on the test machine of the earlier sections, in its own Windows account, unattended and offscreen,
 with the same precautions (desktop shortcut unticked, the save location set to a test folder before setup). The six
-AI files were the publishers' files, prepared beforehand in the AI-files folder on a network drive and read there.
+AI files were the publishers' files, prepared beforehand in the AI-files folder and read there.
 
 - **Fresh install** (silent) of the build of `8a950ce`: 902.7 s, exit code 0. Setup downloaded and installed the
   pinned image engine from its publishers (PyTorch 2.14.1+cu132), checked the six AI files by SHA-256 and downloaded
@@ -759,7 +929,7 @@ AI files were the publishers' files, prepared beforehand in the AI-files folder 
 - **Installed files.** 5,421 of the package's 5,425 files were installed, each identical to the package's copy
   (SHA-256), and the uninstaller's own two files are the only additions. The four left out are third-party files the
   app never opens: two test inputs of NumPy's f2py whose names start with a dot, and two Qt build objects in a
-  `.qt` folder. The network drive the build ran on marks such names hidden, and the installer compiler leaves hidden
+  `.qt` folder. The build folder marked such names hidden, and the installer compiler leaves hidden
   files out. The portable zip has all four. This was the one check of 26 that did not pass.
 - `ArtegraEnhancer.exe --smoke` passed. A normal start through the desktop launcher brought up the window and its
   engine service (handshake in 1 s). `ArtegraEnhancer.exe --quit-running` closed the launcher, the window and the

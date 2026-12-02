@@ -53,7 +53,6 @@ class Stage:
         return int(self.w * self.f), int(self.h * self.f)
 
 
-# Design 7.1: the exactness pairs, by k = f x s (the 64 GB pairs), and the workstation's two reference plans.
 PAIRS = {
     'k4': (Stage(3500, 2188, 2, 2, 0),),                                   # 2x of 3500 x 2188 at s 2
     'k3': (Stage(2800, 3500, 2, Fraction(3, 2), 0),),                      # 2x of 2800 x 3500 at s 1.5
@@ -65,13 +64,11 @@ PAIRS = {
 }
 # 7.1's table writes the chain as "[s2, s1]" beside "k 4, then 4"; 5.0.1's planner makes 4x of 1280 x 1600 [s2, s2] at the
 # 64 GB and 128 GB caps (k 4 then 4), so the chain is that plan; k 2 at 2560 x 3200 is the separate forced pair 'k2'.
-# W1 and W2 are the plans 5.0.1's planner (plan_501) makes at the workstation's cap: 4x of 3500 x 2188 is [s2, s1] and 8x of
 # 1280 x 1600 [s2, s2, s1] (the only three-pass classic reference, 131 MP); both are above a 64 GB PC's cap, so they run on
 # the 128 GB class only, where the forced plan splits every stage's finish (L3r). The tools follow the planner, not the
 # design tables (tests/proof/test_identity_checks.py checks both plans against plan_501).
 
 # The memory cap of each machine class as the service sets it by default (settings.default_ram_cap_gb: RAM less
-# max(2.5 GiB, 4 %), from the RAM Windows reports): a 64 GB PC 59.0, the 128 GB workstation 122.2, a 48 GB PC 45.2. A
 # packet takes its cap from the class of the machine it runs on (and R6's 48 GB rows from pc48 on a 64 GB node).
 MACHINE_CLASS_CAPS = {'pc64': 59.0, 'ws128': 122.2, 'pc48': 45.2}
 PAIR_CLASS = {'k4': 'pc64', 'k3': 'pc64', 'k2': 'pc64', 'k1.5': 'pc64', 'chain4x': 'pc64', 'W1': 'ws128', 'W2': 'ws128'}
@@ -298,7 +295,6 @@ def dump_spec(graph, info, executor, st, cn_calls=CN_CALLS, cn_full_calls=CN_FUL
         add(canvas, 0, 'canvas', 'bitwise' if k == 4 else 'u8_table')
         if canvas != ini and twin_nodes(graph, canvas, ini):
             # At k 2 and 1.5 the canvas and the init are two ImageScale nodes with the same class and inputs. ComfyUI runs
-            # one of them and serves the other from its cache (W1c, 26 Nov 2026: 'missing canvas' at stage 1), so the node
             # that runs carries both roles; cu_proof dumps each role once per prompt.
             add(ini, 0, 'canvas', 'bitwise' if k == 4 else 'u8_table')
             add(canvas, 0, 'init', 'u8_table')

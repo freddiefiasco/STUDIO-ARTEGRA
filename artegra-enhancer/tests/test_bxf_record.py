@@ -1,6 +1,5 @@
 """The band executor's own record (engine/bxf/local.Runner, node_pack/claude_banded/bxf/finish.BXF.record): a pass whose
 estimated band is over the band budget even at the smallest registered height is recorded as an overrun with its numbers
-(bxf-chk-2; the height stays a registered one); a pass that names a pool op runs in the pool only with 2 or 4 processes, where
 the table covers that op's pool probe at the plane's size, and on whole file-backed planes; the finish's record carries the
 tier, budget, processes, whole and pooled passes and the overruns; pool probe names are G1's own. numpy only."""
 import importlib

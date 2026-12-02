@@ -26,7 +26,7 @@ from engine.bxf import memory as M
 ROOT = Path(__file__).resolve().parents[1]
 PROVEN = {k: 10_000.0 for k in B.BANDED_PROVEN_MP}
 CAPS = {'pc64': 59.0, 'ws128': 122.2, 'pc48': 45.2}
-NODE = {'ws128': 1, 'pc64': 2, 'pc48': 2}            # TABLES[1]: this workstation's class; TABLES[2]: the render nodes'
+NODE = {'ws128': 1, 'pc64': 2, 'pc48': 2}
 TARGET = [(3500, 2188, 4), (3500, 2188, 6), (3500, 2188, 8), (2800, 3500, 4), (2800, 3500, 6), (2800, 3500, 8),
           (16000, 16000, 2), (1280, 1600, 4), (1280, 1600, 8), (2048, 2048, 2), (4000, 2500, 4), (5333, 3333, 2)]
 

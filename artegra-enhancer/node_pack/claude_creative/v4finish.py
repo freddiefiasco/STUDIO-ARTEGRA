@@ -528,7 +528,7 @@ def protect_gate(protect, H, W, dil=12, feather=4.0, release=None):
 
 
 def to_u8(out):
-    """The offline stack's 8-bit write (reports/v4-analysis/lead/v4stack.py::main)."""
+    """The offline stack's 8-bit write."""
     return (np.clip(out, 0, 1) * 255 + .5).astype(np.uint8)
 
 
@@ -600,9 +600,8 @@ def chroma_mm(O, Q, hue_deg=10.0, rlo=0.9, rhi=1.18, rpad=2.5, neutral=4.0, s=2.
 
 
 def lf_hyb_min(mix, ref, robust=0.06, y0=0.10, y1=0.30):
-    """Copied from reports/v4-analysis/lead/r2/r2build.py lf_hyb_min (lead plan revision 2; not imported because importing r2build
-    re-points v4stack.OUT). On dark pixels take whichever of the additive and the gain LF result has lower chroma: the gain fixes the
-    additive navy tint on crushed leaves (S2), the additive form avoids the gain's saturation lift on dark warm wood (S4 chair leg)."""
+    """On dark pixels take whichever of the additive and the gain LF result has lower chroma:
+    the additive form avoids the gain's saturation lift on dark warm wood (S4 chair leg)."""
     a = lf_add(mix, ref, robust); m = lf_mul(mix, ref, robust)
     ca, cm = a.max(-1) - a.min(-1), m.max(-1) - m.min(-1)
     sel = (1 / (1 + np.exp(-(ca - cm) / 0.01)))[..., None]          
@@ -794,12 +793,8 @@ def v4_finish(creative, structure, init, pre, protect=None, *, smooth=(0.3, 0.6)
               release=None, island_after_lf=False):
     """Offline v4 finish, bit-exact: v4stack.main(variant v4n) for protect=None, v4build variant v4b with the MK2 term union as
     protect. smooth = map smoothstep (v4c: (0.2, 0.5)); islands / chroma_clamp switch the island revert and the post-FIN clamp
-    (v4stack variant options 'islands' / 'hc'). Returns float32 HxWx3 in [0, 1]; to_u8() gives the offline PNG pixels.
-    v4e options (defaults keep v4b): keep_blacks 'pre_narrow' (v4n) | 'render' (v3g render-keyed: S1 p1 +.011 -> +.0034 vs CV);
     clamp 'lead' (warm-tight chroma_hc2) | 'mm' (mismatch-aware chroma_mm: no PRE colours painted onto redrawn vegetation).
     v4e = smooth (0.2, 0.5), keep_blacks 'render', clamp 'mm' (offline: v4build v4d_nohc + v4mods.chroma_mm).
-    v4f options (defaults keep v4b): lf 'hyb' (lead hybrid LF) | 'hybmin' (min-chroma hybrid LF, lead r2 lf_hyb_min); clamp
-    'agree5' (lead r2 clamp_r2 mode agree5); glow None | 'skygaps' (lead r2 csc_sky mode gaps, rim 5, tol .03, dil 4; 'none' = None).
     v4f = V4F = smooth (0.2, 0.5), keep_blacks 'render', lf 'hybmin', clamp 'agree5', glow 'skygaps' (offline: v4build v4f_nohc ->
     8-bit PNG -> v4final.py). Each later stage reads what its offline tool reads: 'mm' and 'agree5' clamp the 8-bit pre-clamp image
     (v4mods / v4final read the saved PNG), 'agree5' in v4final's overlapping strips with the glow on its float output (one process,

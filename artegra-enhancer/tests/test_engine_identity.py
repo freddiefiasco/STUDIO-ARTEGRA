@@ -6,9 +6,15 @@ pixels. The Large-image engine takes only plans 5.0.1 refuses.
   is unproven; plan_501's source is 5.0.1's plan() text; the 5.0.0-beta.1 plans the Beta ran still plan the same stages.
 - G0b: the sha256 of every pass graph of those plans, across the product's option sets, equals the record made from the 5.0.1
   tree (tests/fixtures/g0_identity_5_0_1.json, written by tests/fixtures/g0_identity.py from the 5.0.1 tree, read-only).
-- G0c: the classic engine's files (graph builders, Bolt recipe, node pack and its manifest) are byte-identical to 5.0.1's.
+- G0c: the classic engine's files (graph builders, Bolt recipe, node pack and its manifest) keep 5.0.1's code, comments aside.
 
-5.0.2's two registered exceptions (Max, 20 Nov 2026: "Fold into 5.0.2"; tests/test_sam_lean_and_times.py):
+v6 (v6b:memory-port, 28 Nov 2026): G0a and G0b stay against 5.0.1's record, with every v6
+flag off. G0c cannot hold byte for byte, because v6 edits the classic engine by design (the speed port), so v6 registers its
+own diff on top of 5.0.2's: tests/fixtures/classic_v6.diff and classic_v6.json (tests/fixtures/classic_v6_record.py). Undoing
+v6's diff and then 5.0.2's gives 5.0.1's code, comments aside; the definitions v6 changes are named, and none is one
+the Large-image engine takes from the classic pack.
+
+5.0.2's two registered exceptions (tests/test_sam_lean_and_times.py):
 - times: a plan's and its stages' `minutes` are 5.0.2's honest minutes (engine/planner.py stage_minutes_502), never below
   5.0.1's; every other key of every plan is 5.0.1's;
 - SAM: a protect-on stage whose padded input is above planner.SAM_STOCK_MAX_MP takes ClaudeSAM3DetectLean in place of
@@ -44,6 +50,7 @@ BETA = _load('beta_planner_for_identity', FIX / 'beta_planner_5_0_0b1.py')
 G0 = _load('g0_identity_for_tests', FIX / 'g0_identity.py')
 RECORD = json.loads((FIX / 'g0_identity_5_0_1.json').read_text(encoding='utf8'))
 EXCEPTION = json.loads((FIX / 'sam_lean_5_0_2.json').read_text(encoding='utf8'))
+V6 = json.loads((FIX / 'classic_v6.json').read_text(encoding='utf8'))
 
 SIZES = [(w, h) for w in (64, 512, 777, 1000, 1280, 1600, 2048, 2188, 2800, 3000, 3500, 3840, 4096, 5000, 6000, 8000)
          for h in (64, 512, 777, 1600, 2188, 2400, 2800, 3500, 4000, 5000)]
@@ -102,7 +109,7 @@ class G0aThePlannerIs501(unittest.TestCase):
 
     def test_with_the_release_sizes_a_plan_501_refuses_is_501s_refusal_or_a_large_image_plan_within_them(self):
         """The shipped figures (tests/test_release_proven_sizes.py): where 5.0.1 refuses, the answer is 5.0.1's refusal or a
-        Large-image plan whose output is within its machine class's limit (Max's rule: banded_plan.class_limit_mp) and
+        Large-image plan whose output is within its machine class's limit (the RAM rule: banded_plan.class_limit_mp) and
         within the proven size of the class whose constants it runs with, never a changed classic plan."""
         n = banded = 0
         for w, h in SIZES:
@@ -209,7 +216,9 @@ class G0bGraphsAre501s(unittest.TestCase):
         self.assertEqual(EXCEPTION['counts']['stages_above'], len(above))
 
     def test_the_exception_record_is_this_trees(self):
-        self.assertEqual(G0.sam_exception(ROOT), EXCEPTION)
+        now = G0.sam_exception(ROOT)
+        self.assertEqual(now.pop('classic_tree_sha256'), V6['classic_tree_sha256'])     # v6's pack (classic_v6.json)
+        self.assertEqual(now, {k: v for k, v in EXCEPTION.items() if k != 'classic_tree_sha256'})
         self.assertEqual(EXCEPTION['sam_stock_max_mp'], planner.SAM_STOCK_MAX_MP)
 
     def test_chains_and_previews(self):
@@ -261,28 +270,52 @@ def reverse_patch(data, hunks):
 
 class G0cClassicFilesAreFrozen(unittest.TestCase):
     DIFF = FIX / 'sam_lean_5_0_2.diff'
+    DIFF_V6 = FIX / 'classic_v6.diff'          # v6's registered diff, applied after 5.0.2's
 
     def test_frozen_files(self):
         changed = parse_diff(self.DIFF)
         self.assertEqual(sorted(changed), ['engine/graph_v5t.py', 'node_pack/MANIFEST.json',
                                            'node_pack/claude_creative/__init__.py'])
+        self.assertEqual(sorted(parse_diff(self.DIFF_V6)), sorted(changed))
         for rel, sha in RECORD['frozen'].items():
             if rel not in changed:
                 self.assertEqual(G0._file_sha(ROOT / rel), sha, rel)
+                if rel in RECORD['frozen_code_tokens']:          # its code is 5.0.1's, token for token
+                    self.assertEqual(G0.code_tokens_sha256((ROOT / rel).read_bytes()), RECORD['frozen_code_tokens'][rel], rel)
 
     def test_the_changed_classic_files_are_501s_plus_the_registered_diff(self):
         import hashlib
+        v6 = parse_diff(self.DIFF_V6)
         for rel, hunks in parse_diff(self.DIFF).items():
-            old = reverse_patch((ROOT / rel).read_bytes(), hunks)
+            old = reverse_patch(reverse_patch((ROOT / rel).read_bytes(), v6.get(rel, [])), hunks)
             self.assertEqual(hashlib.sha256(old).hexdigest(), RECORD['frozen'][rel], rel)
+            if rel in RECORD['frozen_code_tokens']:
+                self.assertEqual(G0.code_tokens_sha256(old), RECORD['frozen_code_tokens'][rel], rel)
+
+    def test_v6_changes_only_its_registered_definitions_and_none_the_large_image_engine_takes(self):
+        rec_v6 = _load('classic_v6_record', FIX / 'classic_v6_record.py')
+        v6 = parse_diff(self.DIFF_V6)
+        for rel, names in V6['changed_definitions'].items():
+            base = reverse_patch((ROOT / rel).read_bytes(), v6[rel]).decode('utf8')
+            self.assertEqual(rec_v6.changed_defs(base, (ROOT / rel).read_bytes().decode('utf8')), names, rel)
+        self.assertEqual(V6['changed_definitions'], {'engine/graph_v5t.py': ['HALO_MODES', 'apply_halo_reduction',
+                                                                             'apply_speed_port'],
+                                                     'node_pack/claude_creative/__init__.py':
+                                                         ['ClaudeUpscaleModelTiled', 'ClaudeV4Finish', '_dat2_masks']})
+        # what node_pack/claude_banded takes from the classic pack: shadow_toe_u8, the lean SAM class, and the modules
+        # v4finish, noise, live and spot_timing (whose files are frozen above)
+        used = {'shadow_toe_u8', 'ClaudeSAM3DetectLean', 'NODE_CLASS_MAPPINGS'}
+        self.assertFalse(used & set(V6['changed_definitions']['node_pack/claude_creative/__init__.py']))
 
     def test_the_pack_gains_only_the_lean_sam_file(self):
+        """5.0.2 adds sam_lean.py; v6 adds the speed port's two files and Halo Reduction (beta)'s (classic_v6.json)."""
         import hashlib
         pack = ROOT / 'node_pack' / 'claude_creative'
         files = sorted(p.relative_to(pack).as_posix() for p in pack.rglob('*.py') if '__pycache__' not in p.parts)
         self.assertEqual(files, sorted(['__init__.py', 'imageops.py', 'live.py', 'noise.py', 'spot.py', 'spot_timing.py',
-                                        'v4finish.py', 'sam_lean.py']))
-        for rel, sha in EXCEPTION['new_files'].items():
+                                        'v4finish.py', 'sam_lean.py', 'dat_fast.py', 'v4finish_par.py',
+                                        'v4finish_halo.py']))
+        for rel, sha in list(EXCEPTION['new_files'].items()) + list(V6['new_files'].items()):
             self.assertEqual(hashlib.sha256((ROOT / rel).read_bytes()).hexdigest(), sha, rel)
 
     def test_the_classic_node_pack_is_its_manifest(self):
@@ -290,7 +323,7 @@ class G0cClassicFilesAreFrozen(unittest.TestCase):
         res = config.verify_node_pack(ROOT / 'node_pack' / 'claude_creative')
         self.assertTrue(res['ok'], res)
         self.assertEqual(res['tree_sha256'], json.loads((ROOT / 'node_pack' / 'MANIFEST.json').read_text())['tree_sha256'])
-        self.assertEqual(res['tree_sha256'], EXCEPTION['classic_tree_sha256'])
+        self.assertEqual(res['tree_sha256'], V6['classic_tree_sha256'])
 
 
 if __name__ == '__main__':

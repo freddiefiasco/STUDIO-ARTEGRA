@@ -5,7 +5,7 @@ tools/gate_g7.py ran with the worker runtime's interpreter and libraries (torch 
 is recorded in tests/fixtures/plan2_g7_runtime.json (sizes, seeds and differing counts only). banded_plan.BROWNIAN_CAPPED
 follows it: True (plan constant brownian_cache 8, which graph_banded passes to the fork's existing brownian_cache input) only
 when every draw of every variant was identical. The model with the capped cache reproduces the design's capped sizing
-(design-2-evidence/plan_final2-output.txt, 'Brownian cache capped at 8') to a tenth, and the upper figures are those of the
+('Brownian cache capped at 8') to a tenth, and the upper figures are those of the
 uncapped model (the upper X was measured with the cache in it). Sizes only."""
 import json
 import unittest
@@ -19,7 +19,7 @@ ROOT = Path(__file__).resolve().parents[1]
 VERDICT = json.loads((ROOT / 'tests' / 'fixtures' / 'plan2_g7_runtime.json').read_text(encoding='utf8'))
 CAPS = {'pc64': 59.0, 'ws128': 122.2, 'pc48': 45.2}
 
-# plan_final2-output.txt, "Revised: L1 + L2 + L3r (worker restart), 4 B/Rpx, Brownian cache capped at 8":
+# "Revised: L1 + L2 + L3r (worker restart), 4 B/Rpx, Brownian cache capped at 8":
 # (w, h, factor, machine): (expected GiB, its phase, upper GiB, its phase, split per stage)
 SIZING_CAPPED = {
     (3500, 2188, 4, 'pc64'): (36.8, 'finish', 41.2, 'finish', '--'),

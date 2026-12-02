@@ -33,14 +33,14 @@ The app uses its separate, pinned Python and PyTorch installation. A pre-existin
 system Python, ComfyUI, or CUDA Toolkit does not need upgrading. Optional
 SageAttention, xformers, and locally compiled kernels are not enabled. Never mix
 third-party CUDA DLLs or packages into this runtime to resolve a startup error;
-use Settings → Repair installation. Driver installation and Windows updates
+use Preferences → Maintenance → Repair installation. Driver installation and Windows updates
 remain user-controlled.
 
 ## Desktop GPU targets
 
 | GPU | Typical dedicated VRAM | CUDA capability | Current qualification |
 | --- | ---: | ---: | --- |
-| RTX 5090 | 32 GB | 12.0 | Tested: Redux and Bolt reference checks on this GPU |
+| RTX 5090 | 32 GB | 12.0 | Tested: Redux and Bolt reference checks on this GPU; Turbo's test runs on this GPU (not all passed; see below) |
 | RTX 5080 | 16 GB | 12.0 | Compatibility target; physical-card validation pending |
 | RTX 4090 | 24 GB | 8.9 | Compatibility target; physical-card validation pending |
 | RTX 4080 | 16 GB | 8.9 | Compatibility target; physical-card validation pending |
@@ -55,7 +55,9 @@ capacities retain the original recipe. Either recipe can be selected explicitly.
 Multiple cards do not add
 their VRAM together for one image. Restricting a 5090 to a smaller memory budget
 tests an allocation policy; it cannot reproduce another card's kernels, driver
-behavior, bandwidth, or performance. Under Windows WDDM, another process's allocation may also be paged or accounted for differently by CUDA. A separate pressure process therefore does not establish a hard per-process VRAM limit or certify a 10 GB card.
+behavior, bandwidth, or performance.
+
+**Turbo (6.0).** Turbo ran on RTX 5090 cards only. Held to 16 GB of graphics memory, the card ran Turbo with Use less memory, and its result differed from the full card's, with slightly stronger dark halos at edges. Held to 12 GB, Turbo and Redux both ran out of graphics memory at the first pass, even on a 1200 by 800 crop that a 12 GB card is expected to fit, so the 12 GB limit itself is in doubt and how a real 12 GB card runs Turbo is not known. 12 GB cards are offered Turbo. See [the known issues](../KNOWN-ISSUES.md#turbo-halo-reduction-beta-and-bolt-60). Under Windows WDDM, another process's allocation may also be paged or accounted for differently by CUDA. A separate pressure process therefore does not establish a hard per-process VRAM limit or certify a 10 GB card.
 
 The actual pinned Windows PyTorch wheel reports `sm_75`, `sm_80`, `sm_86`,
 `sm_90`, `sm_100`, and `sm_120`. Its native `sm_86` code covers Ampere;
@@ -96,7 +98,9 @@ Artegra Enhancer needs 32 GB of system memory or more (31 GB as Windows reports
 it). Before each image it checks the memory the image needs against the budget
 it may use: 29.2 GB on a 32 GB PC, so a 32 GB PC makes small upscales only, such
 as Redux 2× of a 1920 × 1080 image. A larger pagefile does not raise the budget
-or replace dedicated GPU memory.
+or replace dedicated GPU memory. No 32 GB PC has run 6.0: in a test on a 64 GB PC held to
+the 29.2 GB budget, no test image finished, in Turbo or in Redux, as the
+[known issues](../KNOWN-ISSUES.md) say. 64 GB is the size the app was tested on.
 
 Leave the Windows pagefile system-managed on a drive with sufficient free space.
 Observe both available physical RAM and Task Manager's **Committed** usage. The
@@ -128,12 +132,12 @@ This build retains the known model files and makes its memory tradeoffs explicit
   folder path. Spaces and Unicode paths are supported; deeply nested paths may
   still reach the Windows path limit. The default location avoids unnecessary
   nesting. See [Python's long-path guidance](https://docs.python.org/3.13/using/windows.html#removing-the-max-path-limitation).
-- For missing or damaged installation files, use **Settings → Repair installation**.
+- For missing or damaged installation files, use **Preferences → Maintenance → Repair installation**.
   Do not download individual DLLs or copy software into the app's folders.
   If repair cannot finish, save support details from the same Settings panel.
 - On an out-of-memory error, close other GPU workloads, reduce the input size,
   use 2× output first, and check physical RAM and commit headroom. The app keeps
   failures visible; it does not silently discard output quality or resize input.
-- Use **Settings → Save support details** for installation or driver failures.
+- Use **Preferences → Maintenance → Save support details** for installation or driver failures.
   Testing on Windows 11 and RTX 5090 does not certify Windows 10 or every target
   GPU; actual tested scope is recorded in [VALIDATION.md](VALIDATION.md).

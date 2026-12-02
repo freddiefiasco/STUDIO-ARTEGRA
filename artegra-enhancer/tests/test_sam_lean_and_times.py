@@ -1,4 +1,4 @@
-"""5.0.2's fix of the SAM slowdown and the time model found in 5.0.1 (Max, 20 Nov 2026: "Fold into 5.0.2").
+"""5.0.2's fix of the SAM slowdown and the time model found in 5.0.1.
 
 1. SAM fits the card. 5.0.1's SAM3_Detect upsamples all 200 query masks to the full pass input on the card (about 0.37 GiB per
    input MP), so a protect-on pass with a large input spills into shared GPU memory (a 66 MP pass input spilled 9.3 GiB on a

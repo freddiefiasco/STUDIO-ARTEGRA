@@ -6,12 +6,13 @@ Rectangle {
     id: setup
     color: Tokens.ink
     property bool showTerms: false
+    property string bundleWords: ""          // Save support details' own sentence
     readonly property bool preparing: installationBridge.busy || hostBridge.busy
     readonly property bool installed: installationBridge.complete
-    // An installed copy starting its engine is not setup: no steps, no progress bar, no setup notes (audit AUD-09).
+    // An installed copy starting its engine is not setup: no steps, no progress bar, no setup notes.
     readonly property bool opening: installed && !installationBridge.busy && (hostBridge.busy || !hostBridge.engineStarted)
     // An installed copy whose engine stopped (a crash, a start that took too long or a problem it reported) is not
-    // back at the install step either (audit AUD-10).
+    // back at the install step either.
     readonly property bool engineStopped: installed && !installationBridge.busy && !hostBridge.busy && hostBridge.engineStarted
     readonly property bool failed: installationBridge.stage === "error" || engineStopped
     readonly property bool paused: installationBridge.stage === "paused"
@@ -167,7 +168,15 @@ Rectangle {
                 }
                 CuButton {
                     visible: setup.failed
-                    text: "Save support details"; onClicked: hostBridge.saveDiagnosticBundle()
+                    text: "Save support details"; onClicked: setup.bundleWords = hostBridge.saveDiagnosticBundle()
+                }
+                // the save's own sentence (c: never the setup's or the engine's status)
+                CuText {
+                    objectName: "setupBundleWords"
+                    width: parent.width; visible: setup.failed && setup.bundleWords !== ""
+                    text: setup.bundleWords; wrapMode: Text.WordWrap; role: "label"; color: Tokens.text1
+                    Accessible.role: Accessible.StaticText
+                    Accessible.name: text
                 }
             }
             CuText {

@@ -1,7 +1,7 @@
-"""Halo Reduction (beta), the per-job option (HANDOVER-ENGINE-CORE.md 13a): a job setting 'halo_reduction' (true / false,
+"""Halo Reduction (beta), the per-job option: a job setting 'halo_reduction' (true / false,
 absent = off) carried from the service API to the Large-image finish's node, never a process-wide switch. With the option off
 or absent every record, plan, graph and finish is what it was before the option existed; on, a Large-image plan's LAST pass
-runs round 2's clamp (node_pack/claude_banded/bxf/dehalo.py; its pixels are tests/worker/test_halo_reduction.py's), its
+runs the clamp (node_pack/claude_banded/bxf/dehalo.py; its pixels are tests/worker/test_halo_reduction.py's), its
 memory, disk and minutes are counted, and the plan constant halo_fix names it. A Classic engine image keeps 5.0.1's finish in
 5.0.2 (the option's port to the Classic engine is v6's) and says so; tier 3 (the whole finish) cannot run the clamp, so a
 plan that would need it is refused before it starts. 5.0.2's app shows no new control. Sizes and synthetic images only."""
@@ -63,13 +63,15 @@ class TheSetting(unittest.TestCase):
             controls.resolve({'halo_reduction': True})               # 5.0.1's resolve does not know the setting
 
     def test_the_app_shows_no_new_control_and_no_process_wide_switch_is_read(self):
+        """5.0.2 showed no control. v6 has a switch labelled Halo Reduction (beta), listed by the service (/api/controls) only while the engine applies it
+        (service/ui_facts.halo_listed); controls.describe() itself stays 5.0.1's. No process-wide switch is read."""
         self.assertNotIn('halo', json.dumps(controls.describe()).lower())
         for top in ('ui', 'engine', 'service', 'node_pack'):
             for p in (ROOT / top).rglob('*'):
                 if p.is_file() and p.suffix in ('.py', '.qml', '.js', '.html') and '__pycache__' not in p.parts:
                     text = p.read_text(encoding='utf8', errors='replace')
                     self.assertNotIn('CU_HALO_FIX', text, p)
-                    if top == 'ui':
+                    if top == 'ui' and 'creative' in p.parts:      # the Beta's tab (ui/qml/creative): still no control
                         self.assertNotIn('Halo Reduction', text, p)
 
 
@@ -79,15 +81,20 @@ def planned(w, h, f, mclass, halo, tier=True):
 
 
 class ThePlan(unittest.TestCase):
-    def test_off_is_the_plan_made_before_the_option_and_a_classic_plan_never_changes(self):
+    def test_off_is_the_plan_made_before_the_option_and_a_classic_plan_keeps_its_stages(self):
         for args in ((3500, 2188, 4, 'pc64'), (2800, 3500, 4, 'ws128'), (1024, 768, 2, 'pc64'), (1024, 768, 4, 'pc64')):
             base = planned(*args, halo=False)
             with bxf(), proven():
                 off = planner.plan(*args[:3], ram_cap_gb=CAPS[args[3]], halo_reduction=False)
             self.assertEqual(base.to_dict(), off.to_dict(), args)
             self.assertNotIn('dehalo_f', json.dumps(base.to_dict()))
-            if base.engine == 'classic':
-                self.assertEqual(planned(*args, halo=True).to_dict(), base.to_dict(), args)
+            if base.engine == 'classic':           # v6: the stages are the same; the last one carries the clamp
+                on = planned(*args, halo=True).to_dict()
+                strip = lambda d: {**{k: v for k, v in d.items() if k not in ('halo_fix', 'peak_ram_gb', 'minutes')},
+                                   'stages': [{k: v for k, v in s.items() if k not in ('dehalo_f', 'minutes')}
+                                              for s in d['stages']]}
+                self.assertEqual(strip(on), strip(base.to_dict()), args)
+                self.assertEqual(on['halo_fix'], 'edge3f')
 
     def test_on_a_large_image_plan_counts_the_clamp_on_its_last_pass_only(self):
         for w, h, f, mc in ((3500, 2188, 4, 'pc64'), (2800, 3500, 4, 'ws128'), (3500, 2188, 8, 'ws128'),
@@ -226,7 +233,7 @@ class TheAnchor(unittest.TestCase):
 
     def test_the_anchor_plane_is_round_2s_anchor(self):
         """service.banded_runner.make_anchor: the original resampled to the pass input (Pillow's bilinear) and reflect-padded
-        as the pass input is, in bands: the bytes of round 2's images.halo_anchor (its whole-image calls)."""
+        as the pass input is, in bands: the bytes of images.halo_anchor (its whole-image calls)."""
         import tempfile
         from PIL import Image
         from engine import planes
@@ -277,10 +284,13 @@ class TheRunner(unittest.TestCase):
         for c in calls:
             self.assertIn('halo', [k.arg for k in c.keywords], ast.unparse(c))
 
-    def test_a_classic_image_says_its_finish_is_5_0_1s(self):
+    def test_a_classic_image_runs_it_and_says_nothing(self):
+        """v6 (v6b:memory-port): the Classic engine's last pass carries the option (tests/test_halo_classic_plan.py), so
+        5.0.2's HALO_CLASSIC_NOTE is never made; it stays defined for records 5.0.2 wrote."""
         from service import runner as R
-        classic = planner.plan(1024, 768, 2, ram_cap_gb=59.0)
-        self.assertEqual(R.halo_notes(classic, {'halo_reduction': True}), [R.HALO_CLASSIC_NOTE])
+        classic = planner.plan(1024, 768, 2, ram_cap_gb=59.0, halo_reduction=True)
+        self.assertEqual(classic.halo_fix, 'edge3f')
+        self.assertEqual(R.halo_notes(classic, {'halo_reduction': True}), [])
         self.assertEqual(R.halo_notes(classic, {}), [])
         self.assertIn('Halo Reduction (beta)', R.HALO_CLASSIC_NOTE)
         self.assertIn('Classic engine', R.HALO_CLASSIC_NOTE)

@@ -4,14 +4,14 @@ Find the message you see, then do what the right-hand column says. Messages are 
 
 Two fixes solve most problems:
 
-- **Repair.** **Settings → Repair installation** checks every installed file and downloads anything missing. Running the installer again does the same. Your images and settings are kept.
-- **Support details.** **Settings → Save support details** saves a ZIP of the app's logs, with paths, file names and addresses replaced by `<redacted>`. Check it, then attach it to an issue.
+- **Repair.** **Preferences → Maintenance → Repair installation** checks every installed file and downloads anything missing. Running the installer again does the same. Your images and settings are kept.
+- **Support details.** **Preferences → Maintenance → Save support details** saves a ZIP of the app's logs, with paths, file names and addresses replaced by `<redacted>`. Check it, then attach it to an issue.
 
 ## Downloading and opening the installer
 
 | Message | What to do |
 | --- | --- |
-| Windows protected your PC (SmartScreen) | This Beta is not code-signed. Choose **More info**, check the file name is `ArtegraEnhancer-5.0.2b2-Setup.exe`, then **Run anyway**. To be sure of the file, compare it with `SHA256SUMS.txt` ([how](../INSTALL.md#download-and-check-the-file)). |
+| Windows protected your PC (SmartScreen) | This Beta is not code-signed. Choose **More info**, check the file name is `ArtegraEnhancer-6.0.0b1-Setup.exe`, then **Run anyway**. To be sure of the file, compare it with `SHA256SUMS.txt` ([how](../INSTALL.md#download-and-check-the-file)). |
 | Your browser says the file is not commonly downloaded | Keep the file. Download it only from the Studio Artegra release page. |
 | Artegra Enhancer needs Windows 10 22H2, or Windows 11 22H2 or newer. Update Windows, then run setup again. | Install the Windows updates offered in **Settings → Windows Update**, then open the installer again. Windows 11 21H2 must be updated to 22H2 or newer. |
 
@@ -87,7 +87,8 @@ These come from the installer or from the app's own setup page. Your downloaded 
 | Windows could not complete setup. Close other installations and try again. | Close other installers and Windows Update, then run setup again. |
 | Setup could not read its progress. Close setup and open Artegra Enhancer to continue. | Close setup, then open the app; it continues from the files already downloaded. |
 | Windows could not start setup. Reopen the installer to repair the application. Your downloaded files have been kept. | Run the installer again. |
-| Your previous save location is unavailable. Images will save to Pictures / Artegra Enhancer. | Your earlier output folder could not be found (for example, a drive that is not connected). Choose another in Settings if you want to. |
+| The output folder you chose isn't available. Results now save to Pictures\Artegra Enhancer. You can choose another folder in Preferences. | Setup or Repair in the app could not use your output folder (for example, a drive that is not connected), so it chose Pictures. When the drive is back, choose your folder again in **Preferences**. |
+| Your output folder isn't available now. Setup kept it as your choice. Reconnect its drive before you upscale. | The installer never changes your output folder. Reconnect the drive (or the network share), then open the app. |
 
 ## Opening the app
 
@@ -193,9 +194,9 @@ The portable ZIP's window does not open at all when it is extracted under a long
 
 | Message | What to do |
 | --- | --- |
-| This folder cannot be written to. Choose another folder. | Choose a folder you can write to in **Settings → Save enhanced images to** or under **Output**. |
+| This folder cannot be written to. Choose another folder. | Choose a folder you can write to in **Preferences → Output → Save to** or under **Output**. |
 | Choose an output folder. | As above. |
-| The output folder isn't available. Choose another save location in Settings. | Reconnect the drive, or choose another folder. |
+| Your output folder isn't available. Reconnect its drive, or choose another folder in Preferences. | Reconnect the drive (or the network share), or choose another folder in Preferences. |
 | Not enough free space in *folder*: needs about *N* GB, *N* GB free. | Free space there, or choose another output folder. |
 | Not enough free disk space for the work files: needs about *N* GB, *N* GB free. Free some space and start again. | Free at least the amount named, then start again. |
 | Saved; waiting for the output folder to write the recipe file | The output folder is slow (often a network drive). Leave the app open; it keeps trying. |
@@ -213,12 +214,12 @@ The portable ZIP's window does not open at all when it is extracted under a long
 | The uninstaller could not start. Use Installed apps in Windows Settings to remove the app. | Uninstall from **Windows Settings → Apps → Installed apps**. |
 | Finish or cancel the current image work first. | Wait for the batch to end, or cancel it, then uninstall. |
 | Artegra Enhancer (Beta) is still running. Close it, then try again. | Close the app, then start the uninstaller again. |
-| The diagnostic bundle could not be saved. Choose a writable folder and try again. | Save it somewhere else, such as Documents. |
+| The support details could not be saved. Choose a folder you can write to and try again. | Save them somewhere else, such as Documents (where the app suggests a dated name). |
 | Could not open the log folder. | Open `%LOCALAPPDATA%\Studio Artegra\Artegra Enhancer\production` in Explorer. |
 
 ## Still stuck
 
-1. Use **Settings → Save support details** and open the ZIP to check what it holds.
+1. Use **Preferences → Maintenance → Save support details** and open the ZIP to check what it holds.
 2. [Open an issue](https://github.com/freddiefiasco/STUDIO-ARTEGRA/issues/new/choose) with the app version (in **About**), your Windows version, graphics card and driver, the mode, the image size and the steps that lead to the problem.
 3. Attach the support ZIP. Do not attach client images; a synthetic example is enough.
 

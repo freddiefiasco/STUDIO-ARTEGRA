@@ -14,9 +14,9 @@ Visualisation artists and studios who need print-size or presentation-size image
 
 They were renamed in this Beta: Standard is now **Redux** and Fast is now **Bolt**. They work as before, and your stored jobs and settings carry over. Results from the alphas ending `_fast` are still recognised as Bolt results; new Bolt results end `_bolt`.
 
-### What is the difference between Redux and Bolt?
+### What is the difference between Redux, Bolt and Turbo?
 
-Redux is for finals: every Look, scales up to 8×, images up to 80 MP. Bolt is for drafts: 2× only, Light or Default, images up to about 9 MP, in about half the time, with a slightly different look. See [Redux or Bolt](TIPS.md#redux-or-bolt).
+Redux is for finals: every Look, scales up to 8×, images up to 80 MP. Bolt is for drafts: 2× only, Light or Default, images up to about 9 MP, in about half the time, with a slightly different look. Turbo, new in 6.0, is for drafts and large batches: 2× only, the Default Look only, images up to 2800 × 3500 px (about 9.8 MP); on our test PCs its passes took about a third of Redux's time. Its results can show small texture and colour differences from Redux and, on some images, slightly stronger dark halos at edges or stronger tile seams, so use Redux for finals. See [Redux or Bolt](TIPS.md#redux-or-bolt) and the [known issues](../KNOWN-ISSUES.md#turbo-halo-reduction-beta-and-bolt-60).
 
 ### Why is Bolt limited to 2×, Light and Default?
 
@@ -24,7 +24,7 @@ Bolt uses a shorter recipe that was tested and approved only for those settings.
 
 ### Is there a mode quicker than Bolt?
 
-Not in this Beta. The setting "Speed up upscaling" (Faster) stays off.
+Yes: Turbo, new in 6.0, for 2× at the Default Look. The setting "Speed up upscaling" (Faster) stays off.
 
 ### How long does an image take?
 
@@ -56,7 +56,11 @@ A Large-image upscale can restart the image engine between passes and before the
 
 ### Does the Large-image engine fix the halos along edges?
 
-No. It keeps the Classic engine's look, including the light and dark halos along strong edges of geometry. They grow with each pass, so 6× and 8× results show more of them. Reducing them is planned for a later version.
+Not by itself. It keeps the Classic engine's look, including the light and dark halos along strong edges of geometry. They grow with each pass, so 6× and 8× results show more of them.
+
+### What does Halo Reduction (beta) do?
+
+It softens the light and dark outlines the enhancement leaves along strong edges, on both engines. It is an optional switch under the mode rows, off by default for every image and preset: turn it on for the images you choose. It may lighten the sides of thin dark lines at 4× and above, so check those at 100 %. It is not available for Turbo images yet. Near a computer's memory limit the last pass may have no room for it; the image is then upscaled without it, and its Made with record says Not applied. Not every planned test of it passed before this Beta; see the [known issues](../KNOWN-ISSUES.md#turbo-halo-reduction-beta-and-bolt-60).
 
 ## Computer and installation
 
@@ -70,11 +74,11 @@ Laptop RTX cards are not tested. They have less memory and power than desktop ca
 
 ### Can I use it with 32 GB of system memory?
 
-Yes, for small upscales. A 32 GB PC makes Redux 2× of a 1920 × 1080 image and 4× of a 960 × 540 image on the Classic engine; larger upscales need more memory, and the Large-image engine needs a 48 GB PC. No 32 GB PC has run 5.0.2 yet. With less than 32 GB, setup stops before the large downloads. A larger pagefile does not raise the memory the app may use.
+Setup accepts it, for small upscales only. The app plans Redux 2× of a 1920 × 1080 image and 4× of a 960 × 540 image on the Classic engine there; larger upscales need more memory, and the Large-image engine needs a 48 GB PC. No 32 GB PC has run 5.0.2 or 6.0 yet, and in a test on a 64 GB PC held to a 32 GB PC's memory limit no test image finished, small ones included, as the [known issues](../KNOWN-ISSUES.md) say. 64 GB is the size the app was tested on. With less than 32 GB, setup stops before the large downloads. A larger pagefile does not raise the memory the app may use.
 
 ### Why does Windows warn me about the installer?
 
-This Beta is not code-signed, so Windows SmartScreen and your browser may say the publisher is unknown or that the file is not commonly downloaded. Download it only from the [Studio Artegra release page](https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/tag/artegra-enhancer-v5.0.2-beta.2), check it against `SHA256SUMS.txt` if you want to (see [the installation guide](../INSTALL.md#download-and-check-the-file)), then choose **More info** and **Run anyway**.
+This Beta is not code-signed, so Windows SmartScreen and your browser may say the publisher is unknown or that the file is not commonly downloaded. Download it only from the [Studio Artegra release page](https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/tag/artegra-enhancer-v6.0.0-beta.1), check it against `SHA256SUMS.txt` if you want to (see [the installation guide](../INSTALL.md#download-and-check-the-file)), then choose **More info** and **Run anyway**.
 
 ### Does it need administrator rights?
 
@@ -82,7 +86,7 @@ No. It installs for your Windows account only.
 
 ### Do I need an internet connection?
 
-For the first installation and for Repair, yes: setup downloads the image engine and about 14 GiB of models from their publishers. After that, enhancing images works offline. **Check for updates** needs a connection when you use it.
+For the first installation and for Repair, yes: setup downloads the image engine and about 14.5 GiB of models from their publishers. After that, enhancing images works offline. **Check for updates** needs a connection when you use it.
 
 ### Can I keep the models on another drive?
 
@@ -114,11 +118,11 @@ Choose **Try again with Save GPU memory** when the app offers it, close other pr
 
 ### How do I update?
 
-Choose **Check for updates** in Settings or About. If a newer release exists, **Download** opens its page in your browser. Install it over your current copy. The app never updates itself.
+Choose **Check for updates** in **Preferences → Maintenance** or **About**. If a newer release exists, **Download** opens its page in your browser. Install it over your current copy. The app never updates itself.
 
 ### How do I uninstall, and what is kept?
 
-Use **Settings → Uninstall Artegra Enhancer…**, the Start menu or Installed apps. Your enhanced images are always kept. You choose whether to also remove the downloaded enhancement files and the settings and logs. See [Uninstall](../INSTALL.md#uninstall).
+Use **Preferences → Maintenance → Uninstall…**, the Start menu or Installed apps. Your enhanced images are always kept. You choose whether to also remove the downloaded enhancement files, and the settings, logs and the app's copies of the images you added (with their EXIF details). A plain uninstall keeps those copies. See [Uninstall](../INSTALL.md#uninstall).
 
 ### Can I use the results commercially?
 

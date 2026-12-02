@@ -188,6 +188,62 @@ def installed_uninstaller():
     return str(target)
 
 
+# v6b:integrate: the host's own sentences, said where the person acted
+BUNDLE_SAVED = "Support details saved. Review them before you share them."
+BUNDLE_FAILED = "The support details could not be saved. Choose a folder you can write to and try again."
+UNINSTALL_DEMO = "Uninstall works in an installed copy. Use Installed apps in Windows Settings."
+UNINSTALL_FAILED = "The uninstaller could not start. Use Installed apps in Windows Settings to remove the app."
+
+
+def bundle_target(documents: str, now: float | None = None) -> str:
+    """Where Save support details starts: the person's Documents folder, with a dated name."""
+    stamp = time.strftime("%Y%m%d-%H%M", time.localtime(time.time() if now is None else now))
+    return str(Path(documents) / f"artegra-support-{stamp}.zip") if documents else f"artegra-support-{stamp}.zip"
+
+
+def save_bundle(state: Path, path: str) -> str:
+    """The support bundle at `path`; returns the sentence to say (never written over the engine's status)."""
+    if not path:
+        return ""
+    try:
+        from support_bundle import create_bundle
+        create_bundle(state, Path(path))
+        return BUNDLE_SAVED
+    except Exception:
+        return BUNDLE_FAILED
+
+
+def may_remember_output(value: str, ready: bool, busy: bool) -> bool:
+    """A chosen output folder is kept while the engine runs, and also while it is stopped and not starting (an
+    engine that could not start because the folder was away can be given another one)."""
+    return bool(value) and (ready or not busy) and Path(value).is_dir()
+
+
+def take_output_notice(state: Path) -> str:
+    """The message of <state>/output-moved.json (host/installation.py OUTPUT_MOVED), once: the record is marked seen
+    when it is read, so the window says it when it next opens and never again."""
+    from host import installation
+    record = Path(state) / installation.OUTPUT_MOVED_RECORD
+    try:
+        doc = json.loads(record.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return ""
+    if not isinstance(doc, dict) or doc.get("seen") or not doc.get("message"):
+        return ""
+    try:
+        tmp = record.with_suffix(".json.tmp")
+        tmp.write_text(json.dumps(dict(doc, seen=True)), encoding="utf-8")
+        os.replace(tmp, record)
+    except OSError:
+        return ""                         # said only once it can be marked, so a read-only folder never repeats it
+    return str(doc["message"])
+
+
+def state_folder(root: Path, demo: bool) -> Path:
+    """The state folder a run uses: demo and smoke runs never share production's."""
+    return Path(root).resolve() / ("demo" if demo else "production")
+
+
 def main(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     if argv and argv[0] == "--service":
@@ -205,9 +261,21 @@ def main(argv=None):
     parser.add_argument("--software-rendering", action="store_true", help="Draw the interface with the CPU; image processing still uses the NVIDIA GPU")
     parser.add_argument("--state", type=Path, help="Use an isolated application state folder")
     parser.add_argument("--update-fixture", type=Path, help=argparse.SUPPRESS)
+    # Demo-only state fixtures and captures: recorded service answers for the screens, and pictures
+    # of the real window. Both are refused outside demo and smoke runs; production never reads either.
+    parser.add_argument("--state-fixture", type=Path, help=argparse.SUPPRESS)
+    parser.add_argument("--capture", type=Path, help=argparse.SUPPRESS)
+    # (host/demo_setup.py: the real steps, stand-in files from 127.0.0.1, no graphics card). Refused outside demo and smoke.
+    parser.add_argument("--setup-walk", action="store_true", help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
+    if args.setup_walk and not (args.smoke or args.demo):
+        parser.error("--setup-walk is only for demo and smoke runs")
     if args.update_fixture and not (args.smoke or args.demo):
         parser.error("--update-fixture is only for demo and smoke runs")
+    if args.state_fixture and not (args.smoke or args.demo):
+        parser.error("--state-fixture is only for demo and smoke runs")
+    if args.capture and not (args.smoke or args.demo):
+        parser.error("--capture is only for demo and smoke runs")
     if not (args.smoke or args.demo):
         from runtime.compatibility import require_supported_platform
         try:
@@ -232,25 +300,36 @@ def main(argv=None):
     from PySide6.QtGui import QFontDatabase, QGuiApplication
     from PySide6.QtNetwork import QLocalServer, QLocalSocket
     from PySide6.QtQml import QQmlApplicationEngine
+    from PySide6 import QtQuick  # noqa: F401  (the root window is then wrapped as the QQuickWindow it is)
     from PySide6.QtWidgets import QApplication, QFileDialog
     from host.installation_qt import InstallationBridge
     from host.updates_qt import UpdateBridge      # Check for updates: only when the person clicks it
 
     QCoreApplication.setOrganizationName(ORGANIZATION)
     QCoreApplication.setApplicationName(APP_NAME)
-    app = QApplication([sys.argv[0]])
-    app.setQuitOnLastWindowClosed(True)
-    # Load font bytes synchronously: Qt's file font loader can lose Unicode path characters.
-    for font_name in ("InstrumentSans-Regular.ttf", "InstrumentSans-Medium.ttf"):
-        font_path = ROOT / "ui" / "qml" / "creative" / "fonts" / font_name
-        if QFontDatabase.addApplicationFontFromData(font_path.read_bytes()) < 0:
-            raise RuntimeError("A bundled application font could not be loaded.")
     demo = args.demo or args.smoke
     reduce_motion = windows_reduces_motion()
     temporary = tempfile.TemporaryDirectory(prefix="artegra-smoke-") if args.smoke else None
     state = args.state or (Path(temporary.name) if temporary else Path(QStandardPaths.writableLocation(QStandardPaths.AppLocalDataLocation)))
-    state = state.resolve() / ("demo" if demo else "production")
+    state = state_folder(state, demo)
     state.mkdir(parents=True, exist_ok=True)
+    # Qt keeps compiled QML in the organisation's and application's cache folder (%LOCALAPPDATA%/<organisation>/<app>/cache/
+    # qmlcache), which is the installed app's: a demo, smoke, capture, fixture or setup-walk run compiles into its own state
+    # folder instead, as it keeps every other file there (every test and capture run wrote into the installed app's folder,
+    # which Qt never prunes). Set before the application and its engine exist; production keeps Qt's own.
+    if demo:
+        os.environ["QML_DISK_CACHE_PATH"] = str(state / "qmlcache")
+    app = QApplication([sys.argv[0]])
+    app.setQuitOnLastWindowClosed(True)
+    # the brandmark for the window and the tray icon, which falls back to it
+    icon_file = ROOT / "installer" / "ArtegraEnhancer.ico"
+    if icon_file.is_file():
+        from PySide6.QtGui import QIcon
+        app.setWindowIcon(QIcon(str(icon_file)))
+    # Load font bytes synchronously: Qt's file font loader can lose Unicode path characters.
+    from host import fonts
+    font_families = fonts.register(ROOT / "ui" / "qml" / "creative" / "fonts")
+    setup_walk = demo and args.setup_walk
     log_path = state / "host.log"
     warnings = []
 
@@ -290,6 +369,7 @@ def main(argv=None):
             self._ready = False
             self._busy = False
             self._engine_started = False      # set by the first start(); before it the window is opening, not stopped
+            self._crashed = False             # the engine ended on its own (not a stop the app asked for): the window restarts it
             self.started = 0.0
             self.checking = False
             self.generation = 0
@@ -303,10 +383,18 @@ def main(argv=None):
                 output.mkdir(exist_ok=True)
                 self.choices["output_dir"] = str(output)
             self.uninstaller = "" if demo else installed_uninstaller()
-            self.installation = InstallationBridge(ROOT, state, self, enabled=not demo)
-            if not demo and self.installation.choices:
+            self._uninstall_problem = ""
+            if setup_walk:
+                from host.demo_setup import DemoInstallation
+                self.installation = InstallationBridge(ROOT, state, self, enabled=True, factory=DemoInstallation)
+            else:
+                self.installation = InstallationBridge(ROOT, state, self, enabled=not demo)
+            if (not demo or setup_walk) and self.installation.choices:
                 self.choices = self.installation.choices
             self.installation.completed.connect(self.setup_finished)
+            # What's new, once after an update (host/whats_new.py): asked after the registry's preferences have moved
+            # into preferences.ini (below), which keeps the version that last opened this state folder
+            self._whats_new = False
             self.timer = QTimer(self)
             self.timer.setInterval(250)
             self.timer.timeout.connect(self.poll)
@@ -318,12 +406,17 @@ def main(argv=None):
         def token(self): return self.service.token if self.service else ""
         @Property(str, notify=changed)
         def status(self): return self._status
+        # why the uninstaller did not start, said by the window (not the engine's status line)
+        @Property(str, notify=changed)
+        def uninstallProblem(self): return self._uninstall_problem
         @Property(bool, notify=changed)
         def ready(self): return self._ready
         @Property(bool, notify=changed)
         def busy(self): return self._busy
         @Property(bool, notify=changed)
         def engineStarted(self): return self._engine_started
+        @Property(bool, notify=changed)
+        def crashed(self): return self._crashed
         @Property(bool, constant=True)
         def reduceMotion(self): return reduce_motion
         @Property(bool, constant=True)
@@ -346,6 +439,29 @@ def main(argv=None):
             return display_version(VERSION)
         @Property(bool, notify=changed)
         def uninstallAvailable(self): return bool(self.uninstaller)
+        @Property(bool, notify=changed)
+        def whatsNewDue(self): return self._whats_new
+
+        def ask_whats_new(self):
+            from host import whats_new
+            try:
+                self._whats_new = whats_new.due(state, VERSION)
+            except Exception as exc:          # What's new is a courtesy: the window opens without it, and says why in the log
+                self._whats_new = False
+                with log_path.open("a", encoding="utf-8") as log:
+                    log.write(f"What's new could not be checked: {exc}" + "\n")
+            self.changed.emit()
+
+        @Slot()
+        def whatsNewSeen(self):
+            from host import whats_new
+            try:
+                whats_new.seen(state, VERSION)
+            except OSError as exc:
+                with log_path.open("a", encoding="utf-8") as log:
+                    log.write(f"What's new could not be marked as seen: {exc}" + "\n")
+            self._whats_new = False
+            self.changed.emit()
 
         @Slot(str)
         def openPage(self, which):
@@ -362,7 +478,7 @@ def main(argv=None):
             """Start this copy's registered uninstaller (it asks the person itself); the window then closes."""
             target = installed_uninstaller()
             if not target or demo:
-                self._status = "Uninstall works in an installed copy. Use Installed apps in Windows Settings."
+                self._uninstall_problem = UNINSTALL_DEMO
                 self.changed.emit()
                 return False
             try:
@@ -371,9 +487,10 @@ def main(argv=None):
                 subprocess.Popen([target, "/SILENT", "/ASKOPTIONS=1"], cwd=str(Path(target).parent), close_fds=True,
                                  creationflags=flags)
             except OSError:
-                self._status = "The uninstaller could not start. Use Installed apps in Windows Settings to remove the app."
+                self._uninstall_problem = UNINSTALL_FAILED
                 self.changed.emit()
                 return False
+            self._uninstall_problem = ""
             return True
 
         def remember_folders(self):
@@ -384,7 +501,7 @@ def main(argv=None):
 
         @Slot(str)
         def rememberOutput(self, value):
-            if value and self._ready and Path(value).is_dir():
+            if may_remember_output(value, self._ready, self._busy):
                 self.choices["output_dir"] = value
                 self.remember_folders()
                 self.changed.emit()
@@ -392,11 +509,13 @@ def main(argv=None):
         @Slot(object)
         def setup_finished(self, choices):
             self.choices = dict(choices)
-            self.start()
+            # a fixture plays the engine's answers, so a setup walk on one starts no engine (as at launch, below)
+            if fixture is None:
+                self.start()
 
         @Slot()
         def repair(self):
-            if demo or self.installation.busy or self._busy:
+            if (demo and not setup_walk) or self.installation.busy or self._busy:
                 return
             self.stop()
             self.installation.start()
@@ -406,6 +525,7 @@ def main(argv=None):
             if self._busy or self._ready or self.installation.busy:
                 return
             self._engine_started = True
+            self._crashed = False
             try:
                 configuration = service_configuration(self.choices, demo=demo)
                 write_json(state / "folders.json", self.choices)
@@ -430,10 +550,13 @@ def main(argv=None):
             if self.service.exited():
                 # Invalidate any in-flight health probe before Retry can replace
                 # this service; its late result must not strand the next startup.
+                # The app is still open; only its engine stopped. Marked before stop() says so, so the
+                # window can restart it; a restart started meanwhile keeps its own status.
+                self._crashed = True
                 self.stop()
-                # The app is still open; only its engine stopped (audit AUD-10).
-                self._status = "The image engine stopped unexpectedly. Choose Try again to start it."
-                self.changed.emit()
+                if not self._busy:
+                    self._status = "The image engine stopped unexpectedly. Choose Try again to start it."
+                    self.changed.emit()
                 return
             if self._ready or self.checking:
                 return
@@ -509,23 +632,48 @@ def main(argv=None):
             from PySide6.QtGui import QDesktopServices
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(state)))
 
-        @Slot()
+        @Slot(result=str)
         def saveDiagnosticBundle(self):
-            path, _ = QFileDialog.getSaveFileName(None, "Save diagnostic bundle", "artegra-diagnostics.zip", "ZIP archive (*.zip)")
-            if not path:
-                return
-            try:
-                from support_bundle import create_bundle
-                create_bundle(state, Path(path))
-                self._status = "Diagnostic bundle saved. Review it before sharing."
-            except Exception:
-                self._status = "The diagnostic bundle could not be saved. Choose a writable folder and try again."
-            self.changed.emit()
+            # Documents, with a dated name; the sentence goes back to the window, which says it where the person
+            # asked, so the engine's own failure reason in the status line stays
+            from PySide6.QtCore import QStandardPaths
+            start = bundle_target(QStandardPaths.writableLocation(QStandardPaths.DocumentsLocation))
+            path, _ = QFileDialog.getSaveFileName(None, "Save support details", start, "ZIP archive (*.zip)")
+            return save_bundle(state, path)
+
+        @Slot(result=str)
+        def takeOutputNotice(self):
+            return "" if demo else take_output_notice(state)
 
     bridge = Bridge()
     updater = UpdateBridge(args.update_fixture, openable=OPENABLE)
+    fixture = None
+    if args.state_fixture:
+        from host import state_fixture
+        try:
+            fixture = state_fixture.load(args.state_fixture)
+        except state_fixture.FixtureError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+    from host.workspace_qt import WorkspaceBridge
+    workspace = WorkspaceBridge(state, ROOT, demo=demo)
     engine = QQmlApplicationEngine()
     engine.rootContext().setContextProperty("hostBridge", bridge)
+    engine.rootContext().setContextProperty("stateFixture", fixture)
+    engine.rootContext().setContextProperty("workspaceBridge", workspace)
+    # the tray icon while a batch finishes in the background; never in a capture or a smoke run
+    from host.tray_qt import TrayBridge
+    tray = TrayBridge(ROOT / "installer" / "ArtegraEnhancer.ico", enabled=not args.smoke and fixture is None,
+                      stub=demo and not args.smoke and os.environ.get("CU_TRAY_STUB") == "1")
+    engine.rootContext().setContextProperty("trayBridge", tray)
+    engine.rootContext().setContextProperty("aeFontFamilies", font_families)
+    from host import keyboard
+    keyboard.install(app, engine.rootContext())   # Ae.keyboardMode: the focus ring shows for keyboard focus only
+    from host import platform_settings
+    motion = platform_settings.reduce_motion(allow_injection=demo)
+    if fixture is not None and isinstance(fixture.get("platform", {}).get("reduce_motion"), bool):
+        motion = fixture["platform"]["reduce_motion"]        # W9: injected for captures, never a Windows setting
+    engine.rootContext().setContextProperty("aeReduceMotion", motion)
     engine.rootContext().setContextProperty("updateBridge", updater)
     engine.rootContext().setContextProperty("installationBridge", bridge.installation)
     prefs_file = state / "preferences.ini"
@@ -536,12 +684,31 @@ def main(argv=None):
             with log_path.open("a", encoding="utf-8") as log:
                 log.write(f"Preferences were not moved from the registry: {exc}\n")
     engine.rootContext().setContextProperty("cuPrefsLocation", QUrl.fromLocalFile(str(prefs_file)).toString())
+    bridge.ask_whats_new()
     engine.load(QUrl.fromLocalFile(str(ROOT / "ui" / "qml" / "Main.qml")))
     if not engine.rootObjects():
         bridge.stop()
         print(f"The application window could not load. Details: {log_path}", file=sys.stderr)
         return 1
     window = engine.rootObjects()[0]
+    # The first window and its frame inside the screen's own work area: Main sizes the area inside the
+    # frame, so with the native title bar the commit band fell under the taskbar at 1280 x 800 and at 1080p at 125 % and
+    # 150 %. Only on Windows' own platform: captures and probes size their offscreen window themselves.
+    if QGuiApplication.platformName() == "windows" and not args.smoke and not args.capture and fixture is None:
+        from host import window_fit
+
+        def fit_first_window():
+            try:
+                m, g, a = window.frameMargins(), window.geometry(), window.screen().availableGeometry()
+                act = window_fit.place((g.x(), g.y(), g.width(), g.height()), (m.left(), m.top(), m.right(), m.bottom()),
+                                       (a.x(), a.y(), a.width(), a.height()))
+                if act[0] == "maximize":
+                    window.showMaximized()
+                elif act[0] == "move":
+                    window.setPosition(act[1], act[2])
+            except Exception:              # the window keeps Main's size
+                pass
+        QTimer.singleShot(0, fit_first_window)
     from host import run_record
     try:
         run_record.write(state, ROOT, os.environ.get("ENHANCER_LAUNCHER_PID"))
@@ -569,13 +736,26 @@ def main(argv=None):
     app.aboutToQuit.connect(bridge.stop)
     app.aboutToQuit.connect(bridge.installation.close)
     atexit.register(bridge.stop)
-    if demo or bridge.installation.complete:
+    # A fixture plays the engine's answers, so no engine is started for it (nothing can run on a graphics card).
+    if fixture is None and ((demo and not setup_walk) or bridge.installation.complete):
         QTimer.singleShot(0, bridge.start)
-    if args.smoke:
+    if args.capture:
+        from host import capture
+
+        def capture_now():
+            try:
+                code = capture.run(app, window, args.capture, warnings)
+            except Exception as exc:          # a capture that cannot finish says why and ends the run
+                print(f"Capture failed: {exc!r}", file=sys.stderr)
+                code = 1
+            app.exit(code)
+
+        QTimer.singleShot(0, capture_now)
+    elif args.smoke:
         deadline = time.monotonic() + 35
 
         def smoke_check():
-            if bridge.ready and window.property("tabConnected"):
+            if (bridge.ready or fixture is not None) and window.property("tabConnected"):
                 errors = list(warnings)
                 if errors:
                     print("QML warnings: " + " | ".join(errors), file=sys.stderr)

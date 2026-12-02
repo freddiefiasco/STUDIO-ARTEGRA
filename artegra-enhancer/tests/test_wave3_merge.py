@@ -1,6 +1,5 @@
 """5.0.2 build wave 3: what the merge of the five packages applied and relies on, checked in process (sizes only).
 
-- The finish package's bound raises (its adds.bound_raises, for the merge role): the banded exact finish's scratch folder
   peaked at 297.5 B per finish-plane pixel in every wave-3 run (engine/bxf/memory.SCRATCH_BPO 298, with the stage's own
   init, creative, structure and output planes, STAGE_PLANES_BPO 12), so the planner's disk figure (banded_plan.DISK_O) and
   the service's disk check (engine/planes.live_bytes and disk_need) count 310 B per finish-plane pixel, over the stage's
@@ -9,7 +8,6 @@
   the finish still touches, 130 B per finish-plane pixel (STAGE_PLANES_BPO 12 + banded_runner.FINISH_LIVE_BPO 118, the
   Workspace's peak live count, 116.0 measured in every wave-3 row), not the folder's 310: the other 180 B are freed scratch
   files a view still maps, file-backed (np.memmap), never read or written again, so they cost disk only.
-- plan-chk-5 (the plan package's later item for the merge role): the planner's tier-3 finish phase bounds every tier-3
   measurement at a 32,000 px wide stage (tests/fixtures/bxf_finish_memory.json) with the finish module's margin.
 - contracts.g1u end to end, both sides: the service's G1u assigns the planner's table from the engine runtime's environment;
   a planned stage's bxf_whole_passes are memory.whole_passes_for on that committed table; the engine it starts carries the

@@ -306,6 +306,8 @@ def drive_host(out: Path, texts_dir: Path | None, work: Path):
     study(inputs / "terrace-study.png", 1400, 1000, dusk=False, bays=4, floors=3, seed=23)
     fixture = work / "releases.json"
     fixture.write_text(json.dumps([
+        {"tag_name": "artegra-enhancer-v6.0.0-beta.1", "draft": False, "prerelease": False,
+         "html_url": "https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/tag/artegra-enhancer-v6.0.0-beta.1"},
         {"tag_name": "artegra-enhancer-v5.0.2-beta.2", "draft": False, "prerelease": False,
          "html_url": "https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/tag/artegra-enhancer-v5.0.2-beta.2"},
         {"tag_name": "artegra-enhancer-v5.0.2-beta.1", "draft": False, "prerelease": False,
@@ -554,7 +556,8 @@ def drive_setup(out: Path, texts_dir: Path | None, work: Path):
         QFontDatabase.addApplicationFontFromData((FONTS / name).read_bytes())
     manifest = json.loads((ROOT / "models.manifest.json").read_text(encoding="utf-8"))
     models = manifest["models"] if isinstance(manifest.get("models"), dict) else {m["id"]: m for m in manifest["models"]}
-    required = [key for key, m in models.items() if m.get("required_for_standard") or m.get("required_for_fast")]
+    required = [key for key, m in models.items()
+                if m.get("required_for_standard") or m.get("required_for_fast") or m.get("required_for_turbo")]
     gib = 1024 ** 3
     total = sum(models[key]["size_bytes"] for key in required)
     first = models[required[0]]

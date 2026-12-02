@@ -6,8 +6,10 @@
                      only setup's own entries are removed, by exact name (ENGINE_TREES, ENGINE_FILES, ENGINE_RECORDS),
                      and in its ComfyUI folder only the files that are, byte for byte, the pinned source listed in
                      runtime/source-manifest.json. Anything else in the engine folder is kept and logged.
-  --remove-settings  the app's own settings, logs and records: only the entries the app itself creates in its state
-                     folders, by exact name (OWNED_DIRS, OWNED_FILES), the Qt caches and the Qt settings key.
+  --remove-settings  the app's own settings, logs and records, and its copies of the images a person added (media:
+                     the full image, its EXIF, previews and viewer copies of results; work: unfinished passes):
+                     only the entries the app itself creates in its state folders, by exact name (OWNED_DIRS,
+                     OWNED_FILES), the Qt caches and the Qt settings key.
                      Anything else in a state folder is kept and logged, whatever it is.
   --measure          print the size the files option would free, in bytes, and remove nothing
 
@@ -38,7 +40,7 @@ OWNED_FILES = frozenset({
     "settings.json", "settings-meta.json", "settings-extra.json", "config.json", "folders.json", "service.json",
     "service.lock", "notifications.jsonl", "preferences.ini", "preferences.ini.lock", "installation-location.json",
     "installation-consent.json", "installation.json", "installation.lock", "model-licence-acceptance.json",
-    "host.log", "host-service.log", "installation.log", "installation-graphics.log",
+    "host.log", "host-service.log", "installation.log", "installation-graphics.log", "output-moved.json",
 })
 SESSION_TOKEN_RE = re.compile(r"^session-[0-9a-f]{16}\.token$")
 # A left-over atomic-write temp file of an owned file: <name>.tmp, <name>.<pid>.<hex>.tmp or <name>.<uuid>.tmp.

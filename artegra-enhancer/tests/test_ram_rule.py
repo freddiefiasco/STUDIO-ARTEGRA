@@ -1,5 +1,5 @@
-"""Max's rule for 5.0.2 (27 Nov 2026): "a machine that has more ram than one tested should always be able to output at or
-higher than the maximum output size of a tested machine with lower ram."
+"""The RAM rule for 5.0.2 (27 Nov 2026): a computer with more memory than a tested one makes at least the largest output
+of every tested computer with less memory.
 
 In the planner: a machine class's Large-image limit is the largest proven figure of that class and of every class with less
 memory (banded_plan.class_limit_mp), and a plan may use the constants of a class with less memory whose own proof reached
@@ -17,7 +17,7 @@ from engine.bxf import g1, g1_table
 from service.media import ram_refusal
 from service.settings import default_ram_cap_gb
 
-# the admission sweep's sizes (research/v5-engine-20261119/lead-smallcard/sweep/sweep_admission.py full_sizes)
+# the admission sweep's sizes
 LISTED = [(800, 600), (1280, 1600), (1600, 1200), (1920, 1080), (2048, 2048), (2560, 1440), (2800, 3500), (3000, 2000),
           (3500, 2188), (3840, 2160), (4000, 3000), (5000, 3333), (6000, 4000), (8000, 5000)]
 CAL_W = (512, 777, 1000, 1280, 1520, 1600, 2048, 2188, 2350, 2800, 3000, 3500, 3840, 4096, 5000, 6000)
@@ -28,13 +28,13 @@ FACTORS = (2, 4, 6, 8)
 # (settings.default_ram_cap_gb), and the caps either side of each machine-class boundary (40, 52 and 100)
 CAPS = sorted({default_ram_cap_gb(t) for t in (15.7, 31.7, 47.7, 61.5, 95.6, 127.3, 255.3)} |
               {39.9, 40.0, 51.9, 52.0, 99.9, 100.0})
-ROWS = {      # (input width, height, factor) of every Large-image row that passed, by the class it ran in (PROOF.md)
+ROWS = {      # (input width, height, factor) of every Large-image row that passed, by the class it ran in
     'pc64': [(3500, 2188, 4), (2800, 3500, 4), (2976, 1860, 6), (2304, 1440, 8), (1632, 2040, 8), (1824, 1824, 8)],
     'pc48': [(3500, 2188, 4), (2800, 3500, 4)],
     'ws128': [(3500, 2188, 4), (1280, 1600, 8)],
 }
 CLASS_CAP = {'pc48': 45.2, 'pc64': 59.0, 'ws128': 122.2}
-TABLES = ('none', 'ws', 'node', 'probe')
+TABLES = ('none', '128gb', 'node', 'probe')
 
 
 def held_table(which):
@@ -42,7 +42,7 @@ def held_table(which):
         return None
     if which == 'probe':
         return B.PROBE_TABLE
-    t = g1_table.TABLES[{'ws': 1, 'node': 2}[which]]
+    t = g1_table.TABLES[{'128gb': 1, 'node': 2}[which]]
     return g1.Table(t, env=dict(t['environment']))
 
 
@@ -103,7 +103,7 @@ class TheLimits(unittest.TestCase):
 
 class EverySmallerClassRowIsAdmittedAbove(unittest.TestCase):
     def test_each_passed_row_is_admitted_in_every_class_with_more_memory(self):
-        for which in ('ws', 'node'):
+        for which in ('128gb', 'node'):
             with Held(which):
                 for lo, rows in ROWS.items():
                     for hi, mh in B.MACHINE_CLASSES.items():
@@ -114,8 +114,7 @@ class EverySmallerClassRowIsAdmittedAbove(unittest.TestCase):
                             self.assertTrue(ok, (which, lo, hi, w, h, f, p.reason or p.peak_ram_gb))
 
     def test_the_workstation_makes_the_64_gb_pc_s_4x_of_2800_x_3500(self):
-        """Refused at 2a0c7ed6 (131 MP was the workstation's limit); a 64 GB PC makes it (R2b)."""
-        with Held('ws'):
+        with Held('128gb'):
             p, ok = admitted(2800, 3500, 4, 122.2)
             self.assertTrue(ok, p.reason)
             self.assertEqual(p.engine, 'banded')
@@ -124,7 +123,7 @@ class EverySmallerClassRowIsAdmittedAbove(unittest.TestCase):
             self.assertEqual((p.banded['bxf_band_gb'], p.banded['bxf_processes']), (3.0, 2))
 
     def test_the_workstation_keeps_its_own_constants_where_its_proof_reached(self):
-        with Held('ws'):
+        with Held('128gb'):
             p = B.plan_banded(4096, 512, 8, 122.2)                            # 134 MP? no: 32768 px wide, refused
             q = B.plan_banded(2048, 1000, 8, 122.2)                           # 16,384 x 8,000 px, 131.07 MP
             self.assertFalse(p.ok)
@@ -132,7 +131,7 @@ class EverySmallerClassRowIsAdmittedAbove(unittest.TestCase):
             self.assertEqual(q.banded['machine_class'], 'ws128')
 
     def test_above_every_proof_is_still_refused(self):
-        with Held('ws'):
+        with Held('128gb'):
             p = B.plan_banded(1633, 2040, 8, 122.2)
             self.assertFalse(p.ok)
             self.assertIn('has not yet been measured', p.reason)

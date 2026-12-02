@@ -8,7 +8,6 @@ it checks, through the engine as the worker loads it (cu_banded_engine, by path)
   - exact streamed selection (engine/bxf/selection.py): order statistics at ranks below and above 2^31 (up to n - 1, about 3.1e9)
     equal the closed form; every counter and rank is int64; the percentiles the finish takes (98.5, 35, 75, 90, 99.9, 50, 0, 100) and the median
     equal numpy's own np.percentile / np.median on the whole mapped array (bits and type: numpy computes its own index, gamma
-    and interpolation, independently of the code under test; bxf-chk-5), and numpy's virtual index equals the closed form of
     its linear method, q / 100 x (n - 1);
   - the float32-bit-pattern histograms sum to the count (int64);
   - the strided 4 M sample (the classic _quantile's flat[:: n // 4M + 1]) gathers the same global flat indices (int64);
@@ -102,7 +101,6 @@ def main(argv=None):
                                          'pass': cnt == n and not bad and nans == 0}
 
     # percentiles and the median against numpy itself: np.percentile / np.median of the whole mapped array (each partitions a
-    # private copy, about 12.4 GB), so the index, gamma and lerp are numpy's own, not the code under test's (bxf-chk-5)
     pct = {}
     qs = (98.5, 35, 75, 90, 99.9, 50, 0, 100)
     got_p = S.percentiles(ch, qs, n=n)

@@ -1,5 +1,5 @@
-"""The service's half of the start-up probe of the banded exact finish (gate G1u; engine design 2.4 and 2.10; BUILD-WAVE-3
-contracts.g1u).
+"""The service's half of the start-up probe of the banded exact finish (gate G1u; engine design 2.4
+and 2.10).
 
 The banded exact finish (BXF) bands an op only where gate G1 measured it band-invariant on the same libraries and CPU class
 (engine/bxf/g1.py). Which table applies is a fact about the ENGINE's runtime (its torch, numpy and scipy, the CPU capability
@@ -15,7 +15,7 @@ torch and numpy dispatch on, and the processor), not about the service's own Pyt
    meaning) and BXF_TABLE_SOURCE ('committed', 'local', 'committed+local' or None) at start and after every change, before
    any Large-image plan is made; the runner re-plans its queued Large-image images after a change;
 3. runs engine/bxf/selfprobe.py ONLY when no committed table applies to that environment (an exact match was measured by G1
-   on that CPU class: this workstation and the render nodes match engine/bxf/g1_table.TABLES[1] and TABLES[2]), for the
+   on that CPU class: the 128 GB PC and the test PCs match engine/bxf/g1_table.TABLES[1] and TABLES[2]), for the
    finish widths and the band budget of the images waiting, by path with the runtime interpreter, at below-normal priority,
    inside the engines' shared Job (its commit counts against the memory cap), never beside a running image (the runner's
    rule), killed at its deadline; its table is written to a part file and renamed only on exit 0, so a partial table is
@@ -52,10 +52,10 @@ ENV_TIMEOUT_S = 180.0                       # the runtime's cold torch import ca
 ENV_MARK = 'CU_G1_ENV '
 BELOW_NORMAL_PRIORITY_CLASS = 0x4000
 
-# The probe's time, an upper bound (fin-g1u-rt, wp/2-finish-dev-runs.json: 1,209 s for --width 14000 with 8,192 px, every
-# registered height, on this workstation's CPU): seconds per px of probed width (8,192 px and each stage width) per band
+# The probe's time, an upper bound (fin-g1u-rt: 1,209 s for --width 14000 with 8,192 px, every
+# registered height, on the test PC's CPU): seconds per px of probed width (8,192 px and each stage width) per band
 # budget, times PROBE_SLOW for a slower processor, plus a fixed start-up; the service kills the probe at that deadline, so
-# it is the honest upper bound the waiting image shows. Refit from the finish package's g1u_timings (BUILD-WAVE-3 finish item 4).
+# it is the honest upper bound the waiting image shows. Refit from the finish package's g1u_timings.
 PROBE_S_PER_PX = 1209.0 / (8192 + 14000)
 PROBE_SLOW = 3.0
 PROBE_START_S = 120.0
@@ -192,7 +192,7 @@ class G1u:
         self.requested = {}              # band_gb -> widths a refused image asked to have probed
         self._retried = False            # retry_read ran this session
         self.loaded = None               # 5.0.2 wave 4 (S6): (path, size, mtime_ns, sha256) of the local table last loaded
-        self._coverage = (None, (set(), set()))      # eng:check CHK-4: (loaded, its widths and band budgets)
+        self._coverage = (None, (set(), set()))      # eng:check: (loaded, its widths and band budgets)
         self.proc = None                 # the running probe (WindowsJobProcess or Popen)
         self.probing = None              # {'widths', 'band_gb', 'deadline_s', 'started', 'cap_gib'} while a probe runs
         self._stop = threading.Event()
@@ -223,7 +223,6 @@ class G1u:
                           'finish for now', data={'error': str(e)})
         finally:
             self.ready.set()
-        # after `ready`, changed or not (check S2): the plans queued in an earlier session are checked against the table
         # that applies now (the runner's re-plan; it waits for the restart's recovery)
         if self.on_change is not None:
             try:
@@ -324,7 +323,6 @@ class G1u:
         runs under its own lock, never under `lock`, which the runner's dispatcher and admission take (pending_request,
         probe_commit_gb): the scheduler never waits for a read.
 
-        5.0.2 wave 4 (check S6): the change is judged against the last load this made (`loaded`: the local table's path,
         size, mtime_ns and sha256 then), never against a fresh stat of the file now, so a local table rewritten at the same
         path (a second check) is a change, and on_change plans the queued images again."""
         if not self.enabled:
@@ -352,7 +350,7 @@ class G1u:
 
     def _load_stable(self, env):
         """(table, source, local, loaded, coverage) of one load whose local table file read the same before and after it
-        (eng:check CHK-4, W4S-C4). The file's identity (file_identity) is taken before and after the load, and the load is
+        (eng:check). The file's identity (file_identity) is taken before and after the load, and the load is
         made again when they differ, so `loaded` is the identity of the table that was loaded, never of a file rewritten
         between the two reads, and `coverage` (widths, band budgets) comes from that table's own data, never from a later
         read of the file. A file that does not read the same before and after any of LOAD_TRIES loads is not counted (fail
@@ -379,7 +377,7 @@ class G1u:
     # --- the probe -----------------------------------------------------------------------------------------------------
     def local_coverage(self):
         """(widths, band budgets) the local table the planner counts was probed at (sets; empty without one): read from the
-        data of the table refresh loaded, keyed on `loaded` (eng:check CHK-4, W4S-C4), never from a fresh stat or read of
+        data of the table refresh loaded, keyed on `loaded` (eng:check), never from a fresh stat or read of
         the file now, so a rewrite of the file (even at the same size and time) is seen only through the refresh that
         loads it."""
         with self.lock:
@@ -608,7 +606,6 @@ PROBE_NOT_APPLIED = 'its result does not match this computer'
 PROBE_FAILED_LOG = ("The processor check for the Large-image engine did not complete ({reason}). Large-image images on this "
                     'computer use the whole finish for now.')
 PROBE_PREFIX = 'Waiting for the processor check'      # every queue row below starts with it (the runner resets them)
-# {m}: the check's remaining upper bound (its deadline less the time it has run), in whole minutes (check S3)
 PROBE_WAITING = ('Waiting for the processor check: the Large-image engine first measures this computer\'s processor. '
                  'It ends within about {m} minutes.')
 PROBE_HELD = ('Waiting for the processor check: the Large-image engine is measuring this computer\'s processor, and no '
@@ -618,12 +615,19 @@ PROBE_WAITING_OTHERS = ('Waiting for the processor check: the Large-image engine
 PROBE_READING = 'Waiting for the Large-image engine to read its runtime.'
 PROBE_REQUESTED = (' The app measures this computer\'s processor for the Large-image engine when it is free (up to about {m} '
                    'minutes); then queue the image again.')
-# 5.0.2 wave 4 (check S7): a protected-area preview asked for while the check runs ({m}: its remaining upper bound, whole
 # minutes); the check's --cap-gib is sized with nothing beside it
 PREVIEW_DURING_CHECK = ('The protected-area preview cannot run while the app measures this computer\'s processor for the '
                         'Large-image engine. Try again in about {m} minutes.')
 READING_REFUSED = (' The Large-image engine is still reading this computer\'s runtime (up to about {m} minutes after the app '
                    'starts); then queue the image again.')
+# v6b:integrate-fix: the same two facts on a plan card (/api/inputs scales[s].reason), for a size only the check could
+# lift. The window asks for the check for a size the person chooses, so the image is never queued to reach it; once the
+# check lands the card is planned again and the size can be chosen, or says why not.
+PROBE_POSSIBLE = (' The app measures this computer\'s processor for the Large-image engine when it is free (up to about {m} '
+                  'minutes), and this size may fit after that.')
+READING_POSSIBLE = (' The Large-image engine is still reading this computer\'s runtime (up to about {m} minutes after the app '
+                    'starts), and this size may fit after that.')
+SCALE_NOTES = {'probe_needed': PROBE_POSSIBLE, 'probe_reading': READING_POSSIBLE}
 
 
 LOAD_TRIES = 3          # G1u._load_stable: loads of a local table that reads differently before and after, then fail closed
@@ -632,7 +636,7 @@ TABLE_UNSTABLE = ('The Large-image finish table changed each time it was read; i
 
 def say(template, m):
     """template.format(m=m) for the sentences above that give a count of minutes, with '1 minutes' read as '1 minute'
-    (5.0.2 release copy review, W4S-C6: 'Try again in about 1 minutes.')."""
+    (5.0.2 release copy review, 'Try again in about 1 minutes.')."""
     return template.format(m=m).replace(' 1 minutes', ' 1 minute')
 
 

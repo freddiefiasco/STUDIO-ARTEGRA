@@ -5,7 +5,7 @@ compiler tools and terminal commands are not part of installation.
 
 Use Windows x64, Python 3.13, the exact dependencies in `uv.lock`, the Windows
 .NET Framework C# compiler, and Inno Setup 7.1 or newer (alpha 4 and the Beta used Inno
-Setup 7.1.1; the uninstall options form uses Inno Setup 7's `CreateCustomForm`). `host/config.py` VERSION (`5.0.2-beta.2`) and `pyproject.toml` (`5.0.2b2`)
+Setup 7.1.1; the uninstall options form uses Inno Setup 7's `CreateCustomForm`). `host/config.py` VERSION (`6.0.0-beta.1`) and `pyproject.toml` (`6.0.0b1`)
 must name the same release; the build checks this and passes the display version
 to the installer and the PEP 440 version to the file names. Run the tests and public-content checks before building:
 
@@ -94,7 +94,7 @@ and the ZIP, so rebuild the release after regenerating the images.
 
 ## Uninstaller
 
-The installer registers Inno Setup's uninstaller under the same AppId. Windows (or **Settings → Uninstall**, which
+The installer registers Inno Setup's uninstaller under the same AppId. Windows (or **Preferences → Maintenance → Uninstall…**, which
 starts it with `/SILENT /ASKOPTIONS=1` after its own confirmation) asks once, then shows the two clean-up choices,
 then runs `ArtegraEnhancer.exe --quit-running` and, before the app's files are removed,
 `ArtegraEnhancer.exe --uninstall-cleanup` with the chosen options. Silent switches: `/VERYSILENT` or `/SILENT`

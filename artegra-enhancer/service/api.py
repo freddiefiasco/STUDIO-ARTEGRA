@@ -12,10 +12,10 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from engine import controls, planner
-from service import VERSION, engine_options, naming, plane_views
+from service import VERSION, engine_options, naming, plane_views, ui_facts
 from service.errors import ApiError
 from service.logs import new_ref
-from service.media import ram_refusal
+from service.media import make_plan, ram_refusal
 from service.settings import SettingsError
 from service.store import JOB_ID_RE, NotFound
 
@@ -224,7 +224,7 @@ class _Handler(BaseHTTPRequestHandler):
         self._json(200, self.app.runner.health())
 
     def r_controls(self, q):
-        self._json(200, naming.controls_doc(controls.describe()))
+        self._json(200, ui_facts.controls_answer(naming.controls_doc(controls.describe()), self.app.runner))
 
     def _settings_out(self, s, writable=None, problem=None):
         if writable is None:
@@ -274,6 +274,18 @@ class _Handler(BaseHTTPRequestHandler):
         else:
             self._json(200, self._settings_out(s))
 
+    def r_pause(self, q):
+        """POST /api/pause (v6, E5): images on a card stop after their current pass; nothing new starts."""
+        self._json(200, self.app.runner.pause())
+
+    def r_resume(self, q):
+        """POST /api/resume (v6, E5): the paused images carry on from their next pass."""
+        self._json(200, self.app.runner.resume())
+
+    def r_estimate(self, q):
+        """POST /api/estimate (v6, E7): per-mode times for the checked images before a run (runner.estimate)."""
+        self._json(200, self.app.runner.estimate(self._body()))
+
     def r_plan(self, q):
         b = self._body()
         if not isinstance(b, dict):
@@ -288,8 +300,9 @@ class _Handler(BaseHTTPRequestHandler):
         if unknown:
             raise ApiError(400, 'bad_request', 'Unsupported fields: ' + ', '.join(sorted(unknown)))
         mode = b.get('mode', 'standard')
-        if mode not in controls.MODES:
-            raise ApiError(400, 'bad_settings', naming.CHOOSE_MODE)
+        self.app.runner._refuse_turbo({'mode': mode})
+        if mode not in controls.MODES and mode != 'turbo':       # Turbo: refused above while it is off
+            raise ApiError(400, 'bad_settings', naming.choose_mode())
         
         self.app.runner._check_mode({'mode': mode, 'scale': scale})
         cap = float(self.app.runner.settings.get()['ram_cap_gb'])
@@ -297,8 +310,12 @@ class _Handler(BaseHTTPRequestHandler):
         if settle is not None:                      # 5.0.2 wave 3: only a plan the table can change waits for it (bounded)
             from service.runner import PLAN_TABLE_WAIT_S
             settle([(w, h)], scale, cap, None, PLAN_TABLE_WAIT_S)
-        plan = planner.plan(w, h, scale, ram_cap_gb=cap)
-        if ram_refusal(plan, cap) is None:          # an image refused for memory says so first, as at queue time
+        if engine_options.bes_every_plan_on() or mode == 'turbo':     # v6 REPLACE, and Turbo's own plan: as a job makes it
+            plan = self.app.runner._planned({'width': w, 'height': h}, scale, cap, None, mode=mode)
+        else:
+            plan = make_plan(w, h, scale, cap)
+        # an image refused for memory says so first, as at queue time; Turbo's own limits come first, in its words
+        if ram_refusal(plan, cap) is None or mode == 'turbo':
             self.app.runner._check_mode({'mode': mode, 'scale': scale}, plan)
         out = self.app.runner.plan_check(plan)
         # 5.0.2: which engine will run it (engine design 2.10, D3); a refusal (memory, or the Large-image engine's
@@ -340,6 +357,12 @@ class _Handler(BaseHTTPRequestHandler):
         self._json(200, {'items': items, 'rejected': rejected})
 
     def r_inputs_delete(self, q, mid):
+        # an image a job still holds stays (v6b:integrate-fix); the window offers Remove only where this allows it
+        held = self.app.runner.media_in_use(mid)
+        if held == 'paused':
+            raise ApiError(409, 'image_in_batch', 'A paused image stays until you resume or stop the batch.')
+        if held:
+            raise ApiError(409, 'image_in_batch', 'This image is in the batch. Take it out of the batch or let it finish first.')
         try:
             self.app.media.delete(mid)
         except KeyError:
@@ -703,6 +726,9 @@ class _Handler(BaseHTTPRequestHandler):
     def r_engine_retry(self, q):
         self._json(200, self.app.runner.retry_engine())
 
+    def r_engine_processor_check(self, q):
+        self._json(200, self.app.runner.request_processor_check(self._body()))
+
     def r_shutdown(self, q):
         self.app.log.info('shutdown_requested', 'Shutdown requested over HTTP')
         self._json(200, {'stopping': True})
@@ -717,6 +743,13 @@ class _Handler(BaseHTTPRequestHandler):
         if b['choice'] == 'stop':
             threading.Thread(target=self.app.stop, name='stop-and-close', daemon=False).start()
 
+    def r_lifecycle_reopen(self, q):
+        """POST /api/lifecycle/reopen: the window is back after Finish in the background."""
+        b = self._body()
+        if b not in (None, {}):
+            raise ApiError(400, 'bad_request', 'Send an empty body: {}.')
+        self._json(200, self.app.lifecycle.reopened())
+
 
 _ID = r'([A-Za-z0-9]+)'
 ROUTES = [
@@ -725,6 +758,9 @@ ROUTES = [
     ('GET', re.compile(r'/api/settings'), _Handler.r_settings_get),
     ('POST', re.compile(r'/api/settings'), _Handler.r_settings_post),
     ('POST', re.compile(r'/api/plan'), _Handler.r_plan),
+    ('POST', re.compile(r'/api/estimate'), _Handler.r_estimate),
+    ('POST', re.compile(r'/api/pause'), _Handler.r_pause),
+    ('POST', re.compile(r'/api/resume'), _Handler.r_resume),
     ('GET', re.compile(r'/api/inputs'), _Handler.r_inputs_get),
     ('POST', re.compile(r'/api/inputs'), _Handler.r_inputs_post),
     ('DELETE', re.compile(r'/api/inputs/(m[0-9a-f]{12})'), _Handler.r_inputs_delete),
@@ -739,10 +775,12 @@ ROUTES = [
     ('POST', re.compile(r'/api/jobs/' + _ID + r'/cancel'), _Handler.r_job_cancel),
     ('POST', re.compile(r'/api/jobs/' + _ID + r'/items/' + _ID + r'/cancel'), _Handler.r_item_cancel),
     ('POST', re.compile(r'/api/engine/retry'), _Handler.r_engine_retry),
+    ('POST', re.compile(r'/api/engine/processor-check'), _Handler.r_engine_processor_check),
     ('POST', re.compile(r'/api/open'), _Handler.r_open),
     ('GET', re.compile(r'/api/logs'), _Handler.r_logs),
     ('POST', re.compile(r'/api/shutdown'), _Handler.r_shutdown),
     ('POST', re.compile(r'/api/lifecycle/close'), _Handler.r_lifecycle_close),
+    ('POST', re.compile(r'/api/lifecycle/reopen'), _Handler.r_lifecycle_reopen),
     ('GET', re.compile(r'/api/live'), _Handler.r_live),
     ('GET', re.compile(r'/api/jobs/' + _ID + r'/items/' + _ID + r'/live'), _Handler.r_item_live),
     ('GET', re.compile(r'/api/jobs/' + _ID + r'/items/' + _ID + r'/live\.jpg'), _Handler.r_item_live_jpg),

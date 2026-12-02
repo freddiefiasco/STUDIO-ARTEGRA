@@ -1,4 +1,4 @@
-"""5.0.2 build wave 3, the fresh engine before a pass (BUILD-WAVE-3 contracts.restart): banded_runner.run_stage restarts the
+"""5.0.2 build wave 3, the fresh engine before a pass: banded_runner.run_stage restarts the
 engine with restart_worker's commit-fall check before a stage whose plan sets fresh_worker, once before prompt A (and the
 split's own restart before prompt B), never for a fresh engine or a stage that resumes from its checkpoint, and records it
 (event banded_stage_restart; the stage's timings entry gains restart_before with the l3r_record fields). And the restart of
@@ -75,9 +75,9 @@ class OneShotStages(G.GlobalsRestored, J.Base):
 
 
 class SplitStages(G.GlobalsRestored, J.Base):
-    """8x of 4000 x H on the workstation class, H the smallest strip whose every pass is split (prompt A, a fresh engine,
+    """
     prompt B), from the planner at run time (contracts.split_premise)."""
-    ram_gb = J.RAM_WS
+    ram_gb = J.RAM_128GB
 
     def height(self, svc):
         h = split_strip_height(float(svc.settings.get()['ram_cap_gb']), service=False)

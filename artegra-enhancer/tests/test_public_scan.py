@@ -10,16 +10,13 @@ from tools.public_scan import check_blob, scan
 ROOT = Path(__file__).resolve().parents[1]
 LISTED = public_scan.load_private_terms()  # the maintainer's own list; empty in CI
 BS = bytes([92])  # one backslash, so this file holds no network path itself
-# Placeholders stand in for the maintainer's untracked .local/private-terms.txt.
 PRIVATE, PUBLISHER = "private-term-example", "publisher.example"
-# A made-up server name and folder name stand in for the studio's own.
 SERVER, FOLDER = "fileserver-example", "ProjectFolderExample"
-# A made-up two-word name stands in for another product's name.
 FIRST, SECOND = b"quartz", b"lantern"
 
 
 def test_rejects_network_paths_in_every_written_form():
-    """QA1-01: a network path (server and share) fails in plain text, raw strings and escaped string literals."""
+    """a network path (server and share) fails in plain text, raw strings and escaped string literals."""
     share = b"server" + BS + b"projects" + BS + b"app"
     for text in (BS * 2 + share, b"PACKET = Path(r'" + BS * 2 + share + b"')",
                  b"p = '" + BS * 4 + b"server" + BS * 2 + b"projects'", b"see " + BS * 2 + b"nas01" + BS + b"c$",

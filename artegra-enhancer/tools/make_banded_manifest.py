@@ -17,7 +17,7 @@ def manifest():
         if p.is_file() and '__pycache__' not in p.parts:
             b = p.read_bytes()
             files[p.relative_to(d).as_posix()] = {'sha256': hashlib.sha256(b).hexdigest(), 'bytes': len(b)}
-    return {'source': 'Artegra Enhancer 5.0.2 development branch engine/5.0.2: the Large-image engine nodes',
+    return {'source': 'Artegra Enhancer 5.0.2: the Large-image engine nodes',
             'files': files, 'tree_sha256': tree_sha256(files)}
 
 

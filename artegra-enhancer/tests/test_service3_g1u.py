@@ -1,4 +1,4 @@
-"""5.0.2 build wave 3, the service's half of the start-up probe (G1u; BUILD-WAVE-3 contracts.g1u; service/bxf_probe.py):
+"""5.0.2 build wave 3, the service's half of the start-up probe (G1u; contracts.g1u; service/bxf_probe.py):
 the engine runtime's environment read and cached, the table the planner counts assigned before any Large-image plan, the
 re-plan of queued images when the table changes (same pixels, the sub-stage checkpoint and the work folder kept), and the
 engine's CU_BXF_LOCAL_TABLE.
@@ -204,7 +204,7 @@ class TheTable(GlobalsRestored):
             self.assertTrue(g.committed_applies())
             self.assertFalse(g.probe_needed([16000, 32000], 6.0))
             self.assertEqual(bxf_probe.local_table_env(), '')
-        for i in (1, 2):                                       # the workstation's and the render nodes' runtime tables
+        for i in (1, 2):
             with tempfile.TemporaryDirectory() as td:
                 self.assertEqual(self.g1u(td, committed_env(i)).source, 'committed')
 
@@ -267,7 +267,7 @@ class TheTable(GlobalsRestored):
 
 class ServiceBase(GlobalsRestored, J.Base):
     """The in-process service with the G1u stand-ins and the contract's planner precedence."""
-    ram_gb = J.RAM_WS
+    ram_gb = J.RAM_128GB
 
     def setUp(self):
         super().setUp()

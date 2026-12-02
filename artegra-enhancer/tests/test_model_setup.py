@@ -18,9 +18,10 @@ PAYLOAD = b"publisher-model-data\x00" * 150000
 def test_shipped_catalogue_loads_standard_fast_and_offline_terms(tmp_path):
     root = Path(__file__).resolve().parents[1]
     store = ModelSetup(root / "models.manifest.json", tmp_path / "acceptance.json")
-    assert len(store.models) == 7
+    assert len(store.models) == 8
     assert sum(bool(m.get("required_for_standard")) for m in store.models.values()) == 5
     assert sum(bool(m.get("required_for_fast")) for m in store.models.values()) == 1
+    assert sum(bool(m.get("required_for_turbo")) for m in store.models.values()) == 1     # Turbo's file (v6)
     for identity, model in store.models.items():
         assert not store.accepted(identity)
         saved_terms = root / model["license_file"]

@@ -7,7 +7,6 @@ order statistics, also np.float32. This module finds those order statistics with
 high 16 bits of each value's monotonic float32 key, then a histogram of the low 16 bits inside the bin that holds each rank (two
 streamed passes, int64 counters, exact for any count), and then calls numpy's OWN index, gamma and lerp helpers (or np.mean)
 on them, so the operand types and the arithmetic are numpy's. A numpy without those helpers raises Unavailable, never an
-imitation; the finish node asks unavailable() before it writes any plane (bxf-chk-6), so its ladder takes the whole tier
 where the plan counted it, or refuses in plain words."""
 import numpy as np
 

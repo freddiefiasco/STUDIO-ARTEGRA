@@ -32,7 +32,7 @@ Rectangle {
     readonly property bool traysAway: focusMode && traySlide >= 0.999
     readonly property bool panelsHidden: traysAway
     // Beta layer: the standalone window has no key for the panels (its header has Hide panels, and Tab moves focus), so
-    // the Shortcuts sheet lists none (audit AUD-28).
+    // the Shortcuts sheet lists none.
     readonly property string panelsKey: ""
     function togglePanels() { panelsToggleRequested() }
     function toggleFocusMode() { togglePanels() }
@@ -1920,7 +1920,7 @@ Rectangle {
         if (_batchActive) { unseenEnd = false; return }
         if (_cancelAsked && confirm.opened) { _cancelAsked = false; confirm.close() }
         // Beta layer: the close prompt asks about running images; once none run it would say "0 of 0 done", so it
-        // goes away as Keep open would (audit AUD-37). Closing the window now needs no question.
+        // goes away as Keep open would. Closing the window now needs no question.
         if (closePromptOpen) confirm.close()
         stopRequested = false
         if (!visible && batch.last !== null && batch.last !== undefined && batch.last.done > 0) unseenEnd = true
@@ -2969,7 +2969,7 @@ Rectangle {
         })
     }
 
-    // Beta layer (audit AUD-06): after an out-of-memory failure, trying the same request again would fail the same way.
+    // Beta layer: after an out-of-memory failure, trying the same request again would fail the same way.
     // The retry that can help is the same image with Save GPU memory, when the card that failed does not use it yet.
     // It is a setting for every later image, so it is asked first, and it is offered only when no other image is
     // working (the engine refuses the change then; the other retries stay until the batch ends).

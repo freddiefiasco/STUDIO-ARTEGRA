@@ -60,7 +60,8 @@ def main(argv=None):
         state.mkdir(parents=True, exist_ok=True)
         logging.basicConfig(filename=str(state / "installation.log"), level=logging.INFO, encoding="utf-8")
         install = Installation(root, state, progress=progress, cancel=cancel, data_directory=args.data_directory)
-        install.run(accept_terms=args.accept_terms)
+        # an update or reinstall never changes the person's output folder, even one whose drive is not connected now
+        install.run(accept_terms=args.accept_terms, keep_output=True)
         return 0
     except Exception as exc:
         logging.exception("Installation did not complete")

@@ -1,8 +1,10 @@
-"""5.0.2 build wave 3, the developer keep-planes setting (BUILD-WAVE-3 contracts.keep_planes): a job body field
+"""5.0.2 build wave 3, the developer keep-planes setting: a job body field
 dev_keep_planes: true, accepted only by a developer build (a release build refuses it at submit in plain words, as G0g);
 each Large-image stage's plane folder moves to <work>/<job>/<item>/kept/s<k>/ and its stage file to kept/stage<k>.u8, the
 kept paths are recorded in the item's timings and the log, the disk check counts them, and kept/ stays until the item is
-cleared (the done item, a resume and the housekeeping sweep keep it). Classic jobs ignore it.
+cleared (the done item, a resume and the housekeeping sweep keep it). v6 (v6b:engine-fix, engine-check): a classic
+job keeps its pass pictures stage<k>.png the same way, so a proof row reads every pass's output (Bolt 4x's first pass
+against Bolt 2x's output); a job without the setting keeps nothing, as before.
 
 In this process on the fake engine (tests/test_integ_large_image_job.py's harness). Sizes and synthetic pictures only."""
 import unittest
@@ -23,7 +25,7 @@ def body(svc, mid, settings, **extra):
 
 
 class TheSwitch(G.GlobalsRestored, J.Base):
-    ram_gb = J.RAM_WS
+    ram_gb = J.RAM_128GB
 
     def test_a_release_build_refuses_it_at_submit(self):
         svc = self.service()
@@ -55,7 +57,7 @@ class TheSwitch(G.GlobalsRestored, J.Base):
 
 
 class KeptInADeveloperBuild(G.GlobalsRestored, J.Base):
-    ram_gb = J.RAM_WS
+    ram_gb = J.RAM_128GB
 
     def setUp(self):
         super().setUp()
@@ -140,9 +142,30 @@ class KeptInADeveloperBuild(G.GlobalsRestored, J.Base):
         self.done(svc, job['id'])
         self.assertFalse((svc.cfg.work_dir / job['id']).exists())
 
-    def test_a_classic_job_ignores_it(self):
+    def test_a_classic_job_keeps_every_pass_picture(self):
         svc = self.service()
-        job = self.keep_job(svc, 640, 480, 2)
+        job = self.keep_job(svc, 640, 480, 4)
+        plan = job['items'][0]['plan']
+        self.assertNotEqual(plan.get('engine'), 'banded')
+        self.assertEqual(len(plan['stages']), 2)
+        self.assertEqual(svc.run_all(), [])
+        it = self.done(svc, job['id'])
+        work = svc.cfg.work_dir / job['id'] / 'i001'
+        kept = work / 'kept'
+        self.assertEqual(sorted(p.name for p in work.iterdir()), ['kept'])            # everything else is gone
+        self.assertEqual(sorted(p.name for p in kept.iterdir()), ['stage0.png', 'stage1.png'])
+        from service import images
+        for k, st in enumerate(plan['stages']):
+            img = images.load_rgb(kept / f'stage{k}.png')
+            self.assertEqual((img.shape[1], img.shape[0]), tuple(st['output_size']))
+        self.assertEqual(set(it['timings']['kept']), {str(kept / f'stage{k}.png') for k in range(2)})
+        self.assertEqual(svc.runner.sweep()['work'], 0)                                 # the sweep keeps it
+        self.assertTrue(kept.is_dir())
+
+    def test_a_classic_job_without_it_keeps_nothing(self):
+        svc = self.service()
+        mid = svc.add(J.strip_input(self.td / 'in', 'small.png', 640, 480))
+        job = svc.job([mid], {'scale': 4})
         self.assertNotEqual(job['items'][0]['plan'].get('engine'), 'banded')
         self.assertEqual(svc.run_all(), [])
         self.done(svc, job['id'])

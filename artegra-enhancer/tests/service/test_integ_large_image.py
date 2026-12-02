@@ -1,7 +1,5 @@
-"""The whole Large-image job through the real service on the fake engine (BUILD-WAVE-2 package integ, item 2's real-service
+"""The whole Large-image job through the real service on the fake engine (the real-service
 twin of tests/test_integ_large_image_job.py). A developer build (the launcher's CU_TEST_DEV_CHANNEL) runs plans 5.0.1 refuses:
-- 8x of 4000 x 160 on the workstation class: 32,000 x 1,280 px, three passes, each split into prompt A and a finish in a
-  fresh engine (the merged planner's model splits every stage of this size on the workstation under either finish tier;
   4000 x 64 kept its first passes whole there once the wave-2 model terms were merged: tests/test_wave2_merge.py); every class of the merged graph_banded.NODE_SPECS in the prompts the engine accepted (every protect category on, so
   the release terms and their unions are there); the viewer's lossless region, proxy and sized copy from the result plane; the
   engine's start logs no missing Large-image part (the worker whitelist loads claude_banded);
@@ -9,7 +7,6 @@ twin of tests/test_integ_large_image_job.py). A developer build (the launcher's 
   every writer (PNG 8 and 16, TIFF 16, JPEG);
 - the engine dying in the finish prompt of pass 2: the restarted service goes on from that pass's saved first part;
 - the developer force switch on a plan the Classic engine accepts.
-Written and not run by its package (the builder rule: no package starts a service on the workstation); the merge role runs it
 first (adds merge_runs_first). Sizes and synthetic pictures only."""
 import io
 import json

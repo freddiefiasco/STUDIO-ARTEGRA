@@ -1,6 +1,5 @@
 """engine/bxf/memory.py on the worker's libraries: its CALLS table is the finish's own (every local call the BXF makes in every
 option case, with its bytes per pixel, reach and ops), every table lookup the finish makes is one of memory.lookups() (so
-whole_passes_for and the self-probe's plan see what the executor asks: fin-chk-1), and a table with a hole runs whole exactly
 the passes whole_passes_for names; finish_commit_gb bounds a fresh-process measurement made here (each finish alone in a fresh
 process, tools/gate_g2.py --measure: the peak commit less the process's inputs-only baseline), at tier 3 and at tier 0 with
 this environment's table (every op whole when no table applies), on a narrow stage where lf.dm runs whole. Skipped where torch

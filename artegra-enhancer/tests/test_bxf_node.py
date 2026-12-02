@@ -3,7 +3,6 @@ engine/graph_banded.NODE_SPECS['CUFinishBanded'] and NODE_OPTIONAL and of the ba
 tests/fixtures/finish_banded_5_0_2_base.txt; tier 3 is its run body), plus exactly the three optional inputs of build wave 2's
 contract finish_inputs, appended in its order (band_gb, processes, finish_tier) with its defaults and value sets; importing it
 adds no module and changes no global state (G0d); the fallback ladder's choice within the tier the plan counted (pure; the
-exact selection's numpy helpers checked before any plane is written, bxf-chk-6); the variant, budget and process count only
 from their registered sets, anything else refused in plain words. numpy only (the finish itself is tested on the worker's
 libraries in tests/worker/test_bxf_finish.py)."""
 import ast
@@ -47,10 +46,10 @@ def bxf_node():
 BASE_COMMIT = '85c69ef2'
 BASE_FILE = ROOT / 'tests' / 'fixtures' / 'finish_banded_5_0_2_base.txt'
 BASE_SHA256 = '940cbd3bc7c1d5e97c02d7f0411755833afcf29426d85789039812961d183e08'
-# contracts.finish_inputs (BUILD-WAVE-2.json): the three optional inputs wave 2 appends, in this order, with these defaults
+# contracts.finish_inputs: the three optional inputs wave 2 appends, in this order, with these defaults
 ADDITIONS = ('band_gb', 'processes', 'finish_tier')
 ADDITION_DEFAULTS = (2.0, 1, 'ladder')
-# Halo Reduction (beta) (HANDOVER-ENGINE-CORE.md 13a): three more optional inputs, appended after the contract's three, with
+# Halo Reduction (beta): three more optional inputs, appended after the contract's three, with
 # 5.0.1's finish as their default; run() makes one more check, after it chooses a tier (tier 3 refuses the option)
 HALO = ('dehalo', 'anchor', 'anchor_factor')
 HALO_DEFAULTS = ('off', None, 0.0)

@@ -1,5 +1,4 @@
 """The G1 gate's shape set and table writer (tools/gate_g1.py, 5.0.2 wave 2): the registered targets' own finish planes are
-the stages the planner makes for them (bxf-chk-4), each measured at its own last band; shards partition the probes; the summary
 counts a target shape as production class; --write upserts one table per environment and keeps the others, and still reads
 the one-table form. numpy only (no probe runs here)."""
 import importlib.util

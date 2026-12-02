@@ -12,6 +12,9 @@ from host.config import write_json
 from host.model_setup import SetupError
 from host.setup_cli import protocol_text
 
+# the real graphics check, before the setup fixture stubs it (one test runs it with a stand-in child process)
+REAL_VERIFY_GRAPHICS = installation.Installation._verify_graphics
+
 
 def space_probe(tmp_path):
     app = object.__new__(installation.Installation)
@@ -187,6 +190,145 @@ def test_unavailable_output_recovers_to_pictures_without_manual_setup(setup):
     assert app.is_complete()
     assert Path(app.choices["output_dir"]) == installation.known_folder("pictures") / "Artegra Enhancer"
     assert file.read_text() == "preserve"
+    # the move is said in a sentence that outlasts the progress line it was in: setup's own last line, and a
+    # record the window reads to say it once (output-moved.json)
+    assert app.notice == installation.OUTPUT_MOVED
+    record = json.loads((state / "output-moved.json").read_text(encoding="utf-8"))
+    assert record["from"] == str(file / "outputs")
+    assert record["to"] == str(installation.known_folder("pictures") / "Artegra Enhancer")
+    assert record["message"] == installation.OUTPUT_MOVED
+
+
+def test_the_move_record_never_outlives_the_move(setup):
+    """The window says output-moved.json's sentence once. A later run that finds the output folder usable, after the
+    person chose another one, removes a record that no longer holds; one that still holds waits to be said."""
+    root, state, _, _ = setup
+    app = installation.Installation(root, state)
+    app.choices["output_dir"] = offline_output(state)
+    app.run(accept_terms=True)
+    record = state / "output-moved.json"
+    assert record.is_file()
+    installation.Installation(root, state).run()                 # still Pictures: the record still holds
+    assert record.is_file()
+    chosen = state.parent / "Chosen again"
+    chosen.mkdir()
+    again = installation.Installation(root, state)
+    again.choices["output_dir"] = str(chosen)
+    write_json(state / "folders.json", again.choices)
+    installation.Installation(root, state).run()
+    assert not record.exists()
+
+
+def test_a_deleted_output_folder_on_a_connected_drive_is_made_again(setup):
+    """Before, a deleted output folder sent the window to first-run setup, which made it again. The installation now
+    stays complete, so the check makes the folder again itself, where its drive is connected."""
+    root, state, _, _ = setup
+    app = installation.Installation(root, state)
+    app.run(accept_terms=True)
+    output = Path(app.choices["output_dir"])
+    output.rmdir()
+    assert installation.Installation(root, state).is_complete()
+    assert output.is_dir()
+
+
+def test_the_move_to_pictures_is_said_plainly():
+    # the copy rules: short sentences, the person's words, what happened and what to do; Preferences is v6's dialog
+    for text in (installation.OUTPUT_MOVED, installation.OUTPUT_KEPT):
+        sentences = [s for s in text.split(". ") if s]
+        assert all(len(s.split()) <= 16 for s in sentences), text
+        assert "Settings" not in text and "save location" not in text and " / " not in text
+    assert "Pictures" in installation.OUTPUT_MOVED and "Preferences" in installation.OUTPUT_MOVED
+
+
+def offline_output(state):
+    """A chosen output folder whose drive is not connected: here, a path under a file, which no folder can be made in."""
+    blocked = state.parent / "Offline share"
+    blocked.mkdir(parents=True, exist_ok=True)
+    (blocked / "not a folder").write_text("preserve")
+    return str(blocked / "not a folder" / "Renders")
+
+
+def test_an_installed_copy_whose_output_folder_is_offline_is_still_complete(setup):
+    """
+    The window then opens on the workspace, which says the folder isn't available, instead of on first-run setup."""
+    root, state, _, _ = setup
+    app = installation.Installation(root, state)
+    app.run(accept_terms=True)
+    app.choices["output_dir"] = offline_output(state)
+    write_json(state / "folders.json", app.choices)
+    reopened = installation.Installation(root, state)
+    assert reopened.choices["output_dir"] == app.choices["output_dir"]
+    assert reopened.is_complete()
+    # the installation's own files are still checked while the folder is away
+    (Path(reopened.choices["runtime_dir"]) / "python/python.exe").unlink()
+    assert not installation.Installation(root, state).is_complete()
+
+
+def test_the_installer_keeps_an_output_folder_that_is_not_available_now(setup):
+    """an update or a reinstall run by the installer never changes the folder the person chose. An offline
+    """
+    root, state, _, _ = setup
+    installation.Installation(root, state).run(accept_terms=True)
+    chosen = offline_output(state)
+    choices = json.loads((state / "folders.json").read_text(encoding="utf-8"))
+    choices["output_dir"] = chosen
+    write_json(state / "folders.json", choices)
+    events = []
+    update = installation.Installation(root, state, progress=events.append)
+    update.run(keep_output=True)
+    assert update.choices["output_dir"] == chosen
+    assert json.loads((state / "folders.json").read_text(encoding="utf-8"))["output_dir"] == chosen
+    assert not (state / "output-moved.json").exists()
+    assert update.notice == installation.OUTPUT_KEPT and installation.OUTPUT_KEPT in [e["message"] for e in events]
+    assert installation.Installation(root, state).is_complete()
+
+
+def test_the_installer_route_asks_to_keep_the_output_folder(tmp_path, monkeypatch):
+    from host import setup_cli
+    runs = []
+
+    class Recorder:
+        def __init__(self, root, state, **kwargs):
+            pass
+
+        def run(self, **kwargs):
+            runs.append(kwargs)
+            return {}
+    monkeypatch.setattr(setup_cli, "Installation", Recorder)
+    monkeypatch.setattr(setup_cli.logging, "basicConfig", lambda **kwargs: None)    # no log file left open by the test
+    assert setup_cli.main(["--state", str(tmp_path / "production"), "--accept-terms"]) == 0
+    assert runs == [{"accept_terms": True, "keep_output": True}]
+
+
+class FakeGraphicsCheck:
+    """service.windows_job.WindowsJobProcess for the graphics check: it passes, and records what it was asked to run."""
+    runs = []
+
+    def __init__(self, args, *, cwd, env, log_path, memory_limit_bytes=None):
+        FakeGraphicsCheck.runs.append(args)
+        Path(log_path).write_text("GRAPHICS_OK\n")
+
+    def poll_root(self):
+        return 0
+
+    def close(self, timeout=10):
+        pass
+
+
+def test_the_graphics_check_runs_while_the_output_folder_is_away(setup, monkeypatch):
+    """The setup fixture stubs the graphics check, so this one runs it, with only its child process replaced: it
+    finds the engine's Python from the installation, not from the output folder (installation.py _verify_graphics)."""
+    from service import windows_job
+    root, state, _, _ = setup
+    monkeypatch.setattr(installation.Installation, "_verify_graphics", REAL_VERIFY_GRAPHICS)
+    monkeypatch.setattr(windows_job, "WindowsJobProcess", FakeGraphicsCheck)
+    FakeGraphicsCheck.runs = []
+    app = installation.Installation(root, state)
+    app.run(accept_terms=True)
+    app.choices["output_dir"] = offline_output(state)
+    app._verify_graphics()
+    assert len(FakeGraphicsCheck.runs) == 2
+    assert Path(FakeGraphicsCheck.runs[-1][0]) == (Path(app.choices["runtime_dir"]) / "python/python.exe").resolve()
 
 
 def test_damaged_managed_model_is_preserved_and_repaired(setup):

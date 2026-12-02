@@ -141,7 +141,7 @@ Item {
         var s = F.smallerScale(factor, tab && tab.controlsInfo ? tab.controlsInfo.scales : null)
         return s > 0 ? s : factor
     }
-    // Beta layer (audit AUD-06): out of memory, with Save GPU memory not yet in use, the row's Try again offers that.
+    // Beta layer: out of memory, with Save GPU memory not yet in use, the row's Try again offers that.
     readonly property bool lessMemory: failedRow && tab !== null && typeof tab.lessMemoryHelps === "function"
                                        && !(typeof tab.retryInStandard === "function" && tab.retryInStandard(sourceRow(), retryFactor < factor ? retryFactor : undefined))
                                        && tab.lessMemoryHelps(sourceRow())

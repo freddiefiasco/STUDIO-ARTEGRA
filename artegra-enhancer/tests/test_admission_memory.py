@@ -1,4 +1,4 @@
-"""Memory accounting and honest times of the Large-image engine (engine design ENGINE-DESIGN.md 2.3, 2.10, 6; T15), and
+"""Memory accounting and honest times of the Large-image engine (engine design 2.3, 2.10, 6; T15), and
 eng:sam-501's open issue: a Large-image plan's minutes are wall minutes, so they are said as they are, while every classic
 time stays 5.0.1's (with 5.0.2's honest minutes). In-process: Runner with SimpleNamespace stubs. Sizes only."""
 import shutil
@@ -57,7 +57,7 @@ class ModeFactor(unittest.TestCase):
         self.assertIn(f'about {p.minutes:.0f} min' if p.minutes < 90 else f'about {p.minutes / 60:.1f} h', d['text']['eta'])
 
     def big_banded(self):
-        """8x of 3500 x 2188 on the workstation: a Large-image plan whose stage 0 renders at supersample 2, the one Faster
+        """
         would run on (engine_options.faster_stages)."""
         with mock.patch.object(banded_plan, 'BXF_AVAILABLE', True, create=True):     # 490 MP: the banded finish counted
             p = banded_plan.plan_banded(3500, 2188, 8, 122.2, proven={'ws128': 1e9, 'pc64': 1e9, 'pc48': 1e9})

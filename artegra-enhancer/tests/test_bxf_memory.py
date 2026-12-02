@@ -1,7 +1,6 @@
 """engine/bxf/memory.finish_commit_gb, the finish's own commit as an upper bound (contracts.g1u): it bounds every registered
 fresh-process measurement of the finish (tests/fixtures/bxf_finish_memory.json: sizes, tier, band budget, the ops run whole,
 and the measured peak less the process's inputs-only baseline), per tier and per op classification, and with the table each
-ran with (fin-chk-1: whole_passes_for counts every pass, whole-plane op and the stage output the table leaves whole),
 including whole-mapped ops' transients, lf.dm on a narrow stage and a band over its budget; it grows with the plane, the budget
 and the process count; only registered values are accepted; its EW list is the finish's. Wave 3: the bound at the production
 values, tier 3 at 32,000 px wide stages with each row's branch label, and the work disk (SCRATCH_BPO, STAGE_PLANES_BPO)

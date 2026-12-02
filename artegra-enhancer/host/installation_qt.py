@@ -26,6 +26,14 @@ class InstallationBridge(QObject):
         self._complete = not enabled
         self._accepted = False
         self._needs_consent = enabled
+        # A run that starts from a complete installation is a repair (Preferences > Maintenance, or the engine's Repair):
+        # the installation stays usable while it runs, so the window keeps its Repair card over the workspace and does not
+        # setup, which shows for first runs, Repair and missing files.
+        self._repairing = False
+        # the download's amount while it downloads ("6.2 of 14.1 GB"), kept while paused so the step says where it paused
+        self._amount = ""
+        # a resumed setup re-checks what it saved before it carries on; its bar holds where it paused meanwhile
+        self._floor = 0.0
         self._status = "We'll prepare everything you need to enhance your images."
         self._stage = "welcome"
         self._fraction = 0.0
@@ -63,6 +71,14 @@ class InstallationBridge(QObject):
     def busy(self): return self._busy
 
     @Property(bool, notify=changed)
+    def repairing(self): return self._repairing
+
+    # Whether this copy has an installation to set up and repair at all: an installed copy, or a demo's setup walk
+    # (host/demo_setup.py). A demo or smoke run of the source has none, so the window offers neither.
+    @Property(bool, constant=True)
+    def available(self): return self._enabled
+
+    @Property(bool, notify=changed)
     def complete(self): return self._complete
 
     @Property(bool, notify=changed)
@@ -79,6 +95,9 @@ class InstallationBridge(QObject):
 
     @Property(float, notify=changed)
     def fraction(self): return self._fraction
+
+    @Property(str, notify=changed)
+    def amount(self): return self._amount
 
     @Property("QVariantList", notify=changed)
     def terms(self): return self._terms
@@ -98,18 +117,26 @@ class InstallationBridge(QObject):
             self.changed.emit()
             return
         self._cancel.clear()
+        resuming = self._stage == "paused"
         self._busy = True
-        self._complete = False
+        self._repairing = self._complete
         self._stage = "checking"
         self._status = "Checking your installation…"
-        self._fraction = 0.0
+        self._floor = self._fraction if resuming else 0.0
+        self._fraction = self._floor
+        if not resuming:
+            self._amount = ""
         self.changed.emit()
 
         def work():
             try:
                 installation = self._installation()
                 choices = installation.run(accept_terms=self._accepted)
-                self._finished.emit("ready", "Everything is ready. Opening your workspace…", choices)
+                # what the run kept or moved (OUTPUT_KEPT, OUTPUT_MOVED) is said in the last words, not hidden
+                # behind the workspace
+                notice = str(getattr(installation, "notice", "") or "")
+                self._finished.emit("ready", ("Everything is ready. " + notice) if notice
+                                    else "Everything is ready. Opening your workspace…", choices)
             except SetupError as exc:
                 self._finished.emit("paused" if exc.code == "cancelled" else "error", str(exc), None)
             except Exception:
@@ -124,22 +151,34 @@ class InstallationBridge(QObject):
             return
         self._stage = str(event.get("stage", "installing"))
         self._status = str(event.get("message", "Preparing Artegra Enhancer…"))
-        self._fraction = max(0.0, min(1.0, float(event.get("fraction", 0.0))))
+        self._fraction = max(self._floor, min(1.0, float(event.get("fraction", 0.0))))
+        self._amount = str(event.get("amount") or "")
         self.changed.emit()
+
+    def _still_complete(self):
+        """After a repair that did not finish: whether the installation is still usable (its files and receipt hold)."""
+        try:
+            return bool(self._installation().is_complete())
+        except (SetupError, OSError, ValueError):     # an unreadable installation is not a usable one
+            return False
 
     @Slot(str, str, object)
     def _finish(self, stage, message, choices):
         self._busy = False
         self._stage, self._status = stage, message
-        self._complete = stage == "ready"
-        if self._complete:
+        ready = stage == "ready"
+        # a repair that stopped (paused, or an error) leaves a complete installation complete; the engine it stopped
+        # stays stopped until the person starts it again, and only a finished run counts as completed
+        self._complete = ready or (self._repairing and self._still_complete())
+        self._repairing = False
+        if ready:
             self._choices = dict(choices)
             self._needs_consent = False
             self._fraction = 1.0
         self.changed.emit()
         if self._closing:
             self.closeReady.emit()
-        elif self._complete:
+        elif ready:
             self.completed.emit(self.choices)
 
     @Slot()

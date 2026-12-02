@@ -1,0 +1,34 @@
+--- run_stage_5_0_2
++++ run_stage_v6
+@@ -26,3 +26,10 @@
+         lean = self._sam_lean_for(w, pw, ph)     # 5.0.2: the SAM step this engine's card holds (None: the planner rule)
+-        if run.get('mode') == 'fast':      
++        if run.get('mode') == TURBO_MODE:  # v6 Turbo: Bolt's graph transformed (engine/turbo_recipe.py), classic only
++            from engine import turbo_recipe
++            try:
++                graph, info = turbo_recipe.build(name, pw, ph, pk, prefix, f=f, s=s, live_preview=live_mode)
++            except turbo_recipe.TurboRefused as e:
++                raise ItemFailure(engine_options.TURBO_SIZE_FAILURE, event='turbo_unavailable', data={'reason': e.reason},
++                                  keep_work=True)
++        elif run.get('mode') == 'fast':      
+             try:
+@@ -48,2 +55,13 @@
+         graph, info = memory_policy.apply_graph(graph, info, w.memory_profile)
++        threads, fast, speed_rec = self._speed_port(w, st)
++        graph = graph_v5t.apply_speed_port(graph, threads, fast)     # unchanged, byte for byte, while the port is off
++        if speed_rec is not None:
++            self.log.info('speed_port', f'Pass {k + 1} of {n}: finish threads {threads}, DAT2 masks '
++                          f'{speed_rec["dat2_masks"] or "stock"}', job=jid, item=iid, stage=k, data=speed_rec)
++        dehalo, anchor, anchor_f = self._classic_halo(it['plan'], st, k, n, w, work, prefix)
++        graph = graph_v5t.apply_halo_reduction(graph, dehalo, anchor, anchor_f)   # unchanged, byte for byte, without it
++        if dehalo is not None:
++            self.log.info('halo_reduction', f'Pass {k + 1} of {n}: Halo Reduction (beta) {dehalo}, f {st["dehalo_f"]:g}'
++                          + (', the anchor from the original' if anchor else ''), job=jid, item=iid, stage=k,
++                          data={'dehalo': dehalo, 'f': st['dehalo_f'], 'anchor': anchor, 'anchor_factor': anchor_f})
+         opts = dict(info['spot_options'])
+@@ -63,3 +81,5 @@
+                                   'fast': info.get('fast'), 'faster': info.get('faster'), 'run_order': info.get('run_order'),
++                                  **({'turbo': info['turbo']} if info.get('turbo') else {}),
+                                   'live_groups': bool(getattr(w, 'live_groups', False)),
++                                  **({'speed_port': speed_rec} if speed_rec is not None else {}),
+                                   **({'sam_lean_card': True} if lean and pk['protect_terms'] and not planner.sam_lean(pw, ph)

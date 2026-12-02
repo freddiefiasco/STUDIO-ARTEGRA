@@ -1,13 +1,13 @@
-"""The processor check's two open findings that close before BANDED_PROVEN_MP is set above 0 (eng:check CHK-4: W4S-C2 and
-W4S-C4; BUILD-WAVE-4-MERGE.md section 8 items 3 and 4).
+"""The processor check's two open findings that close before BANDED_PROVEN_MP is set above 0
+(eng:check).
 
-- W4S-C2: the processor-check sentence judges the would-be banded-finish plan with the image's own controls, not with the
+- The processor-check sentence judges the would-be banded-finish plan with the image's own controls, not with the
   heavier case it counts without them (every protected area on), at both places a refusal can carry it: a job's submit
   and new settings for a queued image (Runner.set_item_settings, through _plan_for). With protected areas off, a computer
   whose physical memory holds the plan's planes without the SAM masks but not with every area's masks gets the sentence;
   the same image with every protected area on does not. Each test here goes red when Runner._probe_plan_fits is given
   None for the image's controls, or when a call site leaves them out.
-- W4S-C4: G1u.refresh takes the local table's identity before and after its load and loads again when they differ, so the
+- G1u.refresh takes the local table's identity before and after its load and loads again when they differ, so the
   identity it records is the one of the table it loaded, never of a file rewritten in between; the coverage the probe reads
   (local_coverage) comes from that loaded table's own data, keyed on that identity, never from a fresh stat of the file; a
   file that never reads the same around a load is not counted (fail closed).
@@ -36,7 +36,7 @@ OFF = {'protect': []}                     # the image's own controls: protected 
 ALL = {'protect': list(controls.PROTECT_ORDER)}   # every protected area: what _probe_plan_fits counts without controls
 
 
-# --- W4S-C2 ----------------------------------------------------------------------------------------------------------------
+# --------------------------------------------------------------------------------------------------------------------------
 class TheImagesOwnControls(F.ProbeRunner):
     """8x of 3500 x 2188, refused by the planner here (tier 3 without a table), whose would-be banded-finish plan the check
     could lift; probe_widths names its stages (as tests/test_service4_probe_fixes.py S4TheWouldBePlan)."""
@@ -124,7 +124,7 @@ class TheImagesOwnControls(F.ProbeRunner):
             self.assertNotIn('processor', self.submit(ALL))
 
 
-# --- W4S-C4 ----------------------------------------------------------------------------------------------------------------
+# --------------------------------------------------------------------------------------------------------------------------
 class TheLoadedTable(G.GlobalsRestored):
     def g1u(self, td, env):
         bxf_probe.TEST_ENVIRONMENT = env

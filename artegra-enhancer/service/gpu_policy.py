@@ -5,6 +5,8 @@ from dataclasses import dataclass, field
 
 
 SPLIT_SAVING_S_PER_MP = 3.4
+# 67.1 render MP: 471.7 s on one card, 396.6 s on two, 75.1 s saved); Turbo is never shared (its recipe's split_ok False).
+SPLIT_SAVING_S_PER_MP_BY_MODE = {'standard': SPLIT_SAVING_S_PER_MP, 'fast': round(75.1 / 67.1, 2), 'turbo': 0.0}
 SWITCH_COST_S = 68.0
 
 
@@ -48,13 +50,14 @@ def split_speedup(n_cards, sampling_share=SAMPLING_SHARE, efficiency=SPLIT_EFFIC
     return 1.0 / ((1 - sampling_share) + sampling_share / eff)
 
 
-def split_saving_s(render_mp, n_cards):
-    """Seconds one image of `render_mp` render megapixels saves on n cards against one warm card: W2's two-card measurement
-    (SPLIT_SAVING_S_PER_MP), scaled for more cards by the Amdahl estimate above."""
+def split_saving_s(render_mp, n_cards, mode='standard'):
+    """Seconds one image of `render_mp` render megapixels saves on n cards against one warm card: the two-card measurement of
+    its mode (SPLIT_SAVING_S_PER_MP_BY_MODE: W2 for Redux, FS2 for Bolt), scaled for more cards by the Amdahl estimate above."""
     if n_cards <= 1 or not render_mp:
         return 0.0
     scale = (1 - 1 / split_speedup(n_cards)) / (1 - 1 / split_speedup(2))
-    return float(render_mp) * SPLIT_SAVING_S_PER_MP * scale
+    per_mp = SPLIT_SAVING_S_PER_MP_BY_MODE.get(mode, SPLIT_SAVING_S_PER_MP)
+    return float(render_mp) * per_mp * scale
 
 
 @dataclass
@@ -75,7 +78,7 @@ def worker_caps(workers, ram_cap_gb):
 
 
 def plan_topology(cards, enabled, queued, running, current, split_enabled=True, ram_cap_gb=110.0, waiting_mp=0.0,
-                  min_free_gb=None, warm=None):
+                  min_free_gb=None, warm=None, mode='standard'):
     """The worker topology for the next dispatch.
 
     cards       nvidia-smi rows [{index, name, mem_free_gb, mem_total_gb}] (free VRAM as seen with no worker of ours on them)
@@ -115,7 +118,7 @@ def plan_topology(cards, enabled, queued, running, current, split_enabled=True, 
         groups = [tuple(elig[i * n:(i + 1) * n]) for i in range(queued)]
         groups[-1] = groups[-1] + tuple(elig[queued * n:])
         sp = Topology('split', groups, f'{queued} image(s) for {len(elig)} cards')
-        sp.saving_s = split_saving_s(waiting_mp, len(groups[0]))
+        sp.saving_s = split_saving_s(waiting_mp, len(groups[0]), mode)
         if warm is None:
             switching = current is not None and current.workers != sp.workers
         else:

@@ -5,20 +5,34 @@
   "stages": 127
  },
  "frozen": {
-  "engine/controls.py": "bf959bebb313b482e1ac57b05129239292b943f533fcf45d63f9d0640d4073ae",
+  "engine/controls.py": "392ca2aaeed1783d3786d5a02436e1ab43e59449e4907a01bd557081a253647b",
   "engine/fast_recipe.py": "7d69f213d4c82e177c8b9f891bf351d249bf4699bb23fdf70ec3efbb794497d4",
   "engine/graph_v5t.py": "341a8a24e70deb8c9f29437ea6aba9d05d5813951250c1aa29c781318928c1c3",
   "engine/run_order.py": "852a7fd7cf5c0d1be9c7eda452e3d73b2520e00556e53ae3818b244a4dd1bbf9",
   "engine/schedule.py": "2fdd0aa34949c9deb6c76514cab112dc376d580ed81efc4005f65078893a0e11",
-  "node_pack/MANIFEST.json": "c00d88c63e334dd3c0119b945ab21afa4293a31bd97da643e0bc05511d73335a",
+  "node_pack/MANIFEST.json": "b67e23c60c6450925a905dbbd32ca22e7f6334529a98d9810b45ff21f4a59d18",
   "node_pack/claude_creative/LICENSE.txt": "3972dc9744f6499f0f9b2dbf76696f2ae7ad8af9b23dde66d6af86c9dfb36986",
-  "node_pack/claude_creative/__init__.py": "336f48c91af8c9431a2f7b26dee65661e24fd0404f4f4da98797f8bd3c892603",
+  "node_pack/claude_creative/__init__.py": "e86dcb5599e409f0ddce965b0bcdb478011dac1a68d87ee9f5f89e460415e1e2",
   "node_pack/claude_creative/imageops.py": "85e92285d887f1f74f373dba650a54a162a64fbedb5b436f3501e09aa28234a9",
   "node_pack/claude_creative/live.py": "1c0bb90d95c4a28e811c767109107b56f990ed56195a67effe80d35a800d5e7c",
   "node_pack/claude_creative/noise.py": "2a23cf890860897948b135c93989eb13b1358520581d8be7e9f43d4935b11ca8",
-  "node_pack/claude_creative/spot.py": "d47ce2409d774ac2d4ee415e2fa6ff9f975b7ed38253e634c7058641166504c2",
+  "node_pack/claude_creative/spot.py": "db2bc7c7eb7a1023b65caef6389f43c29e6202b3dd67ba859ecb1f5cb1fcfa1a",
   "node_pack/claude_creative/spot_timing.py": "4ea058ab63ca52d804ed9c777c66b1a2d6f6596c7da5a1ba8183a8c0c58ff3f1",
-  "node_pack/claude_creative/v4finish.py": "31e5d10cfdfdafcb743b7977ee54c206e8058bb67b22e8d0f5d2ff17c0ec4ec0"
+  "node_pack/claude_creative/v4finish.py": "a29acfd22a9c2b76daa9e6fd978c88248d75ae6e45899a84c37edb0bf27d0440"
+ },
+ "frozen_code_tokens": {
+  "engine/controls.py": "bf9f3f38cf62deac26fb339cd761533e2cadb9c334622f3fd272be542d8400d6",
+  "engine/fast_recipe.py": "18a336705a718d982f575c5c5f00e351c2daaab89bb83d40423e48e55570f01c",
+  "engine/graph_v5t.py": "5539bd2d90fea085afa357d8c7a64e4faafe1397da86ea270b3fd506ec2fd7f3",
+  "engine/run_order.py": "71513e149964b776361aebc117e90e3ff58b80a814363def4bf48d0c44725530",
+  "engine/schedule.py": "641b84612ac5aa01c5f0642a891cbfa4f964da4ad4a65ec2ee6359b3618bc015",
+  "node_pack/claude_creative/__init__.py": "ef6117dc03a60a144abd3e62e8aab4434668a8b6bfcd2f97bb6e5e2ec848c355",
+  "node_pack/claude_creative/imageops.py": "f902b829b90faf20c5005855a9a38a7ac1552c39442e23f8bb3e047509b1901d",
+  "node_pack/claude_creative/live.py": "9093252a31a7a161ea633095c8c10277bd79842857c7a9f5e9babc1392cd302b",
+  "node_pack/claude_creative/noise.py": "6ecea4ec085b8f6bd44b1d64f7a34ea8483490360d57aab6536ab9e0a39e3612",
+  "node_pack/claude_creative/spot.py": "0721f9a82e7959ed3d4faede3c3014b8aee44f51291aee30122b6051ee231396",
+  "node_pack/claude_creative/spot_timing.py": "ea8fd34c1c3579f357599098d48caa03a8b210dd3f30042a0e91ab452e618999",
+  "node_pack/claude_creative/v4finish.py": "e5398847b3262155ca86d4b7fc4bfe46454cb6de5e0d0a454ed9be3a2485ab00"
  },
  "graphs": {
   "balanced": {

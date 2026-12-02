@@ -1,11 +1,15 @@
 {
   "source": "Validated v5 preview snapshot cd2fd9c2f7eec3c7347d57afbd5260a1aaf61e4637a7952999fd1ee0763f6342; public source adaptation",
-  "synced": "2026-11-12T22:43:51+1100",
-  "amended": "5.0.2: sam_lean.py added (ClaudeSAM3DetectLean) and registered in __init__.py; every other file is the snapshot's",
+  "synced": "2026-11-28T02:40:00+1100",
+  "amended": "5.0.2: sam_lean.py added (ClaudeSAM3DetectLean) and registered in __init__.py. v6: the speed port (v4finish_par.py, dat_fast.py; ClaudeV4Finish threads, ClaudeUpscaleModelTiled fast); Halo Reduction (beta) on the classic executor (v4finish_halo.py; ClaudeV4Finish dehalo, anchor, anchor_factor); every other file has the snapshot's code, comments aside",
   "files": {
     "__init__.py": {
-      "sha256": "0e5b0774fa528905ed54c4ea235ee1b9e30358b987ac081c2cf56ede98f59a7b",
-      "bytes": 40696
+      "sha256": "4472f8d6cd1a46137b7b020562d462fffc90beffdd83e6b20281d0d43a6ef5da",
+      "bytes": 43895
+    },
+    "dat_fast.py": {
+      "sha256": "87d4b916a0ecc4529c92b43f807f3160302dd0cd446ec864d51bd7c5193397bd",
+      "bytes": 9232
     },
     "imageops.py": {
       "sha256": "85e92285d887f1f74f373dba650a54a162a64fbedb5b436f3501e09aa28234a9",
@@ -20,21 +24,29 @@
       "bytes": 5766
     },
     "sam_lean.py": {
-      "sha256": "3d3094aa830d8d799a6b29028321f2d2b65ca6ed09a97ba66ec0e6c104cc48b6",
-      "bytes": 6071
+      "sha256": "905375ac6dfd77bd7271a943989ea902a0939f2b30c0621a7c673ac0f1d1c6b1",
+      "bytes": 6034
     },
     "spot.py": {
-      "sha256": "d47ce2409d774ac2d4ee415e2fa6ff9f975b7ed38253e634c7058641166504c2",
-      "bytes": 56069
+      "sha256": "db2bc7c7eb7a1023b65caef6389f43c29e6202b3dd67ba859ecb1f5cb1fcfa1a",
+      "bytes": 56017
     },
     "spot_timing.py": {
       "sha256": "4ea058ab63ca52d804ed9c777c66b1a2d6f6596c7da5a1ba8183a8c0c58ff3f1",
       "bytes": 3559
     },
     "v4finish.py": {
-      "sha256": "31e5d10cfdfdafcb743b7977ee54c206e8058bb67b22e8d0f5d2ff17c0ec4ec0",
-      "bytes": 45164
+      "sha256": "a29acfd22a9c2b76daa9e6fd978c88248d75ae6e45899a84c37edb0bf27d0440",
+      "bytes": 44396
+    },
+    "v4finish_halo.py": {
+      "sha256": "b0e73d30727c8513ec79abb198bdbeb9f880b16e79fd9653c4faa9cc6a310cc1",
+      "bytes": 26513
+    },
+    "v4finish_par.py": {
+      "sha256": "3448a3e8e54ea43f4831beeab70722843339e2e4e54c0817c92a160f7f2bcda9",
+      "bytes": 44763
     }
   },
-  "tree_sha256": "6109362d1b76fa4c426c2e5d4d10e2ff90f1a5d5742185b150b9d86606670684"
+  "tree_sha256": "e631a1e3483ea62d5bfe16e0e3ab18842748c428b9de84d5069c277939b8eb57"
 }

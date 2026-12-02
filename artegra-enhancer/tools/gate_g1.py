@@ -1,4 +1,4 @@
-"""Gate G1: the op-classification probe of the banded exact finish (engine design ENGINE-DESIGN.md section 2.4, build item B1).
+"""Gate G1: the op-classification probe of the banded exact finish (engine design section 2.4, build item B1).
 
 For every op of the product's V4F finish path and the creativity map, G1 compares the way the banded exact finish (BXF) calls
 it with the classic call, bit for bit:
@@ -9,13 +9,10 @@ it with the classic call, bit for bit:
     numpy's own interpolation), E6 (label into a mapped plane, streamed bincount, keep tables) through the BXF's own modules;
   - pool ops at the registered process counts 2 and 4 against one process (the routed passes' own ops and params included),
     at production widths up to 32,000 px (POOL_WIDTHS), and the routed passes' probes also at every registered target's finish
-    plane, so the pool covers what the largest machine class runs (fin-chk-2).
 Shapes: exactly the registered band heights {288, 576, 1152, 2304}, each as 2 h + r rows with r in {1, 7, h // 2 + 3} (the last
 band is the remainder; 1 and 7 are the stress cases), at each probe's production widths up to 32,000 px (its production class)
 and at NARROW_WIDTHS: from 128 px (the narrowest finish stage plan_banded can produce, a 64 px source at 2x) to 5,600 px, with
-the same remainders, so the smallest band (1 row + reach) is measured at every width (bxf-chk-1); and, for every probe but the
 pool's unrouted probes, the registered targets' own finish planes (TARGET_PLANES: each plane's width with its own last band,
-H mod h, at every height; production class, bxf-chk-4). A shape whose estimated memory is over --cap-gib is run as h + r rows
 (one join) or skipped, and recorded. --shard i/n splits the probes across processes (merge their records before the summary).
 
 Libraries pick kernels by size (torch's conv2d takes oneDNN only above 20,480 input elements), so a verdict holds only on the
@@ -58,16 +55,14 @@ WIDTHS_CORE = (7001, 14000, 21000, 32000)
 WIDTHS_COMPOSITE = (5600, 7001, 14000, 32000)
 NARROW_WIDTHS = (128, 131, 197, 293, 437, 653, 977, 1459, 2183, 3271, 4903, 5600)
 # The pool probes' production widths: up to the widest registered target (32,000 px), so the pool's measured domain reaches the
-# 128 GB class's 6x and 8x stages (fin-chk-2; it stopped at 14,000 px in the first wave-2 tables)
 POOL_WIDTHS = WIDTHS_CORE
 SWEEP_WIDTHS = (150, 400, 777, 1336, 1340, 2600, 6200)
 SWEEP_HEIGHTS = (288, 576)
 SWEEP_REMS = (1, 2, 5, 18, 19, 40)
-# The registered targets (handover section 2 and the proof matrix: 4x, 6x and 8x of 3500 x 2188 and 2800 x 3500, and the
+# The registered targets (the proof matrix: 4x, 6x and 8x of 3500 x 2188 and 2800 x 3500, and the
 # 32,000 px outputs of 4000 x 2500 and 4000 x 4000 at 8x) and the finish planes (W, H) of their Large-image stages, from
 # engine/banded_plan.stage_choice and engine/graph_banded.stage_sizes (tests/test_bxf_gates.py recomputes them). G1 runs every
 # probe with targets True (every probe but the pool's unrouted ones) at each plane's own width with its own last band at every
-# registered height (bxf-chk-4): 2 h + (H mod h) rows, so the smallest band is the target's own.
 ROUTED_POOL_OPS = ('gradient_mag',)        # the generic pool probes a finish pass is routed to (finish.py POOL_ROUTES: gmz)
 TARGET_SOURCES = ((3500, 2188, 4), (2800, 3500, 4), (3500, 2188, 6), (2800, 3500, 6), (3500, 2188, 8), (2800, 3500, 8),
                   (4000, 2500, 8), (4000, 4000, 8))

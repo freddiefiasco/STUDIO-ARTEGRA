@@ -1,6 +1,5 @@
 """The Large-image planner's figures for the target rows with each machine class's committed G1 table, as the service plans
-on that node (G1u; tests/fixtures/plan3_sizing.json, written by the plan package's wp/3-plan/sizing.py; its TARGET-FIT.md
-reads the same figures). TABLES[1] is this workstation's class (ws128), TABLES[2] the render nodes' (pc64, and pc48: a 64 GB
+on that node (G1u; tests/fixtures/plan3_sizing.json, written by the plan package's sizing script; its sizing record
 node run at the 45.2 cap). Sizes and GiB only."""
 import json
 import unittest
@@ -26,7 +25,7 @@ class TheTargetRowsOnEachNode(unittest.TestCase):
         check_rows(self, rows, node_table)
 
     def test_what_the_honest_bound_costs(self):
-        """The rows the release bar names that no committed table admits now (TARGET-FIT.md says why, for Max)."""
+        """The rows the release bar names that no committed table admits now (the sizing record says why)."""
         rows = json.loads((ROOT / 'tests' / 'fixtures' / 'plan3_sizing.json').read_text(encoding='utf8'))['rows']
         refused = {(r['w'], r['h'], r['factor'], r['machine_class']) for r in rows if not r['ships']}
         for key in ((3500, 2188, 8, 'pc64'), (2800, 3500, 8, 'pc64'), (2800, 3500, 8, 'ws128')):

@@ -1,5 +1,4 @@
 """5.0.2 build wave 2, service package: the real service on the fake engine (written, not run in the package worktree; the
-merge role runs it first, adds merge_runs_first). Sizes and synthetic images only.
 
 - Start-up recovery: a Large-image result found already published at a restart gets its viewer copies again from its own
   planes, never a classic view.jpg and never a whole decode (merge report item 15).

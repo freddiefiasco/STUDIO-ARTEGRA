@@ -1,4 +1,4 @@
-"""5.0.2 (build wave 2, service package, item 5: A4 and A6; ENGINE-DESIGN 8.1 and 8.3).
+"""5.0.2 (build wave 2, service package, item 5: A4 and A6).
 
 - A4: a new card of 24 GiB or less is timed at engine start, before its first image's prompt, by its own small prompt (a
   synthetic picture through the product's sampler stack; no classic graph changes), so its first image already runs and

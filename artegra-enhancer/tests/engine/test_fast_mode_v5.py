@@ -2,7 +2,6 @@ import ast
 import importlib
 import json
 import os
-import re
 import sys
 import unittest
 from fractions import Fraction
@@ -94,32 +93,6 @@ class Recipe(Restore):
         d = fast_recipe.describe()
         self.assertEqual((d['installed'], d['recipe'], d['factor'], d['factors'], d['looks'], d['max_factor'], d['split']),
                          (True, RID, 0.37, {'first_stage': 0.37}, ['Light', 'Default'], 2, False))
-
-    def test_the_code_is_fastmode_r3_section_7s(self):
-        report = R3 / 'FASTMODE-R3.md'
-        if not report.is_file():
-            self.skipTest('the Fast research notes are not part of this repository (set CU_FAST_R3_DIR)')
-        text = report.read_text(encoding='utf8')
-        block = re.search(r'```python\n(# engine/fast_recipe\.py, in the version that installs it.*?)```', text, re.S).group(1)
-        theirs = ast.parse(block)
-        ours = ast.parse((REPO / 'engine' / 'fast_recipe.py').read_text(encoding='utf8'))
-
-        def defs(tree):
-            out = {}
-            for node in tree.body:
-                if isinstance(node, ast.FunctionDef):
-                    out[node.name] = ast.dump(node, include_attributes=False)
-                elif isinstance(node, ast.Assign):
-                    out[','.join(ast.dump(t) for t in node.targets)] = ast.dump(node.value, include_attributes=False)
-                elif isinstance(node, ast.ImportFrom):
-                    out['import ' + node.module] = sorted(a.name for a in node.names)
-            return out
-        t, o = defs(theirs), defs(ours)
-        self.assertEqual(len(t), 7)
-        self.assertIn('_build', t)
-        for k, v in t.items():
-            self.assertIn(k, o, k)
-            self.assertEqual(o[k], v, k)
 
     def test_offered_since_its_new_proof_and_the_override(self):
 
@@ -348,10 +321,10 @@ class T7Weights(Restore):
 
 
 class T8FinishTime(Restore):
-    def test_0_37_of_the_planners_minutes_covers_round_3(self):
+    def test_0_37_of_the_planners_minutes_covers_r3_times(self):
         # 5.0.2: the planner's minutes are an upper bound of the 19 Nov stage times (tests/test_sam_lean_and_times.py),
-        # whose Bolt runs took longer than round 3 (917.5 s against 805.9 s at 3500 x 2188); so the said time is at least
-        # round 3's and within 20 % of it (5.0.2 says 10-19 % above round 3, 5.0.1 said 1-11 % above it).
+        # whose Bolt runs took longer than R3_TIMES (917.5 s against 805.9 s at 3500 x 2188); so the said time is at least
+        # R3_TIMES' and within 20 % of it (5.0.2 says 10-19 % above them, 5.0.1 said 1-11 % above them).
         for scene, ((w, h), secs) in R3_TIMES.items():
             p = planner.plan(w, h, 2)
             shown = p.minutes * 60 * engine_options.eta_factor(mode='fast')

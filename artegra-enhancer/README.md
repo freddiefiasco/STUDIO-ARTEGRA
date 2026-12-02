@@ -6,13 +6,13 @@
 
 Artegra Enhancer upscales architectural renders on your own Windows computer, using an NVIDIA RTX graphics card. Studio Artegra made it for visualisation artists who need larger, sharper images for print and presentation, without sending their work to an online service.
 
-**[Download the installer for Windows](https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/download/artegra-enhancer-v5.0.2-beta.2/ArtegraEnhancer-5.0.2b2-Setup.exe)** (version 5.0.2 Beta 2)
+**[Download the installer for Windows](https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/download/artegra-enhancer-v6.0.0-beta.1/ArtegraEnhancer-6.0.0b1-Setup.exe)** (version 6.0.0 Beta 1)
 
-Experienced users can take the [portable ZIP](https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/download/artegra-enhancer-v5.0.2-beta.2/ArtegraEnhancer-5.0.2b2-windows-x64.zip) instead. Checksums, the SBOM and the release notes are on the [release page](https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/tag/artegra-enhancer-v5.0.2-beta.2).
+Experienced users can take the [portable ZIP](https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/download/artegra-enhancer-v6.0.0-beta.1/ArtegraEnhancer-6.0.0b1-windows-x64.zip) instead. Checksums, the SBOM and the release notes are on the [release page](https://github.com/freddiefiasco/STUDIO-ARTEGRA/releases/tag/artegra-enhancer-v6.0.0-beta.1).
 
 ![The Artegra Enhancer window. Two renders wait in the image list on the left, the selected one fills the middle, and Mode, Scale, Look, Detail, Protect and Output are on the right, with Upscale 2 images at 2× at the bottom.](docs/assets/screens/screen-queued.png)
 
-<sub>The screens on this page come from the app's demo engine with synthetic test pictures, so the times they show are not real.</sub>
+<sub>The screens on this page come from the app's demo engine with synthetic test pictures, so the times they show are not real. They show the 5.0 window and have not been remade for 6.0 yet.</sub>
 
 ## What you need
 
@@ -22,7 +22,7 @@ Experienced users can take the [portable ZIP](https://github.com/freddiefiasco/S
 | Graphics card | An NVIDIA RTX card with at least 8 GB of graphics memory. Tested on the RTX 5090. |
 | Graphics driver | An NVIDIA Studio driver: 595 or newer is recommended, 580 is the oldest that works. |
 | System memory | 32 GB or more; 64 GB for the larger upscales. A 32 GB PC makes small upscales, such as Redux 2× of a 1920 × 1080 image; see [which engine makes which size](#which-engine-makes-which-size). With less than 32 GB, setup stops before the large downloads. A larger pagefile does not change this. |
-| Disk space | About 40 GB free on an SSD for setup, plus room for your images. The models and the image engine take about 21 GiB. |
+| Disk space | About 40 GB free on an SSD for setup, plus room for your images. The models and the image engine take about 22 GiB. |
 | Internet | For the first installation and for Repair. Your images stay on your computer. |
 
 Windows on ARM, 32-bit Windows and Windows 11 21H2 are not supported, and Windows Server is untested. There is no Mac or Linux version.
@@ -35,20 +35,24 @@ Windows on ARM, 32-bit Windows and Windows 11 21H2 are not supported, and Window
 | RTX 3080 | 10 or 12 GB | Experimental, not tested yet |
 | Laptop RTX cards | Varies | Not tested |
 
-On cards with 24 GB or less, the app turns on **Save GPU memory** for you. The full list and its sources are in [the compatibility notes](docs/COMPATIBILITY.md).
+On cards with 24 GB or less, the app's **Auto** graphics memory choice uses less memory for you (**Use less memory**, called Save GPU memory before 6.0). The full list and its sources are in [the compatibility notes](docs/COMPATIBILITY.md).
 
-## Redux and Bolt
+## Redux, Bolt and Turbo
 
-| | <img src="docs/assets/mode-redux.svg" width="24" height="24" alt="Redux mark, three stacked courses"> Redux | <img src="docs/assets/mode-bolt.svg" width="24" height="24" alt="Bolt mark, a lightning strike"> Bolt |
-| --- | --- | --- |
-| Use it for | Finals | Drafts and quick checks |
-| Scale | 2×, 4×, 6× and 8×. Above 2× it works in two or three passes. | 2× only |
-| Look | Light, Default, Strong, Heavy and Extreme, or your own Detail settings | Light or Default |
-| Image size | Up to 80 MP in. Out: about 150 MP on the Classic engine, and up to about 213 MP on the Large-image engine on a 64 GB or 128 GB PC | Up to about 9 MP |
-| A 768 px crop at 2× on an RTX 5090 | About 3 minutes | About 1.5 minutes |
-| Saved as | `name_cu2x.png` | `name_cu2x_bolt.png` |
+| | <img src="docs/assets/mode-redux.svg" width="24" height="24" alt="Redux mark, three stacked courses"> Redux | <img src="docs/assets/mode-bolt.svg" width="24" height="24" alt="Bolt mark, a lightning strike"> Bolt | Turbo |
+| --- | --- | --- | --- |
+| Use it for | Finals | Drafts and quick checks | Drafts and large batches |
+| Scale | 2×, 4×, 6× and 8×. Above 2× it works in two or three passes. | 2× only | 2× only |
+| Look | Light, Default, Strong, Heavy and Extreme, or your own Detail settings | Light or Default | Default only |
+| Image size | Up to 80 MP in. Out: about 150 MP on the Classic engine, and up to about 213 MP on the Large-image engine on a 64 GB or 128 GB PC | Up to about 9 MP | Up to 2800 × 3500 px (about 9.8 MP) |
+| A 768 px crop at 2× on an RTX 5090 | About 3 minutes | About 1.5 minutes | Its passes took about a third of Redux's time on our test PCs |
+| Saved as | `name_cu2x.png` | `name_cu2x_bolt.png` | `name_cu2x_turbo.png` |
 
 Bolt is quicker and has a slightly different look. Use it to try a Look or check a composition, then make the final in Redux. A Bolt result offers **Upscale again in Redux** for exactly that.
+
+Turbo, new in 6.0, is the quickest. Its passes took about a third of Redux's time and about two thirds of Bolt's on our test PCs. Its results can show small texture and colour differences from Redux, slightly stronger dark halos at edges on some images and, on one test image, stronger tile seams, so check them at 100 % and use Redux for finals. Turbo uses one graphics card per image. An image Turbo cannot make, because of its size or this computer's memory, stays in Redux, and the mode's row says why. Not every planned test of Turbo passed before this Beta; Studio Artegra released it anyway, and the [known issues](KNOWN-ISSUES.md#turbo-halo-reduction-beta-and-bolt-60) list what the tests found.
+
+**Halo Reduction (beta)**, also new in 6.0, is a switch under the mode rows. It softens the light and dark outlines the enhancement leaves along strong edges. It is off by default for every image and preset; turn it on for the images you choose. It may lighten the sides of thin dark lines at 4× and above, and it is not available for Turbo images yet. Like Turbo, it ships although its tests have not all passed: check its results at 100 %.
 
 <p>
   <img src="docs/assets/screens/screen-queued-mode.png" width="276" alt="The Mode control with Redux chosen. Redux has three stacked courses beside its name and Bolt a lightning strike.">
@@ -89,14 +93,14 @@ Each result can be compared with its original (**Before**, **After** and **Split
 
 ![Settings. Save enhanced images to Pictures, Artegra Enhancer; Graphics memory set to Auto; Updates with Check for updates and the message Artegra Enhancer (Beta) 5.0.0 Beta 1 is up to date; and Help and maintenance with Repair installation, Save support details, Open logs and Uninstall Artegra Enhancer.](docs/assets/screens/screen-settings.png)
 
-**Settings** holds the output folder, the graphics memory choice, **Check for updates**, **Repair installation**, **Save support details** and **Uninstall Artegra Enhancer…**.
+**Preferences** holds the output folder, the graphics memory choice and, on its **Maintenance** page, **Check for updates**, **Repair installation**, **Save support details** and **Uninstall…**.
 
 ## Quick start
 
-1. Download **ArtegraEnhancer-5.0.2b2-Setup.exe** and open it. This Beta is not code-signed, so Windows may say it protected your PC. Choose **More info**, then **Run anyway**.
+1. Download **ArtegraEnhancer-6.0.0b1-Setup.exe** and open it. This Beta is not code-signed, so Windows may say it protected your PC. Choose **More info**, then **Run anyway**.
 2. Read the software and model terms, accept them and choose **Install**. Keep the suggested location, or choose another drive for the enhancement files.
 3. Leave setup open while it downloads and checks the image engine and the models. Choose **Finish** to open Artegra Enhancer.
-4. Drag your renders into the window, or choose **Add**. Choose Redux or Bolt, a scale and a Look.
+4. Drag your renders into the window, or choose **Add**. Choose Redux, Bolt or Turbo, a scale and a Look.
 5. Choose **Upscale**. The results are saved in **Pictures → Artegra Enhancer**.
 
 If setup is interrupted, or you use the portable ZIP, the app shows its own setup page, where you can pause and resume the downloads:
@@ -107,12 +111,12 @@ The [installation guide](INSTALL.md) covers each setup step, upgrading from an a
 
 ## Tips
 
-- **Draft in Bolt, finish in Redux.** Bolt shows in about half the time whether a Look suits a render. When it does, choose **Upscale again in Redux** for the final.
+- **Draft in Bolt, finish in Redux.** Bolt shows in about half the time whether a Look suits a render. When it does, choose **Upscale again in Redux** for the final. For a large batch of 2× drafts at the Default Look, Turbo is quicker still.
 - **Start with Default.** Light adds fine detail and keeps each plant's species. Strong, Heavy and Extreme add more new detail and may redraw planting, so check trees and fine shapes at 100 %.
 - **Go up in steps.** 4× and above take longer and add more invented detail. Try 2× first and look at it at 100 % (press 1) before you queue a larger scale.
 - **Protect what must not change.** By default, Protect keeps people, furniture, vehicles, windows and glass as they are. You can add architecture.
-- **Leave graphics memory on Auto.** On cards with 24 GB or less it saves memory. If an image runs out of memory, the app offers to try again with **Save GPU memory**.
-- **Choose the drive at install time.** The models and the image engine take about 21 GiB. Put them on a local SSD with room to spare; a network drive works but is slower.
+- **Leave graphics memory on Auto.** On cards with 24 GB or less it saves memory. If an image runs out of memory, the app offers **Try again using less memory**.
+- **Choose the drive at install time.** The models and the image engine take about 22 GiB. Put them on a local SSD with room to spare; a network drive works but is slower.
 
 More in [Tips](docs/TIPS.md), including the keyboard shortcuts.
 
@@ -143,7 +147,17 @@ The models are not part of the download. Setup fetches each one from its publish
 
 ## Support and feedback
 
-To report a problem, open **Settings → Save support details**, check the file it saves, then [open an issue](https://github.com/freddiefiasco/STUDIO-ARTEGRA/issues/new/choose) and attach it. The support file leaves out your images and replaces paths, file names and addresses with `<redacted>`. [FEEDBACK.md](FEEDBACK.md) lists what a useful report includes. For a security problem, follow [SECURITY.md](SECURITY.md) and do not post its details in a public issue.
+To report a problem, open **Preferences → Maintenance → Save support details**, check the file it saves, then [open an issue](https://github.com/freddiefiasco/STUDIO-ARTEGRA/issues/new/choose) and attach it. The support file leaves out your images and replaces paths, file names and addresses with `<redacted>`. [FEEDBACK.md](FEEDBACK.md) lists what a useful report includes. For a security problem, follow [SECURITY.md](SECURITY.md) and do not post its details in a public issue.
+
+## What's new in 6.0.0 Beta 1
+
+- **Turbo**, a third mode for drafts and large batches: 2× at the Default Look, for images up to 2800 × 3500 px (about 9.8 MP). On our test PCs its passes took about a third of Redux's time and about two thirds of Bolt's. Check its results at 100 % and use Redux for finals.
+- **Halo Reduction (beta)**, an optional switch under the mode rows that softens the light and dark outlines along strong edges. It is off by default for every image and preset, and not available for Turbo images yet.
+- Bolt stays at 2×.
+- Setup downloads one more model file, for Turbo (about 790 MB), and asks you to accept its terms, also when you update.
+- A redesigned window: the image table, the picture, a panel with the mode rows and the image settings, a status row, new dialogs and setup pages, and Preferences in place of Settings.
+
+Turbo and Halo Reduction (beta) are released by Studio Artegra's decision although not every planned test of them passed. The [known issues](KNOWN-ISSUES.md) say what the tests found, including the limits on 32 GB and 48 GB PCs and on 12 GB cards. To update, install 6.0.0 over 5.0.2 Beta 2, 5.0.2 Beta 1 or 5.0.1 Beta 1, as [the installation guide](INSTALL.md#update-from-502-beta-2-502-beta-1-or-501-beta-1) describes. The screens on this page show the 5.0 window; they have not been remade for 6.0 yet, so they show neither Turbo nor Halo Reduction (beta).
 
 ## What's new in 5.0.2 Beta 2
 

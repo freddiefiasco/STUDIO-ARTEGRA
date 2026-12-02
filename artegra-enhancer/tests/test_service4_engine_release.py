@@ -7,7 +7,7 @@ mark is set on send, so a failed, stopped or cancelled prompt counts) runs no pr
 preview, until it has been stopped and started again. The service stops every engine a Large-image image sent a prompt to
 when that image's thread ends, whatever the outcome, before the engine is released: on the success path before
 Runner._run_item releases it (the result is saved after that), and in Runner._run_item_safe's finally otherwise. The stop is
-logged as event 'banded_engine_released' with its commit fields (BUILD-WAVE-4 contracts.restart_record). The image's own
+logged as event 'banded_engine_released' with its commit fields. The image's own
 passes keep contracts.restart unchanged (tests/test_service3_restart.py and tests/test_integ_large_image_job.py).
 
 In this process on the fake engine (tests/test_integ_large_image_job.py's harness), with a client that records every prompt
@@ -390,7 +390,7 @@ class TheMarkAndTheSave(Base):
 
 # --- (iv) a shared Large-image image -------------------------------------------------------------------------------------
 class ASharedImage(Base):
-    ram_gb = J.RAM_WS
+    ram_gb = J.RAM_128GB
 
     def test_every_card_of_a_shared_image_is_stopped(self):
         svc = TwoCards(self.td / 'state', self.ram_gb, split=True)
@@ -521,7 +521,7 @@ class TheRecord(unittest.TestCase):
         self.assertTrue(any(c.args and c.args[0] == 'banded_engine_release_memory' for c in r.log.warn.call_args_list))
 
     def test_a_stop_that_raises_is_logged_and_the_engine_is_killed(self):
-        """The kill works: the process went, so the record says stopped and its commit is read (check W4S-C1; until then a
+        """The kill works: the process went, so the record says stopped and its commit is read (check; until then a
         stop that raised left the commit unmeasured). tests/test_service4_stop_fails.py: when the kill fails too."""
         r, eng, ctx, job = self.fixture()
         calls = []

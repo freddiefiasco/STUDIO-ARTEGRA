@@ -71,6 +71,7 @@ Image {
         else if (kind === "result") base = "/api/media/" + encodeURIComponent(row.mediaId) + "/region?kind=result&job=" + encodeURIComponent(row.jobId) + "&item=" + encodeURIComponent(row.itemId)
         else base = "/api/media/" + encodeURIComponent(row.mediaId) + "/region?kind=source"
         pendingGeom = g
+        // the media routes need the session token: mediaUrl adds it, url() does not (5.0.2-beta.2's 401 fix)
         source = pane.tab.service.mediaUrl(base + (base.indexOf("?") >= 0 ? "&" : "?") + xywh)
     }
     property bool visibleWanted: true

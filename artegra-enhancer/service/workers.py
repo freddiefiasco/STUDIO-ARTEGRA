@@ -29,7 +29,7 @@ NODE_PACKS = ('claude_creative', 'claude_banded')
 
 FEED_WAIT_S = 5.0
 
-# 5.0.2 (eng:check CHK-3, W4S-F1): the cards of an engine that was sent a Large-image prompt and whose Windows Job handle
+# 5.0.2 (eng:check): the cards of an engine that was sent a Large-image prompt and whose Windows Job handle
 # could not be closed when it was stopped (WindowsJobProcess.close: job_handle 'close_failed'). Its processes may still run
 # with that image's memory, which no admission counts, and nothing in the app holds a handle that could end them; so no
 # engine starts on those cards again until the app restarts (Worker.ensure_started refuses with the plain sentence,
@@ -54,15 +54,27 @@ def _fast_graphs(p):
     return out
 
 
+def _turbo_graphs(p):
+    """v6 Turbo's stage graphs for these params, both live modes, while Turbo is offered (engine_options.turbo_proven and
+    the Bolt recipe it transforms installed: SamplerCustom, KSamplerSelect, BasicScheduler); [] otherwise, so the engine's
+    node check is the one made before Turbo existed."""
+    from service import engine_options
+    if not (engine_options.turbo_proven() and engine_options.turbo_recipe_ok()):
+        return []
+    from engine import turbo_recipe
+    return [turbo_recipe.build('x.png', 1024, 1024, p, 'x', live_preview=live)[0] for live in graph_v5t.PRODUCT_LIVE_MODES]
+
+
 def required_classes():
     """Every node class the production graphs can use (all protect categories on) plus the mask-preview graph, and the Fast
-    recipe's graph when one is installed (LoraLoaderModelOnly)."""
+    recipe's graph when one is installed (LoraLoaderModelOnly), and Turbo's while it is offered."""
     p, _ = controls.resolve({'protect': list(controls.PROTECT_ORDER)})
     g, _ = graph_v5t.build('x.png', 1024, 1024, p, 'x')
     g2, _ = graph_v5t.build('x.png', 1000, 504, p, 'x', f=1.5, s=2)
     fast = {n['class_type'] for fg in _fast_graphs(controls.stage_params(p, 0)) for n in fg.values()}
+    turbo = {n['class_type'] for tg in _turbo_graphs(controls.stage_params(p, 0)) for n in tg.values()}
     return sorted({n['class_type'] for n in g.values()} | {n['class_type'] for n in g2.values()} | set(mask_graph.SAM_CLASSES)
-                  | fast)
+                  | fast | turbo)
 
 
 def banded_graphs(multi=False):
@@ -110,7 +122,6 @@ def required_inputs(multi=False, banded=False):
     """{class: sorted input names}: every value input the product graphs give a node of this app's own pack (Claude*), with
     the stack on and off, both live modes, every protect category (and, `multi`, the inputs of one image on two cards), plus
     the mask preview. ComfyUI drops an input its node does not declare without a word (execution.py get_input_data), so an
-    older pack would run every image without the v4 options while the sidecar says it had them (12 Nov, QA ENGINE-5:
     tools/sync_node_pack.py installs the 9ea176c pack, whose ClaudeSpotTiles has none of them).
 
     5.0.2, banded=True: instead, every input the Large-image graphs (banded_graphs) give the Large-image pack's own nodes
@@ -136,6 +147,8 @@ def required_inputs(multi=False, banded=False):
     for live in graph_v5t.PRODUCT_LIVE_MODES:
         g, _ = graph_v5t.build_product('x.png', 1024, 1024, p, 'x', speed_stack=True, live_preview=live, faster=True)
         graphs.append(graph_v5t.add_multigpu(g, 2) if multi else g)
+    if engine_options.speed_port_on():     # v6 speed port: ClaudeV4Finish `threads`, ClaudeUpscaleModelTiled `fast`
+        graphs += [graph_v5t.apply_speed_port(g, 8, True) for g in list(graphs)]
     out = {}
     for g in graphs:
         for n in g.values():
@@ -244,9 +257,9 @@ def parse_nvidia_smi(text, log=None):
 
 def extra_model_paths_yaml(cfg):
     """extra_model_paths.yaml for a worker: the claude models (controlnet; and loras, FAST PORT 12 Nov 2026: Fast mode's
-    Hyper-SD LoRA, read in place on the NAS, never copied), the vendored node pack as a custom_nodes folder (base = the app
+    Hyper-SD LoRA, read in place, never copied), the vendored node pack as a custom_nodes folder (base = the app
     root, i.e. node_pack's parent; custom_nodes = node_pack) and, v4 preview design, the folder of the detailed live preview's TAESD XL
-    decoder as vae_approx (read in place on the NAS, never copied)."""
+    decoder as vae_approx (read in place, never copied)."""
     models = Path(cfg.claude_models_dir).as_posix()
     app_root = Path(cfg.node_pack_dir).parent.parent.as_posix()
     va = Path(cfg.vae_approx_dir)
@@ -256,7 +269,7 @@ def extra_model_paths_yaml(cfg):
 
 
 def comfy_command(cfg, worker_dir, port, yaml_path, memory_profile=None):
-    """The exact ComfyUI command line of SERVICE-SPEC 'Process model' (shared runtime python, read only)."""
+    """The exact ComfyUI command line (shared runtime python, read only)."""
     w = Path(worker_dir)
     # -I ignores PYTHONIOENCODING/PYTHONUTF8. Select UTF-8 explicitly so engine
     # logging cannot crash when a Windows account or data folder contains Unicode.
@@ -285,13 +298,19 @@ class Worker:
     # True from that stop until the engine starts again: the next image's time left counts the engine start
     # (engine_options.start_eta_s); a Classic-only session never sets it
     stopped_after_large = False
-    # 5.0.2 wave 4 (check W4S-C1): the plain sentence of a marked engine whose stop failed, so that its process may still
+    # 5.0.2 wave 4: the plain sentence of a marked engine whose stop failed, so that its process may still
     # be alive with the Large-image image's memory (banded_runner.release_engine, or a stop here that raised), else None.
     # Such an engine keeps its mark and is kept out of use (hold_kept: state 'failed' with the start back-off and the
     # sentence as its problem), and ensure_started closes a marked engine before anything is started or run in it, and
     # refuses while it cannot (_close_marked): never another image's prompt in it, never a new process beside it. Cleared
     # when the process goes (_teardown) and at every start; a Classic-only session never sets it.
     banded_kept = None
+    # v6 (v6b:engine-fix): True once this engine process has been given a classic image (its models then stay
+    # loaded: a warm engine, whose next image peaks higher in its first pass, engine_options.WARM_STAGE_PEAK_GB); cleared
+    # when the process goes and at every start. stopped_for_memory: Runner._admit stopped it so an image starts in a fresh
+    # engine; the time left then counts the start, as after a Large-image image (stopped_after_large).
+    warm_classic = False
+    stopped_for_memory = False
 
     def __init__(self, gpu, cfg, settings, log, mode, shared_job=None):
         self.gpu = gpu
@@ -373,11 +392,19 @@ class Worker:
         return {'gpu': self.gpu, 'name': self.name, 'state': self.state, 'vram_free_gb': self.vram_free_gb,
                 'busy': self.busy, 'port': self.port, 'pid': self.proc.pid if self.proc else None, 'starts': self.starts,
                 'problem': self.problem, 'mode': self.mode, 'memory_cap_gb': self.memory_cap_info(),
-                'memory_profile': self.memory_profile.to_dict()}
+                'memory_profile': self.memory_profile.to_dict(), **self.retry_info()}
+
+    def retry_info(self):
+        """Whether the service tries this card again by itself (v6 early lane): `starts` counts the starts that
+        worked, `start_failures` the failed starts in a row. A failed card is started again once its back-off ends
+        (`retry_in_s`, doubling to at most 5 min) when an image waits (runner._dispatch), or reset when none does
+        (runner._idle_check), with no limit on the tries (`retry_limit` None), so `retrying` is true while it is failed."""
+        failed = self.state == 'failed'
+        return {'start_failures': self.start_failures, 'retrying': failed, 'retry_limit': None,
+                'retry_in_s': max(0, round(self.next_start_after - time.monotonic())) if failed else None}
 
     def where(self):
         """'GPU 1', or 'GPU 1 and GPU 2' for an engine that holds several (it is named under each card). Until 12 Nov 'graphics
-        card 1' / 'graphics cards 1 and 2', beside 'GPU 1 + GPU 2 started ...' on the same Activity plate (QA ID1, preview design: one
         name per thing)."""
         return gpu_names(list(getattr(self, 'gpus', (self.gpu,))))
 
@@ -417,12 +444,12 @@ class Worker:
         True the start is stopped (WorkerError 'The engine start was stopped.')."""
         with self.lock:
             lost = self.lost_text()
-            if lost is not None:               # eng:check CHK-3: never a new engine beside processes no handle can end
+            if lost is not None:               # eng:check: never a new engine beside processes no handle can end
                 self.hold_lost(lost)
                 raise WorkerError(lost, detail={'kept': True, 'until_restart': True})
             if self.banded_sent is not None or self.banded_kept is not None:
-                self._close_marked()           # 5.0.2 wave 4 (check W4S-C1): a marked engine is closed first, never reused
-                lost = self.lost_text()        # eng:check CHK-3: that close's Job handle did not close (_teardown)
+                self._close_marked()           # 5.0.2 wave 4: a marked engine is closed first, never reused
+                lost = self.lost_text()        # eng:check: that close's Job handle did not close (_teardown)
                 if lost is not None:
                     self.hold_lost(lost)
                     raise WorkerError(lost, detail={'kept': True, 'until_restart': True})
@@ -435,7 +462,7 @@ class Worker:
             self._start(gpu_lookup, abort)
 
     def hold_kept(self, text):
-        """5.0.2 wave 4 (check W4S-C1): a stop of this marked engine failed, so its process may still be alive and hold the
+        """5.0.2 wave 4: a stop of this marked engine failed, so its process may still be alive and hold the
         Large-image image's memory: keep it out of use. It keeps its mark; its state is 'failed' with `text` as its problem
         and the start back-off, which the claim sites wait out (Runner._dispatch, _dispatch_split, _claim_worker), and the
         next ensure_started closes it before anything starts here (_close_marked)."""
@@ -448,12 +475,12 @@ class Worker:
         return [(str(self.cfg.workers_dir), int(g)) for g in getattr(self, 'gpus', (self.gpu,))]
 
     def lost_text(self):
-        """eng:check CHK-3: the plain sentence when one of this engine's cards is in LOST_CARDS (a Large-image engine there
+        """eng:check: the plain sentence when one of this engine's cards is in LOST_CARDS (a Large-image engine there
         was stopped but its Job handle could not be closed), else None."""
         return next((LOST_CARDS[k] for k in self._lost_keys() if k in LOST_CARDS), None)
 
     def mark_lost(self, text):
-        """eng:check CHK-3: this engine's cards take no new engine until the app restarts (LOST_CARDS), whichever worker
+        """eng:check: this engine's cards take no new engine until the app restarts (LOST_CARDS), whichever worker
         (one card's or a shared one) asks for them; the first sentence is kept. Logged once per card."""
         new = [k for k in self._lost_keys() if k not in LOST_CARDS]
         for k in new:
@@ -462,14 +489,14 @@ class Worker:
             self.log.error('worker_kept_until_restart', text, data={'gpu': self.gpu, 'gpus': [k[1] for k in new]})
 
     def hold_lost(self, text):
-        """eng:check CHK-3: a card in LOST_CARDS keeps its engine 'failed' with `text` as its problem and the start
+        """eng:check: a card in LOST_CARDS keeps its engine 'failed' with `text` as its problem and the start
         back-off (as hold_kept, without a process to keep), so the claim sites wait it out between refusals."""
         self.state, self.problem = 'failed', text
         self.start_failures += 1
         self.next_start_after = time.monotonic() + min(300.0, self.backoff_s * 2 ** (self.start_failures - 1))
 
     def _close_marked(self):
-        """5.0.2 wave 4 (check W4S-C1), the root rule: an engine process that was sent a Large-image prompt runs nothing
+        """5.0.2 wave 4, the root rule: an engine process that was sent a Large-image prompt runs nothing
         more, and nothing is started beside it. Called with the lock held when ensure_started finds the mark (or a kept
         engine); no caller does so in the middle of an image, whose own restarts stop the engine first, which clears the mark.
         The process is killed and torn down. While this worker still holds it (a stop that raised: its process may be
@@ -492,6 +519,7 @@ class Worker:
         self.banded_missing = None
         self.banded_sent, self.stopped_after_large = None, False       # 5.0.2 wave 4: a new process has run no prompt
         self.banded_kept = None
+        self.warm_classic = self.stopped_for_memory = False             # v6: a new process holds no image's models
         t0 = time.monotonic()
 
 
@@ -702,7 +730,7 @@ class Worker:
         try:
             return self._stop(reason, kill)
         except Exception:
-            # 5.0.2 wave 4 (check W4S-C1): a marked engine whose stop raised while this worker still holds its process may
+            # 5.0.2 wave 4: a marked engine whose stop raised while this worker still holds its process may
             # still be alive with a Large-image image's memory: it is kept out of use until a stop works (an unmarked
             # engine's stop raises exactly as in 5.0.1)
             if (self.banded_sent is not None or self.banded_kept is not None) and (self.proc is not None
@@ -757,7 +785,7 @@ class Worker:
                                data={'gpu': self.gpu, 'cleanup': cleanup})
             if cleanup.get('job_handle') == 'close_failed' and (self.banded_sent is not None
                                                                or self.banded_kept is not None):
-                from service import banded_runner        # eng:check CHK-3: its processes may live on with no handle
+                from service import banded_runner        # eng:check: its processes may live on with no handle
                 self.mark_lost(banded_runner.RELEASE_LOST_TEXT.format(where=self.where()))
             self.proc = None
         self.client = None
@@ -766,6 +794,7 @@ class Worker:
         self.banded_missing = None
         self.banded_sent = None              # 5.0.2 wave 4: the process that was sent the Large-image prompt is gone
         self.banded_kept = None
+        self.warm_classic = False            # v6: its loaded models went with it
         return cleanup
 
 
@@ -784,8 +813,7 @@ def worker_dir_name(gpus):
 
 
 class MultiCardWorker(Worker):
-    """A worker that owns several graphics cards (service/gpu_policy 'split'; ported from the <workstation> lane prototype
-    <project folder>/service/workers_mgpu.py). CUDA_VISIBLE_DEVICES = the UUIDs of its cards, comma separated, the first is cuda:0 of the
+    """A worker that owns several graphics cards (service/gpu_policy 'split'; ported from an earlier prototype). CUDA_VISIBLE_DEVICES = the UUIDs of its cards, comma separated, the first is cuda:0 of the
     ComfyUI process (CLIP, VAE, DAT2, SAM, the finish and the blend run there); the flags stay COMFY_FLAGS, including
     --disable-pinned-memory (the Windows dual-GPU pinned-memory fault). Its own folder workers/gpu<a>+<b>, the name
     'GPU 1 + GPU 2'. Stopping it (idle, settings, app close, watchdog) closes its Windows Job, which ends the one process that

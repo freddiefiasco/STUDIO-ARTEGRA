@@ -1,4 +1,4 @@
-"""The published SBOM describes the shipped package, not the build environment (QA1-06)."""
+"""The published SBOM describes the shipped package, not the build environment."""
 import json
 
 import pytest

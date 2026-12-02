@@ -1,5 +1,5 @@
 """5.0.2 build wave 4, service package items 2-4: the start-up probe's open findings S6, S7 and S4
-(roles/eng-wp-3-service-check.json; BUILD-WAVE-3-MERGE.md section 8 items 3-5). The probe path runs only where no committed
+. The probe path runs only where no committed
 table applies and only for sizes up to BANDED_PROVEN_MP, which is 0 in a release build, so no Prove row reaches it; these
 close before BANDED_PROVEN_MP is set.
 

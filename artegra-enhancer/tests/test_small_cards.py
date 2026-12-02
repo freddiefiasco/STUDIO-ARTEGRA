@@ -1,5 +1,4 @@
-"""Small graphics cards keep every job 5.0.1 runs (the product owner, 26 Nov 2026: "As we develop artegra enhancer it needs to facilitate
-more and more nvidia cards, not less").
+"""Small graphics cards keep every job 5.0.1 runs.
 
 5.0.1 checks no graphics memory: it starts every plan it makes and lets a step that does not fit the card spill into shared
 memory. 5.0.2 first refused those plans on cards of 24 GB or less, and with the SAM ceiling at 33 MP it refused more of them.
@@ -320,7 +319,7 @@ class SubmitAdmitsWhat501Admits(unittest.TestCase):
 
 
 class TheTimeWarningReachesTheWindow(unittest.TestCase):
-    """Round 2 (the verifiers, 26 Nov): the note was only in the service's data. The window draws a waiting image's plan
+    """
     from its scales (GET /api/inputs, media.scales_for) or from POST /api/plan, a queued image from its item notes, and the
     Activity feed only api.USER_EVENTS. So each of those carries it, for both protect choices where the window has not yet
     said which, and the words say what is true: it may run slowly, and a pass far over its time is stopped (as in 5.0.1)."""
@@ -417,7 +416,6 @@ class TheTimeWarningReachesTheWindow(unittest.TestCase):
             self.assertIsNone(runner([card(12)])._vram_refusal(big, protect=True))      # Auto: admitted, as before
 
 
-# --- Round 3: a PC with a small and a large card uses both cards, as 5.0.1 does ------------------------------------------
 # 5.0.1 gives the next image to any card that is free. 2f9c244f kept a Classic image that does not fit a small card for a card
 # it fits, even while that card's engine could not start, and on a 6 GB + 32 GB PC it ran one image at a time. Now a Classic
 # image waits only for a card it fits that is free at that moment; otherwise the free card takes it, with the time warning.

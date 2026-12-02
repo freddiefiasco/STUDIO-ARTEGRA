@@ -1,4 +1,4 @@
-"""gpu-nodes check G3 (BUILD-WAVE-2 package integ, item 4): CUSam3DetectLean writes the float32 view of its input plane ONCE per
+"""gpu-nodes check G3: CUSam3DetectLean writes the float32 view of its input plane ONCE per
 stage and every SAM term of the prompt reuses it, pixel-neutral. The node of this tree runs several terms of one prompt on one
 input plane, each into its own plane folder as graph_banded names them (protect0, protect1, release0); the base node (the
 wave-1 sam_plane.py of the base commit 8b626fee, pinned verbatim below by sha256 and checked against git where the history

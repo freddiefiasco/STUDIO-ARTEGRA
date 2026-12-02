@@ -12,7 +12,7 @@ halo half is left out and the fidelity and seam checks run in the suite's own in
 such interpreter, the test fails in plain words (build wave 4, WP3P-5): it never passes on fidelity and seams alone while
 its halo half was asked for.
 
-WRITTEN, NOT RUN in the proof package's worktree (it starts a service on the test ports; the merge role runs it first)."""
+"""
 import datetime
 import json
 import os

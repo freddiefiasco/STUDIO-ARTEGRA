@@ -41,7 +41,7 @@ def synthetic(ops):
 
 def conv_like():
     """A local op measured clean on full bands at every width and on small last bands only from 1,459 px (the shape of the
-    torch conv's oneDNN / native switch on this workstation)."""
+    """
     fr = {str(h): [[1459, 15], [977, 21], [128, h // 2 + 3 + 14]] for h in (288, 576, 1152, 2304)}
     return {'verdict': 'banded', 'domain': {'key': 'height', 'w_max': {k: 32000 for k in fr}, 'frontier': fr}}
 

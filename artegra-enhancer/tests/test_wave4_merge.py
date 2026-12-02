@@ -4,7 +4,6 @@
   gives (tools/proof/registration.worker_layout: a new worker before a pass whose plan sets fresh_worker once the current one
   has run a prompt, and before a split stage's part B), and the service, with wave 4's stop at the image's end merged, sends
   each pass's prompts to exactly those engine processes (the recording client of tests/test_service4_engine_release.py),
-  with the split finish on the workstation class and without it on a 64 GB PC's class.
 - contracts.restart_record, as built (the names the merge reconciles): the service logs its stop after a Large-image image,
   and the fallback restart before the next image's first prompt, as event 'banded_engine_released' (why 'large_image_ended'
   or 'previous_job'); the fallback's 'restart_before' (why 'previous_job') is on the first prompt's stage entry of a
@@ -98,7 +97,7 @@ class TheRestartContractBothHalves(Reads, E.Base):
         return self.key(job), it, plan
 
     def test_split_passes_on_the_workstation_class(self):
-        svc = self.service(ram_gb=J.RAM_WS)
+        svc = self.service(ram_gb=J.RAM_128GB)
         H = self.split_height(svc)
         owner, it, plan = self.run_one(svc, J.SPLIT_WIDTH, H, dict(J.PROTECT_ALL, scale=J.SPLIT_FACTOR))
         self.assertTrue(all(s['split_finish'] for s in plan['stages']))               # the premise
@@ -154,7 +153,7 @@ class TheRestartRecordAsBuilt(Reads, S.Base):
 
 
 class TheKeptRecordIsCompleteWhenTheImageReadsDone(G.GlobalsRestored, J.Base):
-    ram_gb = J.RAM_WS
+    ram_gb = J.RAM_128GB
 
     def setUp(self):
         super().setUp()

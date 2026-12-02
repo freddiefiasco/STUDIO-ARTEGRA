@@ -1,10 +1,8 @@
-"""5.0.2 build wave 3 through a real service on the fake engine (BUILD-WAVE-3 service package): the start-up probe's wiring
+"""5.0.2 build wave 3 through a real service on the fake engine: the start-up probe's wiring
 (contracts.g1u) with the launcher's stand-ins (tests/qa/launch_service.py CU_TEST_BXF_G1U: the engine environment and a stub
 probe by selfprobe.py's command line), the developer keep-planes setting (contracts.keep_planes) and its refusal by a release
 build, and the finish record's sidecar fields.
 
-WRITTEN, NOT RUN by its package (no package starts a service on the workstation: ports 18950-18969 are shared with v6's
-suite); the merge role runs it first (adds merge_runs_first), after the plan package's merge (BXF_TABLE decides the finish
 tier). Sizes and synthetic pictures only."""
 import json
 import sys

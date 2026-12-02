@@ -185,6 +185,61 @@ def add_multigpu(graph, gpus, balance='auto', weights=''):
     return g
 
 
+def apply_speed_port(graph, threads=0, fast=False):
+    """The v6 speed port on a built stage graph (Redux, Bolt or Turbo): `threads` on every
+    ClaudeV4Finish (F1, the threaded finish; 0 = today's code path, and no input is added) and `fast` True on every
+    ClaudeUpscaleModelTiled (D1, DAT2's masks built on the GPU; False = no input added). Both change no pixel. With
+    threads 0 and fast False the graph is returned unchanged, byte for byte; otherwise a copy with only those inputs set."""
+    if isinstance(threads, bool) or not isinstance(threads, int) or not 0 <= threads <= 64:
+        raise ValueError(f'threads must be a whole number from 0 to 64 (got {threads!r})')
+    if not isinstance(fast, bool):
+        raise ValueError(f'fast must be true or false (got {fast!r})')
+    if threads == 0 and not fast:
+        return graph
+    g = {k: {'class_type': v['class_type'], 'inputs': dict(v['inputs'])} for k, v in graph.items()}
+    for node in g.values():
+        if threads and node['class_type'] == 'ClaudeV4Finish':
+            node['inputs']['threads'] = threads
+        elif fast and node['class_type'] == 'ClaudeUpscaleModelTiled':
+            node['inputs']['fast'] = True
+    return g
+
+
+HALO_MODES = (None, 'edge3f')      # v6 Halo Reduction (beta) on a classic pass: None = 5.0.1's finish
+
+
+def apply_halo_reduction(graph, dehalo=None, anchor=None, anchor_factor=None):
+    """v6 Halo Reduction (beta) on a built classic stage graph (Redux or Bolt; the runner gives it to a job's LAST pass only):
+    the pass's one ClaudeV4Finish gets dehalo 'edge3f' (node_pack/claude_creative/
+    v4finish_halo.py); for a later pass also the anchor, a LoadImage of `anchor` (the original job input resampled to this
+    pass's input frame and padded as the pass input is; images.halo_anchor) added as a new node after every other, so no
+    node is renumbered, and anchor_factor (output px per original px, >= 1). The finish must run in one process (threads 0:
+    the speed port never runs with it). dehalo None: the graph itself, unchanged; otherwise a copy with only those added."""
+    if dehalo not in HALO_MODES:
+        raise ValueError(f'dehalo must be one of {HALO_MODES} (got {dehalo!r})')
+    if dehalo is None:
+        if anchor is not None:
+            raise ValueError('an anchor is given only with Halo Reduction')
+        return graph
+    if anchor is not None and (isinstance(anchor_factor, bool) or not isinstance(anchor_factor, (int, float))
+                               or not float(anchor_factor) >= 1.0):
+        raise ValueError(f'an anchor needs anchor_factor >= 1 (got {anchor_factor!r})')
+    g = {k: {'class_type': v['class_type'], 'inputs': dict(v['inputs'])} for k, v in graph.items()}
+    fins = [k for k, n in g.items() if n['class_type'] == 'ClaudeV4Finish']
+    if len(fins) != 1:
+        raise ValueError(f'a classic pass graph has one ClaudeV4Finish (found {len(fins)})')
+    inp = g[fins[0]]['inputs']
+    if inp.get('threads'):
+        raise ValueError('Halo Reduction runs only in the one-process finish (threads 0)')
+    inp['dehalo'] = dehalo
+    if anchor is not None:
+        nid = str(max(int(k) for k in g) + 1)
+        g[nid] = {'class_type': 'LoadImage', 'inputs': {'image': str(anchor)}}
+        inp['anchor'] = [nid, 0]
+        inp['anchor_factor'] = float(anchor_factor)
+    return g
+
+
 def build_mask_preview(input_name, groups, protect, prefix, lean=False):
     """SAM 3.1 protect masks for the UI preview and for term checks. groups: [(save_suffix, [terms])]; each group is saved as a
     white-on-black PNG (protected = white) named <prefix>_<suffix>. Raw union before the finish's dilate/feather. lean: the

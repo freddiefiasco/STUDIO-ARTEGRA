@@ -119,7 +119,9 @@ def run_view(it, effective, run_fn=None, job=None, waiting=None):
             run = {'mode': mode, 'match_earlier': False, 'speed_stack': True, 'frozen': False, 'split': False, 'factor': None}
     run = dict(run)
     minutes = (it.get('plan') or {}).get('minutes')
-    run['minutes'] = None if run.get('factor') is None or minutes is None else round(float(minutes) * run['factor'], 1)
+    first = float(run.get('start_s') or 0.0) / 60.0          # v6 Turbo: its first-item cost, when its record says one
+    run['minutes'] = (None if run.get('factor') is None or minutes is None
+                      else round(float(minutes) * run['factor'] + first, 1))
     return run
 
 
@@ -372,6 +374,11 @@ class JobStore:
     def active_items(self):
         with self._lock:
             return [(j['id'], it['id']) for j in self._jobs.values() for it in j['items'] if it['state'] in ACTIVE]
+
+    def items_of_media(self, mid):
+        """[(job id, item id, state)] of every item made from the image `mid` (v6b:integrate-fix)."""
+        with self._lock:
+            return [(j['id'], it['id'], it['state']) for j in self._jobs.values() for it in j['items'] if it.get('media_id') == mid]
 
     def output_paths(self):
         """Every output file and folder this service has written (for POST /api/open)."""

@@ -17,12 +17,15 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 NAME = "ArtegraEnhancer"
-PUBLIC_MATERIAL = ("LICENSE.txt", "README.md", "CHANGELOG.md", "INSTALL.md", "KNOWN-ISSUES.md", "PRIVACY.md", "BETA-TERMS.md", "THIRD-PARTY-NOTICES.txt", "models.manifest.json", "MODEL-LICENSES.md", "asset-hashes.json", "tools/verify_models.py", "installer/TERMS.txt")
+PUBLIC_MATERIAL = ("LICENSE.txt", "README.md", "CHANGELOG.md", "INSTALL.md", "KNOWN-ISSUES.md", "PRIVACY.md", "BETA-TERMS.md", "THIRD-PARTY-NOTICES.txt", "models.manifest.json", "MODEL-LICENSES.md", "asset-hashes.json", "tools/verify_models.py", "installer/TERMS.txt",
+                   # background left an empty slot in the notification area)
+                   "installer/ArtegraEnhancer.ico")
 DESKTOP_DISTRIBUTIONS = ("PySide6", "PySide6-Essentials", "PySide6-Addons", "shiboken6", "numpy", "pillow")
 
 
 PRODUCT = "Artegra Enhancer (Beta)"
-SBOM_FONTS = ("ui/qml/creative/fonts/InstrumentSans-Medium.ttf", "ui/qml/creative/fonts/InstrumentSans-Regular.ttf")
+SBOM_FONTS = ("ui/qml/creative/fonts/InstrumentSans-Medium.ttf", "ui/qml/creative/fonts/InstrumentSans-Regular.ttf",
+              "ui/qml/creative/fonts/InstrumentSans-SemiBold.ttf")
 
 
 def normal_name(name: str) -> str:
@@ -122,18 +125,19 @@ def package_zip(folder: Path, output: Path):
 
 
 def setup_terms(root: Path = ROOT) -> str:
-    """One consent page containing the exact disclosed Redux and Bolt terms."""
+    """One consent page containing the exact disclosed terms of every model Setup downloads (Redux's, Bolt's and Turbo's)."""
     catalogue = json.loads((root / "models.manifest.json").read_text(encoding="utf-8-sig"))
     models = [model for model in catalogue["models"]
-              if model.get("required_for_standard") or model["id"] == "hyper-sdxl-8steps-cfg"]
+              if model.get("required_for_standard") or model.get("required_for_fast") or model.get("required_for_turbo")]
+    count = ("no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten")[len(models)]         if len(models) <= 10 else str(len(models))
     sections = [
         "ARTEGRA ENHANCER (BETA) — SOFTWARE AND MODEL TERMS\n\n"
         "Setup installs Artegra Enhancer and automatically downloads the files needed "
-        "for Redux and Bolt enhancement. An internet connection is required. "
+        "for Redux, Bolt and Turbo enhancement. An internet connection is required. "
         "Allow about 40 GB of free space for installation, including temporary files.\n\n"
         "By selecting 'I accept the software and model terms' and installing, you accept the Studio "
         "Artegra evaluation terms and the publisher cards and applicable terms for "
-        "the six models listed below. Acceptance is recorded on this computer. "
+        f"the {count} models listed below. Acceptance is recorded on this computer. "
         "Please read the full saved terms included after this summary. No account, "
         "model-host token or separate setup command is required.\n\n"
         "Model weights are obtained directly from their named publishers. Each "

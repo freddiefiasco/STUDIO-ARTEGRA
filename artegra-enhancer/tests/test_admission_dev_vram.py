@@ -1,7 +1,6 @@
 """The developer-only graphics-memory cap of the small-card emulation R5 (node_pack/claude_banded/dev_vram.py; engine design
 8.1, gate G0g): applied only by a developer build that sees CU_DEV_VRAM_CAP_GB, ignored (and logged) by a release build, and
-importing it changes no global state (G0d). Before the merge role adds its import to the pack, the module is reached as
-load_banded_pack() then importlib.import_module (BUILD-WAVE-1 contract node_registration). No torch is needed: a stub
+load_banded_pack() then importlib.import_module. No torch is needed: a stub
 stands in for torch.cuda."""
 import importlib
 import logging

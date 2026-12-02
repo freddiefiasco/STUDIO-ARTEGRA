@@ -1,4 +1,4 @@
-"""The Large-image engine's planner (5.0.2; engine design ENGINE-DESIGN.md sections 2.1, 2.8, 3.1, 6).
+"""The Large-image engine's planner (5.0.2; engine design sections 2.1, 2.8, 3.1, 6).
 
 The Large-image engine (the Banded Exact Stage engine, BES) takes ONLY plans that 5.0.1's planner refuses on this computer:
 engine/planner.py's plan() calls plan_501 first and comes here only when 5.0.1 refuses the image or its estimate is over the
@@ -7,7 +7,7 @@ off). The plan is the same stage maths on every computer (STAGE_FACTORS, the pad
 stage takes the full supersample: the largest of 2, 1.5 and 1 whose render is at most 150 MP, else 1). Only the executor
 differs.
 
-Admission is on the registered upper bound (section 6.1, the sizing of design-2-evidence/plan_final2.py): 1.05 x the upper
+Admission is on the registered upper bound: 1.05 x the upper
 peak must be at most the cap less 1 GiB. A row that fits only the expected model waits for the measured refit (`MEASURED_FIT`,
 section 6.3). Nothing is admitted above `BANDED_PROVEN_MP` for the machine class: those figures are the largest outputs the
 registered GPU proof passed in that class (`BANDED_PROVEN_SOURCE`; set at the 5.0.2 release step, 0 before it). A developer
@@ -58,11 +58,11 @@ from engine import planner as _P
 from engine.bxf import memory as _M
 
 BES_VERSION = 'bes-1'
-BANDED_MAX_SIDE = 32000                 # Gigapixel's own export limit; the longest side of a Large-image output
+BANDED_MAX_SIDE = 32000                 # the longest side of a Large-image output
 ONE_WINDOW_PX = 1024                    # ClaudeSpotTiles' window: a render no larger than one window takes spot.py's one-window path
 
 # Machine classes, from the memory cap (settings.default_ram_cap_gb: 59.0 on 64 GB, 122.2 on 128 GB, 45.2 on 48 GB).
-# finish band budget (GiB), finish processes; 32 GB PCs and smaller are not served (Max: "Not yet: 32 GB PCs").
+# finish band budget (GiB), finish processes; 32 GB PCs and smaller are not served yet.
 MACHINE_CLASSES = {
     'ws128': {'min_cap': 100.0, 'band_gb': 6.0, 'processes': 4, 'label': '128 GB', 'ram_gb': 128},
     'pc64': {'min_cap': 52.0, 'band_gb': 3.0, 'processes': 2, 'label': '64 GB', 'ram_gb': 64},
@@ -72,25 +72,24 @@ MACHINE_CLASSES = {
 # admits nothing in that class (0 would admit nothing at all). Set at the 5.0.2 release step from the proof record.
 BANDED_PROVEN_MP = {'ws128': 10240 * 12800 / 1e6, 'pc64': 13056 * 16320 / 1e6, 'pc48': 11200 * 14000 / 1e6}
 BANDED_PROVEN_SOURCE = (
-    "eng:prove, 25-27 Nov 2026 (PROOF.md, registered-proof.json): for each machine class, the largest Large-image output of a "
+    "eng:prove, 25-27 Nov 2026: for each machine class, the largest Large-image output of a "
     "row that ran on a plan of that class and passed its registered job marks. pc64 (cap 59.0, RTX 5090 32 GB, 64 GB PC): "
     "R4a-s, run 86eb9a49, 8x to 13056 x 16320 (also R2a ce0ed68c 4x 122.5 MP, R2b d2585f76 4x 156.8 MP, R3a-s 8f063134 6x "
     "199.3 MP and 8x 212.3 MP, R4b-s 3371c733 8x 212.3 MP, R8-s 09f1cab0 and R8-w 73f18b45 8x 212.9 MP). pc48 (cap 45.2 on a "
     "64 GB PC; Setup's floor stays 64 GB, installation.FLOOR_48_ON off): R6, run 1f23f727, 4x to 11200 x 14000 (and 4x 122.5 "
-    "MP). ws128 (cap 122.2, the two-card workstation, one card per image): W2b-1, run 962b87d9, 8x to 10240 x 12800 (and "
+    "MP). ws128 (cap 122.2, one card per image): W2b-1, run 962b87d9, 8x to 10240 x 12800 (and "
     "W1b-1 11683b13 4x 122.5 MP). Every Large-image row ran in the developer channel; R3a-s's registered Q4 and the "
     "unregistered Q11 readings fail on its 6x and 8x outputs, where the classic engine's own outputs of the same images also "
     "exceed them (eng:prove-check).")
 
 
-# Max's rule (27 Nov 2026): "a machine that has more ram than one tested should always be able to output at or higher than
-# the maximum output size of a tested machine with lower ram." So a class's Large-image limit is the largest proven figure of
+# tested computer with less memory. So a class's Large-image limit is the largest proven figure of
 # that class and of every class with less memory (class_limit_mp). Up to its own proven figure a class plans with its own
 # constants, as before; above it, with the constants (finish band budget and processes) of a class with less memory whose own
 # proof reached the size (plan_classes): the larger computer then runs the plan that passed on the smaller one, with more
-# memory to spare. On the 128 GB workstation that lifts the limit from 131 MP (W2b-1) to the 64 GB PC's 213 MP (R4a-s): its
+# memory to spare. On the 128 GB PC that lifts the limit from 131 MP (W2b-1) to the 64 GB PC's 213 MP (R4a-s): its
 # 4x of 2800 x 3500 (156.8 MP) and the 64 GB PC's 6x and 8x crops are planned with the 64 GB PC's constants, which the
-# workstation's own (6 GiB bands, 4 processes) would not fit at its cap. The outcome sweep (tests/test_ram_rule.py) finds no
+# 128 GB PC's own (6 GiB bands, 4 processes) would not fit at its cap. The outcome sweep (tests/test_ram_rule.py) finds no
 # image that a class with less memory admits and one with more refuses.
 def _classes_below(mclass):
     """The machine classes with less memory than mclass, from the most memory down."""
@@ -99,7 +98,7 @@ def _classes_below(mclass):
 
 
 def class_limit_mp(mclass, proven=None):
-    """The largest Large-image output (MP) a computer of this machine class takes (Max's rule): the largest proven figure
+    """The largest Large-image output (MP) a computer of this machine class takes (the RAM rule): the largest proven figure
     (proven: BANDED_PROVEN_MP, read now) of this class and of every class with less memory. 0.0 for no class."""
     proven = BANDED_PROVEN_MP if proven is None else proven
     if mclass not in MACHINE_CLASSES:
@@ -118,7 +117,7 @@ def plan_classes(mclass, out_mp, proven=None):
 
 # Switches that would move a plan the Classic engine can run onto the Large-image engine (section 3.1): all off in 5.0.2.
 UNLIGHTEN = False                       # plans 5.0.1 lightens for memory
-MAX_SAID_BES_TAKES_CAPPED = False       # plans a 5.0.1.x SAM cap refuses
+BES_TAKES_CAPPED = False               # plans a 5.0.1.x SAM cap refuses
 OFFER_AFTER_OOM = False                 # "try again with the Large-image engine" after an out-of-memory failure
 BOLT_BANDED = False                     # banded Bolt (B16) is built but not proven: it flips only after R1b and C4 in Prove
 
@@ -129,10 +128,10 @@ DEFAULT_FINISH = 'bxf-1'
 CANVAS = 'lanczos-1'
 RECIPE = 'r501'
 HALO_FIX = None
-# Halo Reduction (beta) (HANDOVER-ENGINE-CORE.md 13a): HALO-FIX.md still reads NOT FIXED, and Max chose a per-job option,
-# off by default ("Keep it off"), in place of a variant. A plan made with the job's option (plan_banded(..., halo=True))
+# Halo Reduction (beta): the halo record still reads NOT FIXED, and it is a per-job option,
+# off by default, in place of a variant. A plan made with the job's option (plan_banded(..., halo=True))
 # carries halo_fix HALO_REDUCTION, and its LAST stage dehalo_f (the clamp's output px per original px): that stage's finish
-# runs round 2's clamp (bxf-1 with the option's inputs), its band, planes, disk and minutes counted (engine/bxf/memory
+# runs the clamp (bxf-1 with the option's inputs), its band, planes, disk and minutes counted (engine/bxf/memory
 # DEHALO_*). Tier 3 cannot run it, so a plan that would finish at tier 3 is refused with HALO_TIER3_REASON. Without the
 # option every figure and constant is the one made before the option existed (halo_fix None, no dehalo_f).
 HALO_REDUCTION = 'edge3f'
@@ -157,7 +156,6 @@ BROWN_UNCAPPED_BPR, BROWN_CAPPED_BPR = 11.25, 2.0
 # the cache at 8 against torchsde's 45, on 3 latents (1, 6 and 50 MP renders) and 3 seeds each, at KSampler's karras
 # schedules of 30 executed steps for SDXL's sigma range: (a) plan2-g7-runtime (wave 2): denoise 1.0, 0.68 and 0.48, 27 of 27
 # cases (tests/fixtures/plan2_g7_runtime.json), none of which a Redux Look runs; (b) plan3-g7-redux-looks (wave 3,
-# plan-chk-6): every Look's own creative denoise of stages 0-2 and its structure denoise (Light to Extreme, 0.423-0.6448;
 # 20 values in 13 distinct schedules), 117 of 117 cases (tests/fixtures/plan3_g7_redux_looks.json). So Redux plans set
 # brownian_cache 8 (graph_banded passes it to the fork's brownian_cache input). A Custom recipe's denoise outside those
 # schedules was not compared. Only the expected figure falls; the upper X was measured with the full cache in it.
@@ -237,15 +235,14 @@ T3_BASE_GB, T3_BPO, T3_BPI = 1.0, 560, 24
 
 # --- banded Bolt (B16; contract bolt) ----------------------------------------------------------------------------------------
 MODES = {'redux': 'redux', 'standard': 'redux', 'bolt': 'bolt', 'fast': 'bolt'}   # the service's run modes and the plan's
-# Bolt's LoRA weight backup above Redux, at its measured upper value (ENGINE-FACTS 2.6: +5.1 GiB at a 122.5 MP render and
-# +7.2 GiB at 156.8 MP; Bolt renders at most 150 MP), in every phase of the worker that loaded it (not in a split stage's
-# fresh finish worker).
+# Bolt's LoRA weight backup above Redux, at its measured upper value (+5.1 GiB at a 122.5 MP render and +7.2 GiB at 156.8
+# MP; Bolt renders at most 150 MP), in every phase of the worker that loaded it (not in a split stage's fresh finish
+# worker).
 LORA_GB = 7.2
 
-# --- the memory model's missing terms (merge report item 13) --------------------------------------------------------------
 LFDM_BPO = 12                           # lf.dm run whole: 12 B per finish pixel (float32 RGB)
 # ... on a stage narrower than this: twice the width below which the worker runtime's tables (engine/bxf/g1_table.py
-# TABLES[1], the workstation's class, and TABLES[2], the render nodes') run lf.dm's conv whole at some band geometry: 1,459 px
+# TABLES[1], the 128 GB class, and TABLES[2], the test PCs') run lf.dm's conv whole at some band geometry: 1,459 px
 # (tests/test_plan3_refit.py sweeps lf.dm's own lookups through both tables). Wave 2 had 8,192 from torch 2.9.1's frontier.
 LFDM_NARROW_PX = 2918
 LFDM_NARROW_WAVE2 = 8192                # wave 2's (terms='wave2')
@@ -285,7 +282,6 @@ ALLOC_NODE_GB = {'CUUpscaleCanvas': ('P0', 0.04), 'CUBlurPlane': ('P0', 0.01), '
                  'CUSam3DetectLean': ('P0', 0.03), 'CUEncodePlane': ('sampling', 0.21), 'CUDecodePlane': ('decode', 0.01)}
 # ... and CUCannyPlane's CPU-device figures on top, until Prove measures the GPU worker (contracts.conservative_bounds): the
 # 0.779 GiB that survives purge delay 0 and gc (cause not identified) and a repeat call's peak above a single call's (0.311 to
-# 0.742 GiB), in every phase after Canny. The 0.78 GiB is also inside Canny's 1.54 above: counted twice on purpose (v6 lane).
 CANNY_KEPT_GB, CANNY_REPEAT_GB = 0.78, 0.75
 # What the previous stage's CUFinishBanded leaves in the engine the next stage starts in (eng:wp-2-integ-fix alloc-finish: two
 # calls in one fresh process, the defaults, the worker runtime), by the finish plane's MP up to which it was measured: tier 3
@@ -295,7 +291,6 @@ CANNY_KEPT_GB, CANNY_REPEAT_GB = 0.78, 0.75
 FINISH_RETAIN_T3 = ((18.27, 0.35), (36.55, 2.38), (73.12, 6.29))
 FINISH_RETAIN_T0 = ((73.12, 0.65),)
 FINISH_RETAIN_T0_WHOLE = ('lf.powo', 'lf.powr', 'lf.powx')
-# ... and the finish settings those figures were measured at (plan-chk3-2): tier 0 at a 2 GiB band budget and 1 process
 # (FINISH_RETAIN_BANDS: (band budget GiB, processes) pairs; None for tier 3, which takes neither: CUFinishBanded._tier3 runs
 # 5.0.1's whole finish without them), both tiers without protect and release masks (FINISH_RETAIN_MASKS). A stage's finish
 # may run with any of FINISH_MASKS: the planner plans from the size alone (a job's protected areas are its controls, which
@@ -303,7 +298,6 @@ FINISH_RETAIN_T0_WHOLE = ('lf.powo', 'lf.powr', 'lf.powx')
 # only where every setting the finish may run with was measured (finish_retention_gb). In 5.0.2 none is, so every stage after
 # the first starts in a fresh engine (its 'fresh_worker'; the service restarts the engine before the stage, contracts.restart,
 # and the plan counts SPLIT_MINUTES for it), as it would where counting the retention would bind admission. Never neither
-# (MIMALLOC_PURGE_DELAY is ruled out for 5.0.2: contracts.mimalloc). A registered retention measurement at 3 GiB / 2 and
 # 6 GiB / 4 processes with protect and release masks (eng:prove) is what would widen these sets.
 FINISH_RETAIN_BANDS = {'tier3': None, 'bxf': ((2.0, 1),)}
 FINISH_RETAIN_MASKS = ('none',)
@@ -326,7 +320,6 @@ def finish_retention_gb(st, mclass=None, masks=FINISH_MASKS):
     """What a finished stage's CUFinishBanded leaves in its engine (GiB), or None where that is not measured: above the
     measured sizes (FINISH_RETAIN_T3, FINISH_RETAIN_T0), for a tier-0 finish that ran other passes whole, at a band budget
     and process count other than those measured (FINISH_RETAIN_BANDS: the machine class's; None without one for tier 0),
-    or where any mask setting the finish may run with was not measured (FINISH_RETAIN_MASKS; plan-chk3-2). st: the previous
     stage (a stage dict or BandedStage, with its finish_tier and bxf_whole_passes); mclass: the plan's machine class; masks:
     the mask settings (FINISH_MASKS names) its finish may run with, by default every one, since the planner cannot see them."""
     if not set(masks) <= set(FINISH_MASKS):
@@ -462,7 +455,6 @@ def run_mode(mode):
 def bolt_recipe():
     """The installed Fast recipe's plan constant, 'name@version' (engine/fast_recipe.py), or None when the Large-image engine
     cannot make it: none is installed, it does not check, or it is not graph_banded.BOLT_RECIPE, the one recipe
-    graph_banded.bolt_patch copies (contract bolt; the wave-2 merge's finding: a plan made with another recipe, such as the
     fake engine's CU_FAST_TEST stand-in, was admitted and then refused at the stage for the wrong reason). A Bolt plan is
     then refused in plain words before the start (BOLT_UNAVAILABLE)."""
     from engine import fast_recipe, graph_banded
@@ -612,7 +604,7 @@ def stage_peaks(st, mclass, split, brownian_capped=None, tier=None, lora_gb=None
 
 
 def split_needed(st, mclass, cap, tier=None, lora_gb=None, terms=True):
-    """L3r per stage (section 2.8): on the 128 GB workstation, every stage whose upper bound the finish phase binds (so a
+    """L3r per stage (section 2.8): on the 128 GB PC, every stage whose upper bound the finish phase binds (so a
     second image fits beside it); on a 64 GB or 48 GB PC, a stage whose 1.05 x upper bound without the split is over the cap
     less 1 GiB."""
     up = stage_peaks(st, mclass, False, tier=tier, lora_gb=lora_gb, terms=terms)['up']
@@ -720,7 +712,6 @@ def stage_starts(prev, mclass=None):
 
 def _banded_stages(raw, mclass, cap, tier=None, lora_gb=0.0, table=None, mode='redux', halo=False):
     """The Large-image stages of `raw` with their bounds, and each stage's unrounded upper bound (admission compares those:
-    plan-chk-1). tier and table: one plan's table_state (a 'bxf' stage planned with a table records and counts the table's
     finish bound, finish_bound; without one, the override's figures). Each stage after the first counts the previous finish's
     retention where it is measured and fits, else starts in a fresh engine (stage_starts): never neither. halo: the last stage
     runs Halo Reduction (beta) (its dehalo_f: the stage's factor x its input width / the job's input width)."""
@@ -769,7 +760,6 @@ def _refuse(w0, h0, factor, out, reason):
 BOLT_UNAVAILABLE = 'Bolt is not available for the Large-image engine in this version.'   # _bolt_reason's first sentence
 
 
-# Build wave 3 (A10, plan-chk-2, the recorded copy findings): every refusal of this planner names the Large-image engine and
 # the size, a computer's memory class says GB, and an article before a number follows how the number is spoken.
 def _a(n):
     """'an' before a number spoken with a vowel sound (8, 11, 18, 80-89, 8,000, 11,000, 18,000, ...), else 'a'."""
@@ -814,7 +804,7 @@ def _tier3_reason(raw, out):
 
 
 def memory_figures(admit, cap):
-    """(need, limit), whole GB, as the Large-image memory refusals state them (check CHK-1, WP4P-C5). Admission refuses
+    """(need, limit), whole GB, as the Large-image memory refusals state them. Admission refuses
     when admit (MARGIN x the upper bound, unrounded) is over cap - CAP_SPARE_GB, so the words state that comparison: the
     need is admit rounded up and the limit is cap - CAP_SPARE_GB rounded down. A refused image's need therefore always
     reads more than its limit (never '58 GB ... more than the 59 GB' at the boundary)."""
@@ -877,7 +867,7 @@ def plan_banded(width, height, factor, cap, classic=None, mode='redux', proven=N
         if why:
             return _refuse(w0, h0, factor, out, why)
     lora = LORA_GB if mode == 'bolt' else 0.0
-    least = None                                # Max's rule: this class's constants, or above its proof a smaller class's
+    least = None                                # the RAM rule: this class's constants, or above its proof a smaller class's
     for pc in plan_classes(mclass, out[0] * out[1] / 1e6, proven):
         stages, uppers = _banded_stages(raw, pc, cap, tier, lora, table, mode, halo=bool(halo) and tier == 'bxf')
         admit = MARGIN * max(uppers)            # the unrounded upper bound (plan-chk-1); peak_ram_gb shows it rounded

@@ -8,7 +8,6 @@ wave 3, contracts.conservative_bounds and contracts.restart). Sizes and figures 
     SPLIT_MINUTES): never neither;
 (d) the disk figure covers the stage folder at the finish, with the measured BXF scratch;
 (e) LFDM_NARROW_PX comes from the worker runtime's tables;
-(f) admission compares 1.05 x the unrounded upper bound (plan-chk-1);
 and terms='wave2' gives wave 2's figures exactly (tests/fixtures/plan3_wave2_stage_figures.json, taken at the base)."""
 import dataclasses
 import json
@@ -161,7 +160,6 @@ class EveryTermCoversItsMeasurement(unittest.TestCase):
     def test_the_retention_is_carried_only_inside_its_measured_domain(self):
         """plan-chk3-2: alloc-finish ran the finish without protect and release masks, tier 0 at a 2 GiB band budget and
         1 process (tests/fixtures/plan3_measurements.json finish_retention.domain). A tier-0 finish at the 64 GB PC's
-        3 GiB / 2 or the workstation's 6 GiB / 4 is not measured; neither is any finish with masks, and the planner cannot see
         a job's masks, so by default (every mask setting) nothing is carried."""
         dom = MEAS['finish_retention']['domain']
         self.assertEqual(B.FINISH_RETAIN_BANDS['bxf'], ((dom['band_budget_gb'], dom['processes']),))
@@ -346,7 +344,6 @@ class TheEngineTerms(unittest.TestCase):
 
     def test_inside_a_measured_domain_the_retention_is_carried(self):
         """With every mask setting measured (patched), a stage after a tier-3 finish of at most 73.12 MP carries its figure
-        on any class (it fits on the 64 GB PC and the workstation here), and after a tier-0 finish only on the pc48 class
         (2 GiB, 1 process); elsewhere it starts fresh."""
         n, fresh, carried, tier3_classes = self.check_starts(True)
         self.assertGreater(n, 20)

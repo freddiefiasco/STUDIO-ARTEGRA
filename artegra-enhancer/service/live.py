@@ -261,6 +261,28 @@ class LiveCanvas:
         x1, y1 = min(1.0, (ox + ow) / self.ow), min(1.0, (oy + oh) / self.oh)
         return {'x': round(x0, 5), 'y': round(y0, 5), 'w': round(max(0.0, x1 - x0), 5), 'h': round(max(0.0, y1 - y0), 5)}
 
+    def _adopt_pass_locked(self, meta):
+        """A pass frame (start, group or window) names its pass and sampler node, as every engine
+        frame does; when the progress feed dropped and reconnected in the middle of a pass, the pass's init frame is lost,
+        so the pass and its index are taken from the first such frame of a pass the canvas does not know yet (the picture
+        then starts from the stage's starting picture). Called with self.lock held."""
+        try:
+            p = int(meta.get('pass') or 0)
+        except (TypeError, ValueError):
+            return
+        if p < 1 or (self.pass_name is not None and p == self.pass_index):
+            return
+        self.pass_index = p
+        self.pass_name = self.samplers.get(str(meta.get('node'))) or ('structure', 'detail')[(p - 1) % 2]
+        self.state = 'sampling'
+        if self.img is None:
+            self.img = self.start_img.copy() if self.start_img is not None else Image.new('RGB', self.size, (46, 46, 46))
+            self.preview = self.preview or self.mode
+        self.paint_seq += 1
+        if self.log is not None:
+            self.log.info('live_pass_adopted', f'The live picture took pass {p} ({self.pass_name}) from a mid-pass frame',
+                          job=self.jid, item=self.iid, data={'pass': p, 'node': meta.get('node'), 'kind': meta.get('kind')})
+
     def on_frame(self, meta, jpeg=b''):
         kind = meta.get('kind')
         now = self.clock()
@@ -292,6 +314,8 @@ class LiveCanvas:
                 self.fallback = True
                 self._drop_full_locked('rough')     
             card = int(meta.get('card') or 0)
+            if kind in ('start', 'group', 'win'):
+                self._adopt_pass_locked(meta)
             if kind == 'init':
                 self.pass_index = int(meta.get('pass') or (self.pass_index + 1))
                 self.pass_name = self.samplers.get(str(meta.get('node'))) or ('structure', 'detail')[(self.pass_index - 1) % 2]
@@ -768,7 +792,6 @@ class LiveBoard:
     def drop(self, jid, iid):
         """The image has no live picture any more (done, cancelled, queued again). Its last canvas and miniature JPEGs stay
         servable for GONE_KEEP_S (recent()), never listed by /api/live: a request the tab sent for the seq it had just read
-        would otherwise come back 404 (12 Nov, QA Q-12 / integrator I1: CuMiniature's live-thumb.jpg?seq=38 at the end of
         an image, a Qt warning that failed the real-service run of record)."""
         with self._lock:
             a = self._live.pop((jid, iid), None)

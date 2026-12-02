@@ -3,7 +3,7 @@ developer build made by tools/make_dev_build.py says 'dev'.
 
 A developer build, and only a developer build:
 - accepts a job's `dev_force_engine: 'banded'`, which runs the Classic engine's own plan through the Large-image engine (the
-  1:1 comparison Max's rule needs; never the default, never set by any setting or by the app itself);
+  1:1 comparison the RAM rule needs; never the default, never set by any setting or by the app itself);
 - may admit Large-image plans up to DEV_PROVEN_MP for its own proof runs (the release figures stay
   engine/banded_plan.BANDED_PROVEN_MP).
 A release build refuses a job that carries the field, at submit, in plain words."""

@@ -23,7 +23,7 @@ QtObject {
     function open() {
         try {
             location = _defaultLocation()
-            // Beta layer (audit AUD-38): the file is given when the Settings object is made, as a file URL. Set after
+            // Beta layer: the file is given when the Settings object is made, as a file URL. Set after
             // creation it was ignored, and every copy (demo, test folders, the installed app) shared one set of
             // preferences in the registry.
             _settings = Qt.createQmlObject('import QtCore; Settings { category: "CreativeUpscalerTab"; location: '

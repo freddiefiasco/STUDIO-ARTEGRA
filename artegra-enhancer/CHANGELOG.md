@@ -1,5 +1,14 @@
 # Changelog
 
+## 6.0.0-beta.1
+
+- **Turbo**, a third mode beside Redux and Bolt, for drafts and large batches. It makes 2× at the Default Look only, on one graphics card per image, for images up to 2800 × 3500 px (about 9.8 MP). On our test PCs its passes took about a third of Redux's time and about two thirds of Bolt's. Its results can show small texture and colour differences from Redux, slightly stronger dark halos at edges on some images, and stronger tile seams on one test image (see [KNOWN-ISSUES.md](KNOWN-ISSUES.md)); check them at 100 % and use Redux for finals. A Turbo result is saved as `name_cu2x_turbo.png`, in the Drafts subfolder as Bolt's results are while that preference is on. An image Turbo cannot make, because of its size or this computer's memory, stays in Redux, and the mode's row says why.
+- Setup downloads one more model file for Turbo, about 790 MB, and shows its terms. Over an existing installation, Setup is designed to ask you to accept the terms again before it downloads the file.
+- **Halo Reduction (beta)**, an optional switch under the Mode rows. It is off by default, for every image, preset and new installation; turn it on for the images you choose. It softens the light and dark outlines the enhancement leaves along strong edges. It may lighten the sides of thin dark lines at 4× and above. It is not available for Turbo images yet: they run without it, and the switch says so. A preset keeps it with the mode.
+- Bolt stays at 2×. Bolt at 4× is planned for a later version.
+- A redesigned window: the image table, the picture, a panel with the mode rows and the image settings, a status row, new dialogs and setup pages, and Preferences in place of Settings.
+- Turbo and Halo Reduction (beta) are released by Studio Artegra's decision although not every planned test of them passed; [VALIDATION.md](docs/VALIDATION.md) says what the tests found.
+
 ## 5.0.2-beta.2
 
 - Zooming in on a result or a source now shows full-resolution detail. From 5.0.0 on, the viewer stretched the 2048 px preview beyond that size, because its requests for the detail were refused.

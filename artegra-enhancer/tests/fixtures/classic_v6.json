@@ -1,0 +1,21 @@
+{
+ "about": "v6's registered change to the classic engine's files, on top of 5.0.2's (sam_lean_5_0_2.diff): the speed port, which changes no pixel by construction and is off in every graph while service/engine_options.SPEED_PORT_PROVEN is False; and Halo Reduction (beta) on the last pass (v4finish_halo.py, graph_v5t.apply_halo_reduction), which changes pixels only for a job that asks for it and is listed only while service/engine_options.halo_ported() holds. Written by tests/fixtures/classic_v6_record.py.",
+ "changed_definitions": {
+  "engine/graph_v5t.py": [
+   "HALO_MODES",
+   "apply_halo_reduction",
+   "apply_speed_port"
+  ],
+  "node_pack/claude_creative/__init__.py": [
+   "ClaudeUpscaleModelTiled",
+   "ClaudeV4Finish",
+   "_dat2_masks"
+  ]
+ },
+ "classic_tree_sha256": "e631a1e3483ea62d5bfe16e0e3ab18842748c428b9de84d5069c277939b8eb57",
+ "new_files": {
+  "node_pack/claude_creative/dat_fast.py": "87d4b916a0ecc4529c92b43f807f3160302dd0cd446ec864d51bd7c5193397bd",
+  "node_pack/claude_creative/v4finish_halo.py": "b0e73d30727c8513ec79abb198bdbeb9f880b16e79fd9653c4faa9cc6a310cc1",
+  "node_pack/claude_creative/v4finish_par.py": "3448a3e8e54ea43f4831beeab70722843339e2e4e54c0817c92a160f7f2bcda9"
+ }
+}

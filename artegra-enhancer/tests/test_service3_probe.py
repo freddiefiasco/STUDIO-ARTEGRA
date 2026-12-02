@@ -1,4 +1,4 @@
-"""5.0.2 build wave 3, the start-up probe run by the service (G1u; BUILD-WAVE-3 contracts.g1u; service/bxf_probe.py): its
+"""5.0.2 build wave 3, the start-up probe run by the service (G1u; contracts.g1u; service/bxf_probe.py): its
 command line, the table written atomically (a partial table is never read), exit 2 and 3 leaving tier 3 with a plain reason,
 the kill at the service's deadline, never beside a running image, its commit counted in admission, the waiting image's
 message with its upper bound, the re-plan once the table lands, and a refused image asking for the probe.
@@ -195,7 +195,6 @@ class TheProbeRun(ProbeBase):
         for widths, bands in (([16000], [6.0]), ([16000, 32000], [3.0]), ([8192], [2.0])):
             m = bxf_probe.probe_minutes(widths, bands)
             self.assertGreaterEqual(m * 60, bxf_probe.probe_seconds(widths, bands) + bxf_probe.PROBE_KILL_GRACE_S)
-        # at least the measured 20 min of fin-g1u-rt for its widths on this workstation's CPU
         self.assertGreaterEqual(bxf_probe.probe_seconds([14000], [6.0]), 1209)
 
 

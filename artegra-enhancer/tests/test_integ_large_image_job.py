@@ -1,4 +1,4 @@
-"""The whole Large-image job on the fake engine, in this process (BUILD-WAVE-2 package integ, item 2): no service and no port.
+"""The whole Large-image job on the fake engine, in this process: no service and no port.
 
 A Runner made with the app's own parts (config, Settings, JobStore, MediaLibrary, Logger) but without its start-up (no scheduler
 or health thread, no HTTP server), a worker of the service's own class (service/workers.Worker) whose fake engine runs in this
@@ -11,7 +11,6 @@ streamed writers of service/plane_io.py), and the viewer routes of service/api.p
 in-process.
 
 Covered: full-width plans whose longest side is 28,000 px and 32,000 px, every pass; every node of the merged
-graph_banded.NODE_SPECS in the graphs the engine was given; the split finish (the workstation class splits every stage) and
 the one-prompt stage (the 64 GB class); resume from the sub-stage checkpoint after the engine died in prompt B of a pass (a new
 Runner on the same state, as after a restart); every writer (PNG 8 and 16, TIFF 16 and BigTIFF, JPEG) on an RGBA input; the
 viewer's lossless region, proxy and sized copy cut from the result plane; the developer force switch (plan_forced). Thin
@@ -45,7 +44,7 @@ from tests.service.helpers import SPLIT_FACTOR, SPLIT_WIDTH, gradient, read_png1
 
 ROOT = Path(__file__).resolve().parents[1]
 PROVEN = {'ws128': 2000.0, 'pc64': 2000.0, 'pc48': 2000.0}
-RAM_WS, RAM_PC = 128.0, 61.56              # the workstation's class (cap 122.8 GiB) and a 64 GB PC's (59.0 GiB)
+RAM_128GB, RAM_PC = 128.0, 61.56
 FULL_AREA = os.environ.get('CU_INTEG_FULL_AREA') == '1'
 
 
@@ -269,7 +268,7 @@ PROTECT_ALL = {'protect': ['people', 'furniture', 'vehicles', 'windows', 'archit
 
 
 class Base(unittest.TestCase):
-    ram_gb = RAM_WS
+    ram_gb = RAM_128GB
 
     def setUp(self):
         self.td = Path(tempfile.mkdtemp(prefix='cu-integ-'))
@@ -312,7 +311,7 @@ class Base(unittest.TestCase):
 
 
 class Every32000PxPass(Base):
-    """8x of 4000 x H on the workstation class: 32,000 x 8H px in three passes, each with the split finish. H is the
+    """
     smallest strip height whose plan splits every pass there, chosen from the planner at run time (contracts.split_premise;
     160 px at the wave-2 merge, when 4000 x 64 kept its first passes whole: tests/test_wave2_merge.py)."""
 
@@ -502,7 +501,7 @@ class TheForceSwitch(Base):
 
 @unittest.skipUnless(FULL_AREA, 'the full-area stage needs about 60 GB of free work disk: CU_INTEG_FULL_AREA=1')
 class FullAreaStage(Base):
-    """8x of 3500 x 2188 on the workstation class: its last pass is a full-area 14,000 x 8,752 -> 28,000 x 17,504 px stage
+    """
     (490 MP, over the 300 MP whole finish, so banded_plan.BXF_AVAILABLE is set test-locally as the plan's tier needs)."""
 
     def test_the_last_pass_at_full_area(self):

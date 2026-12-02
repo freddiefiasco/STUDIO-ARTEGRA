@@ -10,7 +10,7 @@ ORGANIZATION = "Studio Artegra"
 # The name and version a person sees. APP_NAME and ORGANIZATION stay as they were: they set the state folder,
 # the single-instance name and the Qt settings, so an upgrade from an alpha keeps everything.
 DISPLAY_NAME = "Artegra Enhancer (Beta)"
-VERSION = "5.0.2-beta.2"
+VERSION = "6.0.0-beta.1"
 APP_ID = "{2B6628CA-E890-46BF-A894-E5D1E004707F}"
 PORTS = range(18950, 18970)
 
@@ -24,11 +24,15 @@ def read_choices(path: Path) -> dict:
     return {key: str(data.get(key, "")) for key in ("models_dir", "output_dir", "runtime_dir")}
 
 
+OUTPUT_AWAY = "Your output folder isn't available. Reconnect its drive, or choose another folder in Preferences."
+
+
 def service_configuration(choices: dict, *, demo: bool = False) -> dict:
     """Translate managed installation locations into the service's path contract."""
     output = Path(choices.get("output_dir") or "")
     if not choices.get("output_dir") or not output.is_dir() or not os.access(output, os.W_OK):
-        raise ValueError("The output folder isn't available. Choose another save location in Settings.")
+        # v6's words: Preferences is v6's dialog, and a drive may only be away
+        raise ValueError(OUTPUT_AWAY)
     if demo:
         return {"default_output_dir": str(output.resolve())}
     models = Path(choices.get("models_dir") or "")

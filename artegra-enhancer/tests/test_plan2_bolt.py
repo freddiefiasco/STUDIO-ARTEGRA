@@ -189,7 +189,7 @@ class BoltPlans(unittest.TestCase):
             self.assertIn('9 MP', p.reason)
 
     def test_the_lora_backup_is_counted_at_its_upper_value(self):
-        self.assertGreaterEqual(B.LORA_GB, 7.2)                     # ENGINE-FACTS 2.6: +5.1 and +7.2 GiB measured above Redux
+        self.assertGreaterEqual(B.LORA_GB, 7.2)
         st = B.stage_choice((3000, 3000), 2, 0)
         for tier in ('bxf', 'tier3'):
             red = B.stage_peaks(st, 'pc64', False, tier=tier)['phases_up']

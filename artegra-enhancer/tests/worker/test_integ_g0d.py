@@ -1,4 +1,4 @@
-"""Gate G0d after the worker whitelist (BUILD-WAVE-2 package integ, item 1): with claude_banded whitelisted, ComfyUI imports the
+"""Gate G0d after the worker whitelist: with claude_banded whitelisted, ComfyUI imports the
 whole Large-image pack (its __init__.py, so every node module, the banded exact finish and dev_vram) beside the classic pack.
 Here both packs are loaded the way ComfyUI's custom-node loader loads them (nodes.load_custom_node: each folder's __init__.py,
 registered in sys.modules under the folder's path name before it runs, the folders in os.listdir order, so claude_banded

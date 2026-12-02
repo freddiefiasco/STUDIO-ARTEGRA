@@ -1,0 +1,194 @@
+--- engine/graph_v5t.py
++++ engine/graph_v5t.py
+@@ -184,2 +184,57 @@
+                     v['inputs'][name] = [mg, val[1]]
++    return g
++
++
++def apply_speed_port(graph, threads=0, fast=False):
++    """The v6 speed port on a built stage graph (Redux, Bolt or Turbo): `threads` on every
++    ClaudeV4Finish (F1, the threaded finish; 0 = today's code path, and no input is added) and `fast` True on every
++    ClaudeUpscaleModelTiled (D1, DAT2's masks built on the GPU; False = no input added). Both change no pixel. With
++    threads 0 and fast False the graph is returned unchanged, byte for byte; otherwise a copy with only those inputs set."""
++    if isinstance(threads, bool) or not isinstance(threads, int) or not 0 <= threads <= 64:
++        raise ValueError(f'threads must be a whole number from 0 to 64 (got {threads!r})')
++    if not isinstance(fast, bool):
++        raise ValueError(f'fast must be true or false (got {fast!r})')
++    if threads == 0 and not fast:
++        return graph
++    g = {k: {'class_type': v['class_type'], 'inputs': dict(v['inputs'])} for k, v in graph.items()}
++    for node in g.values():
++        if threads and node['class_type'] == 'ClaudeV4Finish':
++            node['inputs']['threads'] = threads
++        elif fast and node['class_type'] == 'ClaudeUpscaleModelTiled':
++            node['inputs']['fast'] = True
++    return g
++
++
++HALO_MODES = (None, 'edge3f')      # v6 Halo Reduction (beta) on a classic pass: None = 5.0.1's finish
++
++
++def apply_halo_reduction(graph, dehalo=None, anchor=None, anchor_factor=None):
++    """v6 Halo Reduction (beta) on a built classic stage graph (Redux or Bolt; the runner gives it to a job's LAST pass only):
++    the pass's one ClaudeV4Finish gets dehalo 'edge3f' (node_pack/claude_creative/
++    v4finish_halo.py); for a later pass also the anchor, a LoadImage of `anchor` (the original job input resampled to this
++    pass's input frame and padded as the pass input is; images.halo_anchor) added as a new node after every other, so no
++    node is renumbered, and anchor_factor (output px per original px, >= 1). The finish must run in one process (threads 0:
++    the speed port never runs with it). dehalo None: the graph itself, unchanged; otherwise a copy with only those added."""
++    if dehalo not in HALO_MODES:
++        raise ValueError(f'dehalo must be one of {HALO_MODES} (got {dehalo!r})')
++    if dehalo is None:
++        if anchor is not None:
++            raise ValueError('an anchor is given only with Halo Reduction')
++        return graph
++    if anchor is not None and (isinstance(anchor_factor, bool) or not isinstance(anchor_factor, (int, float))
++                               or not float(anchor_factor) >= 1.0):
++        raise ValueError(f'an anchor needs anchor_factor >= 1 (got {anchor_factor!r})')
++    g = {k: {'class_type': v['class_type'], 'inputs': dict(v['inputs'])} for k, v in graph.items()}
++    fins = [k for k, n in g.items() if n['class_type'] == 'ClaudeV4Finish']
++    if len(fins) != 1:
++        raise ValueError(f'a classic pass graph has one ClaudeV4Finish (found {len(fins)})')
++    inp = g[fins[0]]['inputs']
++    if inp.get('threads'):
++        raise ValueError('Halo Reduction runs only in the one-process finish (threads 0)')
++    inp['dehalo'] = dehalo
++    if anchor is not None:
++        nid = str(max(int(k) for k in g) + 1)
++        g[nid] = {'class_type': 'LoadImage', 'inputs': {'image': str(anchor)}}
++        inp['anchor'] = [nid, 0]
++        inp['anchor_factor'] = float(anchor_factor)
+     return g
+--- node_pack/MANIFEST.json
++++ node_pack/MANIFEST.json
+@@ -2,8 +2,12 @@
+   "source": "Validated v5 preview snapshot cd2fd9c2f7eec3c7347d57afbd5260a1aaf61e4637a7952999fd1ee0763f6342; public source adaptation",
+-  "synced": "2026-11-12T22:43:51+1100",
+-  "amended": "5.0.2: sam_lean.py added (ClaudeSAM3DetectLean) and registered in __init__.py; every other file is the snapshot's",
++  "synced": "2026-11-28T02:40:00+1100",
++  "amended": "5.0.2: sam_lean.py added (ClaudeSAM3DetectLean) and registered in __init__.py. v6: the speed port (v4finish_par.py, dat_fast.py; ClaudeV4Finish threads, ClaudeUpscaleModelTiled fast); Halo Reduction (beta) on the classic executor (v4finish_halo.py; ClaudeV4Finish dehalo, anchor, anchor_factor); every other file has the snapshot's code, comments aside",
+   "files": {
+     "__init__.py": {
+-      "sha256": "9d8c7944e7d92d2fa4d4d5b27631f5d559aa04ae58eef74c89bc7cc7f434e202",
+-      "bytes": 40173
++      "sha256": "4472f8d6cd1a46137b7b020562d462fffc90beffdd83e6b20281d0d43a6ef5da",
++      "bytes": 43895
++    },
++    "dat_fast.py": {
++      "sha256": "87d4b916a0ecc4529c92b43f807f3160302dd0cd446ec864d51bd7c5193397bd",
++      "bytes": 9232
+     },
+@@ -22,4 +26,4 @@
+     "sam_lean.py": {
+-      "sha256": "3d3094aa830d8d799a6b29028321f2d2b65ca6ed09a97ba66ec0e6c104cc48b6",
+-      "bytes": 6071
++      "sha256": "905375ac6dfd77bd7271a943989ea902a0939f2b30c0621a7c673ac0f1d1c6b1",
++      "bytes": 6034
+     },
+@@ -36,5 +40,13 @@
+       "bytes": 44396
++    },
++    "v4finish_halo.py": {
++      "sha256": "b0e73d30727c8513ec79abb198bdbeb9f880b16e79fd9653c4faa9cc6a310cc1",
++      "bytes": 26513
++    },
++    "v4finish_par.py": {
++      "sha256": "3448a3e8e54ea43f4831beeab70722843339e2e4e54c0817c92a160f7f2bcda9",
++      "bytes": 44763
+     }
+   },
+-  "tree_sha256": "61398a8e40029290777f1ebcb8f97c77569efa1046c7d06ea5d71d418e04b4ae"
++  "tree_sha256": "e631a1e3483ea62d5bfe16e0e3ab18842748c428b9de84d5069c277939b8eb57"
+ }
+--- node_pack/claude_creative/__init__.py
++++ node_pack/claude_creative/__init__.py
+@@ -471,2 +471,24 @@
+     keep_blacks render, lf hybmin, clamp agree5, glow skygaps (offline v4build v4f_nohc + v4final.py; v4finish.V4F)."""
++    HALO_MODES = ('off', 'edge3f')     # v6 Halo Reduction (beta): dehalo (v4finish_halo.py); 'off' = 5.0.1's finish
++
++    @staticmethod
++    def halo_inputs(dehalo='off', anchor=None, anchor_factor=0.0, threads=0):
++        """ClaudeV4Finish's Halo Reduction (beta) inputs checked before any work: None for 5.0.1's finish (dehalo 'off'), else
++        {'dehalo', 'anchor_factor' (None for a first pass)}; anything else is refused in plain words. The speed port's threaded
++        finish (threads > 0) has no Halo Reduction path, so the two are never given together (engine_options.speed_port_for)."""
++        if dehalo not in ClaudeV4Finish.HALO_MODES:
++            raise ValueError(f'ClaudeV4Finish: dehalo must be one of {", ".join(ClaudeV4Finish.HALO_MODES)} (got {dehalo!r})')
++        if dehalo == 'off':
++            if anchor is not None:
++                raise ValueError('ClaudeV4Finish: an anchor is given only with dehalo edge3f')
++            return None
++        if int(threads) > 0:
++            raise ValueError('ClaudeV4Finish: Halo Reduction runs only in the one-process finish (threads 0)')
++        if anchor is None:
++            return {'dehalo': dehalo, 'anchor_factor': None}
++        number = isinstance(anchor_factor, (int, float)) and not isinstance(anchor_factor, bool)
++        if not number or not float(anchor_factor) >= 1.0:
++            raise ValueError(f'ClaudeV4Finish: an anchor needs anchor_factor >= 1 (got {anchor_factor!r})')
++        return {'dehalo': dehalo, 'anchor_factor': float(anchor_factor)}
++
+     @classmethod
+@@ -485,3 +507,6 @@
+                              "fin_b0_hi": ("FLOAT", {"default": 2.4, "min": 1.6, "max": 1000.0, "step": 0.1}),
+-                             "release": ("MASK",), "island_after_lf": ("BOOLEAN", {"default": False})}}
++                             "release": ("MASK",), "island_after_lf": ("BOOLEAN", {"default": False}),
++                             "threads": ("INT", {"default": 0, "min": 0, "max": 64}),
++                             "dehalo": (list(cls.HALO_MODES), {"default": "off"}), "anchor": ("IMAGE",),
++                             "anchor_factor": ("FLOAT", {"default": 0.0, "min": 0.0, "max": 64.0, "step": 0.01})}}
+     RETURN_TYPES = ("IMAGE",)
+@@ -492,5 +517,11 @@
+             protect=None, quantize_8bit=True, keep_blacks='pre_narrow', clamp='lead', lf='hyb', glow='none', fin_b0_hi=2.4,
+-            release=None, island_after_lf=False):
++            release=None, island_after_lf=False, threads=0, dehalo='off', anchor=None, anchor_factor=0.0):
+         import numpy as np
+         from .v4finish import v4_finish, to_u8, quantize_8bit as q8
++        halo = self.halo_inputs(dehalo, anchor, anchor_factor, threads)   # None: 5.0.1's finish, every line below as 5.0.1 runs it
++        if int(threads) > 0:   # v6 speed port F1: the same finish in worker threads (v4finish_par.py); 0 = the code below
++            from .v4finish_par import v4_finish_par as _par
++            v4_finish = (lambda *a, **k: _par(*a, threads=int(threads), **k))
++        if halo is not None:   # v6 Halo Reduction (beta), the last pass only (engine/graph_v5t.apply_halo_reduction)
++            from .v4finish_halo import v4_finish_halo as v4_finish
+         if smooth_hi <= smooth_lo:
+@@ -510,2 +541,9 @@
+                 a = [q8(x) for x in a]
++            kw = {}
++            if halo is not None and anchor is not None:   # a later last pass: the original at this pass's input frame
++                an = anchor[min(i, anchor.shape[0] - 1)].detach().cpu().float().numpy()[..., :3]
++                an = q8(an) if quantize_8bit else an
++                if an.shape[:2] != a[3].shape[:2]:
++                    raise ValueError(f'ClaudeV4Finish: the anchor {an.shape[:2]} must be the pre size {a[3].shape[:2]}')
++                kw = dict(anchor=an, anchor_factor=halo['anchor_factor'])
+             o = v4_finish(*a, pm[i] if per_image else pm, smooth=(smooth_lo, smooth_hi), protect_dilate=protect_dilate, protect_feather=protect_feather,
+@@ -513,3 +551,3 @@
+                           fin_b0_hi=None if float(fin_b0_hi) == 2.4 else float(fin_b0_hi), release=rm,
+-                          island_after_lf=bool(island_after_lf))
++                          island_after_lf=bool(island_after_lf), **kw)
+             o = to_u8(o).astype(np.float32) / 255.0 if quantize_8bit else np.clip(o, 0, 1).astype(np.float32)
+@@ -610,2 +648,11 @@
+ 
++def _dat2_masks(upscale_model, fast):
++    """The v6 speed port's D1 for one DAT2 call: dat_fast.gpu_masks when `fast`, else nothing (the stock code)."""
++    if not fast:
++        import contextlib
++        return contextlib.nullcontext()
++    from . import dat_fast
++    return dat_fast.gpu_masks(upscale_model)
++
++
+ class ClaudeUpscaleModelTiled:
+@@ -619,3 +666,4 @@
+                              "margin": ("INT", {"default": 64, "min": 0, "max": 256}),
+-                             "blend": ("INT", {"default": 16, "min": 1, "max": 256})}}
++                             "blend": ("INT", {"default": 16, "min": 1, "max": 256})},
++                "optional": {"fast": ("BOOLEAN", {"default": False})}}
+     RETURN_TYPES = ("IMAGE",)
+@@ -624,3 +672,3 @@
+ 
+-    def run(self, upscale_model, image, tile=512, margin=64, blend=16):
++    def run(self, upscale_model, image, tile=512, margin=64, blend=16, fast=False):
+         import comfy.model_management as mm
+@@ -638,3 +686,5 @@
+             try:
+-                with torch.no_grad():
++                # v6 speed port D1 (fast): DAT2's shifted-window masks are built on the GPU (dat_fast.gpu_masks; only for the
++                # audited spandrel DAT.py, else the stock code runs); the tiler and its arithmetic are unchanged.
++                with torch.no_grad(), _dat2_masks(upscale_model, fast):
+                     s = margin_tiled_upscale(x, lambda a: upscale_model(a.float()), scale, tile, margin, blend)
