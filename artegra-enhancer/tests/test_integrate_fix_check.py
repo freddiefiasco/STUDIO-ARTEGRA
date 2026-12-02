@@ -14,6 +14,7 @@ from unittest import mock
 from engine import banded_plan
 from service import bxf_probe, ui_facts
 from service.errors import ApiError
+from service.runner import Runner
 import tests.test_integ_large_image_job as J
 import tests.test_service3_g1u as G
 from tests.test_service3_probe import StubProbe
@@ -27,6 +28,11 @@ class TheCheckIsReachableFromThePlanCard(G.ServiceBase):
         self.env = G.unmatched_env()
         self.stub = StubProbe(self.td, self.env)
         p = mock.patch.dict(os.environ, self.stub.vars)
+        p.start()
+        self.addCleanup(p.stop)
+        # starting 4x of 3500 x 2188 asks for about 58 GB free in the work folder (a 122.5 MP finish's planes); these
+        # tests start it to see the plan accepted and never run it, so this machine's free space is not asked
+        p = mock.patch.object(Runner, '_check_free', lambda runner, path, need, label: None)
         p.start()
         self.addCleanup(p.stop)
 

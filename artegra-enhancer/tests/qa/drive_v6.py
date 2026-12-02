@@ -1612,6 +1612,12 @@ if SCENARIO in ("motion", "motion_proof"):
     from host import platform_settings
     platform_settings.client_area_animation = lambda: False   # as Windows reports with Animation effects turned off
     os.environ.pop("AE_REDUCE_MOTION", None)
+if SCENARIO == "motion_strip":
+    # G15 records the motion with Animation effects on, whatever the machine has: where Windows reports them off,
+    # the window rightly takes its reduced path (no rise, no travel)
+    from host import platform_settings
+    platform_settings.client_area_animation = lambda: True    # as Windows reports with Animation effects turned on
+    os.environ.pop("AE_REDUCE_MOTION", None)
 QtQml.QQmlApplicationEngine = CapturedEngine
 QtWidgets.QApplication = DrivenApplication
 code = host.main(["--demo", "--state", str(STATE)])

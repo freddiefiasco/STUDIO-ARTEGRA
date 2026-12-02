@@ -14,6 +14,8 @@ and the clamp on its last pass, where that fits:
 - the service's own checks (graphics memory, physical memory, the work drive, the processor check) turn the route back into
   the classic plan with the option withheld, through the service (an 8 GB card; the processor check pending).
 Written with the code (not before it). Sizes and synthetic images only; no GPU."""
+import collections
+import shutil
 import threading
 import unittest
 import uuid
@@ -28,6 +30,7 @@ RAM = [31.7, 34, 36, 40, 47.1, 52, 56, 61.56, 64, 80, 96, 127.37, 192, 256]
 CAPS = [round(r - max(2.5, 0.04 * r), 1) for r in RAM]
 ASPECTS = [(16, 10), (4, 5), (1, 1), (3, 2), (16, 9), (2, 3), (21, 9)]
 WIDTHS = list(range(400, 2000, 100)) + list(range(2000, 5000, 250)) + list(range(5000, 9600, 500))
+DiskUsage = collections.namedtuple('DiskUsage', 'total used free')
 
 
 def bxf(on=True):
@@ -192,7 +195,8 @@ if Base is not None:
     class ThroughTheService(Base):
         """The real checks at submit, on the fake engine (a developer build listing the option): an 80 GB computer (cap
         76.8), 8x of 1600 x 1000. A 32 GB card runs the route; an 8 GB card (no Large-image class for it) and a pending
-        processor check turn it back into the classic plan, the option withheld."""
+        processor check turn it back into the classic plan, the option withheld. The work drive is the test's too (512 GiB
+        free): the route's planes need about 54 GiB free, more than a CI machine may have, and no job here runs."""
         ram_gb = 80.0
 
         def submit(self, svc, mid):
@@ -204,7 +208,8 @@ if Base is not None:
         def setUp(self):
             super().setUp()
             for p in (bxf(), mock.patch.object(build_channel, 'CHANNEL', 'dev'),
-                      mock.patch.dict('os.environ', {'CU_HALO_REDUCTION': '1'})):
+                      mock.patch.dict('os.environ', {'CU_HALO_REDUCTION': '1'}),
+                      mock.patch.object(shutil, 'disk_usage', lambda path: DiskUsage(1 << 40, 1 << 39, 1 << 39))):
                 p.start()
                 self.addCleanup(p.stop)
 
@@ -213,6 +218,7 @@ if Base is not None:
             self.assertEqual(float(svc.settings.get()['ram_cap_gb']), 76.8)
             mid = svc.add(strip_input(self.td / 'in', 'wide.png', 1600, 1000))
             plan = self.submit(svc, mid)
+            self.assertEqual(plan.get('engine'), 'banded', plan.get('fallback'))      # a fallback names its cause
             self.assertEqual((plan['engine'], plan['banded']['replace_plan'], plan['banded']['halo_fix']),
                              ('banded', 'halo', 'edge3f'))
             with mock.patch.dict('os.environ', {'CU_FAKE_GPU_MEM_GB': '8'}):

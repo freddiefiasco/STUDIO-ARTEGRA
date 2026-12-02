@@ -274,11 +274,17 @@ def setup_first_run():
         found["engine_ready_after"] = bool(bridge().property("ready"))
         found["needs_live"].append("engine_ready_after: the engine starts after setup only with the service (a fixture starts none)")
     else:
-        deadline = time.monotonic() + 90
-        while time.monotonic() < deadline and not bridge().property("ready"):
+        # the host hands the window its endpoint only once the engine is ready (host/app.py finish_health); the window is
+        # connected when its own first /health answer lands (Main.qml tabConnected), a moment later, so the walk waits
+        # for both, as host.app --smoke does; how long the window took after ready is kept
+        deadline, ready_at = time.monotonic() + 90, None
+        while time.monotonic() < deadline and not (bridge().property("ready") and connected()):
+            if ready_at is None and bridge().property("ready"):
+                ready_at = time.monotonic()
             yield ("sleep", 0.25)
         found["engine_ready_after"] = bool(bridge().property("ready"))
         found["connected_after"] = connected()
+        found["connected_s_after_ready"] = round(time.monotonic() - ready_at, 2) if ready_at is not None else 0.0
 
 
 def repair():
